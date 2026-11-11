@@ -10,6 +10,7 @@ import TopBar from "@/components/layout/TopBar";
 import TopLoadingBar from "@/components/layout/TopLoadingBar";
 import { TrialBanner } from "@/components/trial/TrialBanner";
 import { TrialExpiredOverlay } from "@/components/trial/TrialExpiredOverlay";
+import { SkipLink } from "@/components/SkipLink";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/core/utils";
@@ -126,6 +127,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="fixed inset-0 flex w-full overflow-hidden bg-background">
+      <SkipLink />
       <TopLoadingBar />
       {isMobile && (
         <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
@@ -167,8 +169,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </div>
         <main
           ref={mainRef}
+          id="main-content"
+          tabIndex={-1}
           className={cn(
-            "relative min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-background",
+            "relative min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-background outline-none",
             isMobile && "pb-20",
           )}
         >

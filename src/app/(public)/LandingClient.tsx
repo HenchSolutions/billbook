@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense, useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { SkipLink } from "@/components/SkipLink";
 import AuthModal from "@/components/AuthModal";
 import {
   LandingPromoBar,
@@ -15,16 +16,27 @@ import {
 } from "@/components/landing/LandingSections";
 import { useAuth } from "@/contexts/AuthContext";
 
-interface LandingClientProps {
-  redirectTo?: string;
-  isLoggingOut: boolean;
-}
-
 const SECTION_HASH_IDS = new Set(["features", "faq"]);
 
-export default function LandingClient({ redirectTo, isLoggingOut }: LandingClientProps) {
+/** Reads `?loggedOut` on the client so the page itself can stay statically rendered. */
+function LandingSessionRedirect() {
   const { isAuthenticated, isLoading, user } = useAuth();
   const router = useRouter();
+  const isLoggingOut = useSearchParams()?.get("loggedOut") === "1";
+
+  // Send business users to the app; platform admins can stay on the marketing home (`/`).
+  useEffect(() => {
+    if (isLoading) return;
+    if (!isAuthenticated) return;
+    if (isLoggingOut) return;
+    if (user?.role === "ADMIN") return;
+    router.replace("/dashboard");
+  }, [isAuthenticated, isLoading, isLoggingOut, user?.role, router]);
+
+  return null;
+}
+
+export default function LandingClient() {
   const pathname = usePathname();
 
   // Next.js client navigation to `/#features` or `/#faq` does not always scroll; align with the hash.
@@ -50,23 +62,16 @@ export default function LandingClient({ redirectTo, isLoggingOut }: LandingClien
     return () => window.removeEventListener("hashchange", scrollToHash);
   }, [pathname]);
 
-  // Send business users to the app; platform admins can stay on the marketing home (`/`).
-  useEffect(() => {
-    if (isLoading) return;
-    if (!isAuthenticated) return;
-    if (isLoggingOut) return;
-    if (user?.role === "ADMIN") return;
-    router.replace("/dashboard");
-  }, [isAuthenticated, isLoading, isLoggingOut, user?.role, router]);
-
   return (
     <div className="min-h-screen bg-background">
+      <SkipLink />
       <Suspense fallback={null}>
-        <AuthModal redirectTo={redirectTo} />
+        <LandingSessionRedirect />
+        <AuthModal />
       </Suspense>
       <LandingPromoBar />
       <LandingHeader />
-      <main>
+      <main id="main-content" tabIndex={-1} className="outline-none">
         <LandingHeroSection />
         <LandingFeatureTabs />
         <LandingValueGrid />

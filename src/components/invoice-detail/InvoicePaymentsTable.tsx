@@ -16,7 +16,7 @@ import { InvoiceDetailSection } from "./InvoiceDetailSection";
 const METHOD_STYLES: Record<string, string> = {
   CASH: "border-status-paid/30 bg-status-paid-bg text-status-paid",
   UPI: "border-primary/25 bg-primary/10 text-primary",
-  CHEQUE: "border-status-pending/30 bg-status-pending-bg text-status-pending",
+  CHEQUE: "border-status-pending/30 bg-status-pending-bg text-status-pending-fg",
   BANK_TRANSFER: "border-chart-4/30 bg-chart-4/10 text-chart-4",
   CARD: "border-border bg-secondary text-secondary-foreground",
 };

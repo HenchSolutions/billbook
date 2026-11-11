@@ -12,7 +12,7 @@ import { PublicMarketingShell } from "@/components/landing/PublicMarketingShell"
 import { siteConfig } from "@/lib/site/site-config";
 import { publicPageMetadata } from "@/lib/site/seo-metadata";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 export const metadata: Metadata = publicPageMetadata({
   title: "Help centre",
@@ -78,7 +78,7 @@ export default function HelpPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           {LINKS.map(({ title, desc, href, icon: Icon, cta }) => (
             <Card
-              key={href}
+              key={title}
               className="group border-border/60 transition-all hover:border-primary/20 hover:shadow-md"
             >
               <CardHeader className="flex flex-row items-start gap-3 space-y-0">
@@ -86,7 +86,7 @@ export default function HelpPage() {
                   <Icon className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                  <CardTitle className="text-base">{title}</CardTitle>
+                  <h2 className="text-base font-semibold leading-snug tracking-tight">{title}</h2>
                   <p className="mt-2 text-sm text-muted-foreground">{desc}</p>
                 </div>
               </CardHeader>

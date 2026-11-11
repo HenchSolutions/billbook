@@ -4,11 +4,10 @@ import { formatStockQuantity } from "@/lib/core/utils";
 export const STOCK_TABLE_OUTBOUND_COLUMN_TITLE =
   "Sold and returned to supplier (combined outbound)" as const;
 
-export const stockTableThClass =
-  "px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground";
-export const stockTableThRight = stockTableThClass + " text-right";
-export const stockTableTdClass = "px-3 py-2.5 align-middle";
-export const stockTableTdRight = stockTableTdClass + " text-right tabular-nums";
+export const stockTableThClass = "data-table-th";
+export const stockTableThRight = stockTableThClass + " data-table-col-numeric";
+export const stockTableTdClass = "data-table-td";
+export const stockTableTdRight = stockTableTdClass + " data-table-col-numeric";
 
 export function formatStockQtyOrDash(value: string | null | undefined): string {
   return value != null && value !== "" ? formatStockQuantity(value) : "-";

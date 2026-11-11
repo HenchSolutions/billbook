@@ -141,7 +141,7 @@ export default function CreditNoteDetailPage() {
               {remaining > 0.001 && (
                 <Badge
                   variant="outline"
-                  className="max-w-full whitespace-normal break-words border-amber-500/40 bg-amber-500/5 text-left font-normal text-amber-800"
+                  className="max-w-full whitespace-normal break-words border-status-pending/40 bg-status-pending/5 text-left font-normal text-status-pending-fg"
                 >
                   {formatCurrency(String(remaining))} unallocated
                 </Badge>
@@ -263,7 +263,7 @@ export default function CreditNoteDetailPage() {
                   <span
                     className={cn(
                       "shrink-0 font-medium tabular-nums",
-                      remaining > 0.001 ? "text-amber-700" : "text-muted-foreground",
+                      remaining > 0.001 ? "text-status-pending-fg" : "text-muted-foreground",
                     )}
                   >
                     {formatCurrency(String(remaining))}
@@ -300,31 +300,24 @@ export default function CreditNoteDetailPage() {
             </p>
           </CardHeader>
           <CardContent className="min-w-0 px-4 py-4 sm:px-8 sm:py-6">
-            <div className="-mx-1 overflow-x-auto overscroll-x-contain px-1 sm:mx-0 sm:px-0">
-              <table className="w-full min-w-[320px] text-sm">
+            <div className="table-density-default -mx-1 overflow-x-auto overscroll-x-contain px-1 sm:mx-0 sm:px-0">
+              <table className="data-table min-w-[320px]">
                 <thead>
-                  <tr className="border-b bg-muted/40 text-left">
-                    <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      Invoice
-                    </th>
-                    <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      Amount
-                    </th>
+                  <tr>
+                    <th className="data-table-th">Invoice</th>
+                    <th className="data-table-th data-table-col-numeric">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
                   {appliedAllocations.map((a) => (
-                    <tr
-                      key={`${a.invoiceId}-${a.amount}`}
-                      className="border-b border-border/50 last:border-0 hover:bg-muted/20"
-                    >
-                      <td className="px-4 py-3 font-medium">
+                    <tr key={`${a.invoiceId}-${a.amount}`} className="data-table-row">
+                      <td className="data-table-td font-medium">
                         <LinkedInvoiceLink
                           invoiceId={a.invoiceId}
                           invoiceNumber={a.invoiceNumber}
                         />
                       </td>
-                      <td className="px-4 py-3 text-right font-medium tabular-nums">
+                      <td className="data-table-td data-table-col-numeric font-medium tabular-nums">
                         {formatCurrency(a.amount)}
                       </td>
                     </tr>

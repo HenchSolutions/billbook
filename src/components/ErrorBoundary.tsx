@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,7 +35,6 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   handleReset = () => {
     this.setState({ hasError: false, error: null });
-    window.location.href = "/";
   };
 
   render() {
@@ -54,7 +54,7 @@ export default class ErrorBoundary extends Component<Props, State> {
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              {this.state.error && (
+              {process.env.NODE_ENV !== "production" && this.state.error && (
                 <div className="rounded-md bg-muted p-3">
                   <p className="font-mono text-sm text-muted-foreground">
                     {this.state.error.message}
@@ -62,8 +62,10 @@ export default class ErrorBoundary extends Component<Props, State> {
                 </div>
               )}
               <div className="flex gap-2">
-                <Button onClick={this.handleReset} className="flex-1">
-                  Go to Home
+                <Button asChild className="flex-1">
+                  <Link href="/" onClick={this.handleReset}>
+                    Go to Home
+                  </Link>
                 </Button>
                 <Button
                   variant="outline"

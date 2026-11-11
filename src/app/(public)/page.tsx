@@ -3,13 +3,6 @@ import LandingClient from "./LandingClient";
 import { marketingContactEmail, siteConfig } from "@/lib/site/site-config";
 import { homePageMetadata } from "@/lib/site/seo-metadata";
 
-interface LandingPageProps {
-  searchParams?: Promise<{
-    from?: string | string[];
-    loggedOut?: string | string[];
-  }>;
-}
-
 const pageDescription =
   "Create GST invoices, manage customers and vendors, track receipts and stock, export report CSVs and GST / Tax HTML. BillBook for small businesses in India.";
 
@@ -26,7 +19,7 @@ function buildLandingJsonLd(contactEmail: string) {
         url: siteConfig.url,
         logo: {
           "@type": "ImageObject",
-          url: `${siteConfig.url}/logo.svg`,
+          url: `${siteConfig.url}/icon-512.png`,
         },
         description: siteConfig.description,
         contactPoint: {
@@ -80,14 +73,7 @@ function buildLandingJsonLd(contactEmail: string) {
   };
 }
 
-export default async function LandingPage({ searchParams }: LandingPageProps) {
-  const resolvedSearchParams = await searchParams;
-  const redirectToValue = resolvedSearchParams?.from;
-  const loggedOutValue = resolvedSearchParams?.loggedOut;
-
-  const redirectTo = Array.isArray(redirectToValue) ? redirectToValue[0] : redirectToValue;
-  const isLoggingOut = (Array.isArray(loggedOutValue) ? loggedOutValue[0] : loggedOutValue) === "1";
-
+export default function LandingPage() {
   const jsonLd = buildLandingJsonLd(marketingContactEmail());
 
   return (
@@ -96,7 +82,7 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <LandingClient redirectTo={redirectTo} isLoggingOut={isLoggingOut} />
+      <LandingClient />
     </>
   );
 }

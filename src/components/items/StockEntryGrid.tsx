@@ -514,7 +514,7 @@ export function StockEntryGrid({
                   <tr key={row.id} className="transition-colors hover:bg-muted/20">
                     <td className="px-3 py-2.5 font-medium sm:px-4">{row.itemName}</td>
                     <td className="px-3 py-2.5">
-                      <Badge variant="outline" className="text-[10px] uppercase tracking-wide">
+                      <Badge variant="outline" className="text-xs uppercase tracking-wide">
                         {row.itemType}
                       </Badge>
                     </td>

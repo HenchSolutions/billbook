@@ -490,25 +490,17 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
                       {isExplicitPick || (isCurrent && !isExplicitPick) || isSaving ? (
                         <div className="flex flex-wrap items-center gap-1">
                           {isExplicitPick ? (
-                            <Badge
-                              variant="secondary"
-                              shape="tag"
-                              className="text-[10px] font-normal"
-                            >
+                            <Badge variant="secondary" shape="tag" className="text-xs font-normal">
                               Selected
                             </Badge>
                           ) : null}
                           {isCurrent && !isExplicitPick ? (
-                            <Badge
-                              variant="outline"
-                              shape="tag"
-                              className="text-[10px] font-normal"
-                            >
+                            <Badge variant="outline" shape="tag" className="text-xs font-normal">
                               Active default
                             </Badge>
                           ) : null}
                           {isSaving ? (
-                            <Badge variant="outline" className="text-[10px] font-normal">
+                            <Badge variant="outline" className="text-xs font-normal">
                               Saving...
                             </Badge>
                           ) : null}
@@ -547,8 +539,9 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
         <h4 className="mb-3 text-sm font-semibold">Sale invoices</h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label>Prefix</Label>
+            <Label htmlFor="docnum-1">Prefix</Label>
             <Input
+              id="docnum-1"
               className={fieldClass}
               maxLength={20}
               value={form.invoicePrefix}
@@ -559,8 +552,9 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
             <p className="text-xs text-muted-foreground">Empty saves as default (INV).</p>
           </div>
           <div className="space-y-2">
-            <Label>Sequence start (new FY)</Label>
+            <Label htmlFor="docnum-2">Sequence start (new FY)</Label>
             <Input
+              id="docnum-2"
               className={fieldClass}
               type="number"
               min={1}
@@ -579,8 +573,9 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
         <h4 className="mb-3 text-sm font-semibold">Sale returns</h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label>Prefix</Label>
+            <Label htmlFor="docnum-3">Prefix</Label>
             <Input
+              id="docnum-3"
               className={fieldClass}
               maxLength={20}
               value={form.saleReturnPrefix}
@@ -591,8 +586,9 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
             <p className="text-xs text-muted-foreground">Empty uses server default.</p>
           </div>
           <div className="space-y-2">
-            <Label>Sequence start (new FY)</Label>
+            <Label htmlFor="docnum-4">Sequence start (new FY)</Label>
             <Input
+              id="docnum-4"
               className={fieldClass}
               type="number"
               min={1}
@@ -611,8 +607,9 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
         <h4 className="mb-3 text-sm font-semibold">Purchase invoices</h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label>Prefix</Label>
+            <Label htmlFor="docnum-5">Prefix</Label>
             <Input
+              id="docnum-5"
               className={fieldClass}
               maxLength={20}
               value={form.purchaseInvoicePrefix}
@@ -623,8 +620,9 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
             <p className="text-xs text-muted-foreground">Empty uses server default.</p>
           </div>
           <div className="space-y-2">
-            <Label>Sequence start (new FY)</Label>
+            <Label htmlFor="docnum-6">Sequence start (new FY)</Label>
             <Input
+              id="docnum-6"
               className={fieldClass}
               type="number"
               min={1}
@@ -643,8 +641,9 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
         <h4 className="mb-3 text-sm font-semibold">Purchase returns</h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label>Prefix</Label>
+            <Label htmlFor="docnum-7">Prefix</Label>
             <Input
+              id="docnum-7"
               className={fieldClass}
               maxLength={20}
               value={form.purchaseReturnPrefix}
@@ -655,8 +654,9 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
             <p className="text-xs text-muted-foreground">Empty uses server default.</p>
           </div>
           <div className="space-y-2">
-            <Label>Sequence start (new FY)</Label>
+            <Label htmlFor="docnum-8">Sequence start (new FY)</Label>
             <Input
+              id="docnum-8"
               className={fieldClass}
               type="number"
               min={1}
@@ -675,8 +675,9 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
         <h4 className="mb-3 text-sm font-semibold">Receipts</h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label>Prefix</Label>
+            <Label htmlFor="docnum-9">Prefix</Label>
             <Input
+              id="docnum-9"
               className={fieldClass}
               maxLength={20}
               value={form.receiptPrefix}
@@ -686,8 +687,9 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
             />
           </div>
           <div className="space-y-2">
-            <Label>Sequence start (new FY)</Label>
+            <Label htmlFor="docnum-10">Sequence start (new FY)</Label>
             <Input
+              id="docnum-10"
               className={fieldClass}
               type="number"
               min={1}
@@ -705,8 +707,9 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
         <h4 className="mb-3 text-sm font-semibold">Payout vouchers</h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label>Prefix</Label>
+            <Label htmlFor="docnum-11">Prefix</Label>
             <Input
+              id="docnum-11"
               className={fieldClass}
               maxLength={20}
               value={form.paymentPrefix}
@@ -716,8 +719,9 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
             />
           </div>
           <div className="space-y-2">
-            <Label>Sequence start (new FY)</Label>
+            <Label htmlFor="docnum-12">Sequence start (new FY)</Label>
             <Input
+              id="docnum-12"
               className={fieldClass}
               type="number"
               min={1}
@@ -735,8 +739,9 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
         <h4 className="mb-3 text-sm font-semibold">Defaults</h4>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label>Default due days (new invoices)</Label>
+            <Label htmlFor="docnum-due-days">Default due days (new invoices)</Label>
             <Input
+              id="docnum-due-days"
               className={fieldClass}
               type="number"
               min={0}
@@ -750,8 +755,9 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
             </p>
           </div>
           <div className="space-y-2">
-            <Label>Default selling margin (%)</Label>
+            <Label htmlFor="docnum-margin">Default selling margin (%)</Label>
             <Input
+              id="docnum-margin"
               className={fieldClass}
               type="text"
               inputMode="decimal"

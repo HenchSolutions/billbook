@@ -309,6 +309,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         return res.data;
       } catch (error) {
+        // No HTTP response at all: the email may still have gone out, so point the user at the manual OTP entry.
+        if (error instanceof TypeError) {
+          throw new Error(
+            "We couldn't confirm the OTP was sent. If the email already arrived, choose “I already have an OTP” below. Otherwise try again.",
+          );
+        }
         throw toAuthError(error, "Failed to send OTP. Please try again.");
       }
     },

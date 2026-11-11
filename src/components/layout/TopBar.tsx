@@ -266,7 +266,7 @@ export default function TopBar({
             <Search className="h-4 w-4" />
             <span className="text-sm">Search actions</span>
           </span>
-          <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+          <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
             {modifierKeyLabel}+K
           </kbd>
         </Button>
@@ -295,7 +295,7 @@ export default function TopBar({
                 <Badge
                   variant="secondary"
                   shape="tag"
-                  className="mt-0.5 max-w-[11rem] truncate px-1.5 py-0 text-[10px]"
+                  className="mt-0.5 max-w-[11rem] truncate px-1.5 py-0 text-xs"
                   title={roleBadgeLabel}
                 >
                   {roleBadgeLabel}

@@ -200,12 +200,14 @@ export function LineEditorSection({
         {invoiceType === "SALE_INVOICE" && unitPriceFloorWarning ? (
           <Alert
             variant={unitPriceFloorIsError ? "destructive" : "default"}
-            className={cn(unitPriceFloorIsError ? "" : "border-amber-200 bg-amber-50")}
+            className={cn(
+              unitPriceFloorIsError ? "" : "border-status-pending/30 bg-status-pending-bg",
+            )}
           >
             <AlertTriangle
-              className={cn("h-4 w-4", unitPriceFloorIsError ? "" : "text-amber-600")}
+              className={cn("h-4 w-4", unitPriceFloorIsError ? "" : "text-status-pending-fg")}
             />
-            <AlertDescription className={cn(unitPriceFloorIsError ? "" : "text-amber-800")}>
+            <AlertDescription className={cn(unitPriceFloorIsError ? "" : "text-status-pending-fg")}>
               {unitPriceFloorWarning}
             </AlertDescription>
           </Alert>
@@ -327,7 +329,7 @@ export function LineEditorSection({
                               aria-label={`Return quantity for ${displayName}`}
                             />
                             {overCap && capHint != null ? (
-                              <span className="mt-1 max-w-[9rem] text-right text-[11px] leading-tight text-destructive">
+                              <span className="mt-1 max-w-[9rem] text-right text-xs leading-tight text-destructive">
                                 Max {capHint}
                               </span>
                             ) : null}
@@ -398,7 +400,7 @@ export function LineEditorSection({
                     className={cn(
                       "h-8 text-right text-sm tabular-nums transition-colors",
                       qtyAutoAdjusted &&
-                        "animate-pulse bg-amber-50 ring-2 ring-amber-300 focus-visible:ring-amber-400",
+                        "animate-pulse bg-status-pending-bg ring-2 ring-status-pending/50 focus-visible:ring-status-pending/70",
                     )}
                   />
                 </div>
@@ -420,6 +422,7 @@ export function LineEditorSection({
                 <div className="min-w-0">
                   <Label className={draftLabelClass}>Taxable</Label>
                   <Input
+                    aria-label="Taxable"
                     value={formatCurrency(getLineAmounts(draftLine).taxable)}
                     disabled
                     className="h-8 min-w-0 cursor-default bg-muted/40 text-right text-sm tabular-nums"
@@ -438,6 +441,7 @@ export function LineEditorSection({
                 <div className="min-w-0">
                   <Label className={draftLabelClass}>Tax</Label>
                   <Input
+                    aria-label="Tax"
                     value={formatCurrency(getLineAmounts(draftLine).tax)}
                     disabled
                     className="h-8 min-w-0 text-right text-sm tabular-nums"
@@ -527,7 +531,7 @@ export function LineEditorSection({
                     className={cn(
                       "h-8 text-right text-sm tabular-nums transition-colors",
                       qtyAutoAdjusted &&
-                        "animate-pulse bg-amber-50 ring-2 ring-amber-300 focus-visible:ring-amber-400",
+                        "animate-pulse bg-status-pending-bg ring-2 ring-status-pending/50 focus-visible:ring-status-pending/70",
                     )}
                   />
                 </div>
@@ -634,6 +638,7 @@ export function LineEditorSection({
                 <div>
                   <Label className={draftLabelClass}>Taxable</Label>
                   <Input
+                    aria-label="Taxable"
                     value={formatCurrency(getLineAmounts(draftLine).taxable)}
                     disabled
                     className="h-8 text-right text-sm tabular-nums"
@@ -642,6 +647,7 @@ export function LineEditorSection({
                 <div>
                   <Label className={draftLabelClass}>Tax</Label>
                   <Input
+                    aria-label="Tax"
                     value={formatCurrency(getLineAmounts(draftLine).tax)}
                     disabled
                     className="h-8 text-right text-sm tabular-nums"
@@ -650,6 +656,7 @@ export function LineEditorSection({
                 <div>
                   <Label className={draftLabelClass}>Net</Label>
                   <Input
+                    aria-label="Net"
                     value={formatCurrency(getLineAmounts(draftLine).total)}
                     disabled
                     className="h-8 text-right text-sm font-medium tabular-nums"
@@ -690,12 +697,13 @@ export function LineEditorSection({
             <div>
               <Label className={draftLabelClass}>Quantity</Label>
               <Input
+                aria-label="Quantity"
                 value={draftLine.quantity}
                 onChange={(e) => onLineQuantityChange(draftLine.id, e.target.value)}
                 className={cn(
                   "text-right tabular-nums transition-colors",
                   qtyAutoAdjusted &&
-                    "animate-pulse bg-amber-50 ring-2 ring-amber-300 focus-visible:ring-amber-400",
+                    "animate-pulse bg-status-pending-bg ring-2 ring-status-pending/50 focus-visible:ring-status-pending/70",
                 )}
               />
             </div>
@@ -703,6 +711,7 @@ export function LineEditorSection({
             <div>
               <Label className={draftLabelClass}>Unit price</Label>
               <Input
+                aria-label="Unit price"
                 value={draftLine.unitPrice}
                 disabled={!unitPriceEditable}
                 onChange={(e) =>
@@ -720,7 +729,7 @@ export function LineEditorSection({
                     unitPriceFloorWarning &&
                     (unitPriceFloorIsError
                       ? "border-destructive ring-1 ring-destructive/30 focus-visible:ring-destructive"
-                      : "border-amber-500 ring-1 ring-amber-300 focus-visible:ring-amber-400"),
+                      : "border-status-pending ring-1 ring-status-pending/50 focus-visible:ring-status-pending/70"),
                 )}
               />
             </div>
@@ -728,6 +737,7 @@ export function LineEditorSection({
             <div>
               <Label className={draftLabelClass}>Discount (%)</Label>
               <Input
+                aria-label="Discount (%)"
                 value={draftLine.discountPercent}
                 onChange={(e) => onLineDiscountChange(draftLine.id, e.target.value)}
                 placeholder="0"
@@ -738,6 +748,7 @@ export function LineEditorSection({
             <div>
               <Label className={draftLabelClass}>Discount (₹)</Label>
               <Input
+                aria-label="Discount (₹)"
                 value={draftLine.discountAmount}
                 onChange={(e) => onLineDiscountAmountChange(draftLine.id, e.target.value)}
                 placeholder="0"
@@ -748,6 +759,7 @@ export function LineEditorSection({
             <div>
               <Label className={draftLabelClass}>Taxable</Label>
               <Input
+                aria-label="Taxable"
                 value={formatCurrency(getLineAmounts(draftLine).taxable)}
                 disabled
                 className="text-right"
@@ -757,6 +769,7 @@ export function LineEditorSection({
             <div>
               <Label className={draftLabelClass}>Tax</Label>
               <Input
+                aria-label="Tax"
                 value={formatCurrency(getLineAmounts(draftLine).tax)}
                 disabled
                 className="text-right"
@@ -766,6 +779,7 @@ export function LineEditorSection({
             <div>
               <Label className={draftLabelClass}>Net</Label>
               <Input
+                aria-label="Net"
                 value={formatCurrency(getLineAmounts(draftLine).total)}
                 disabled
                 className="text-right"
@@ -880,14 +894,14 @@ export function LineEditorSection({
                       tabIndex={-1}
                       className={cn(
                         "border-b outline-none last:border-0 hover:bg-muted/20",
-                        lineIssue && "bg-amber-50/60",
-                        focusedIssueLineId === line.id && "ring-2 ring-amber-300",
+                        lineIssue && "bg-status-pending-bg/60",
+                        focusedIssueLineId === line.id && "ring-2 ring-status-pending/50",
                       )}
                     >
                       <td className="px-3 py-2.5 pl-4">
                         <div>{line.itemName.trim() || line.item?.name?.trim() || "-"}</div>
                         {lineIssue && (
-                          <div className="mt-1 inline-flex items-center rounded bg-amber-100 px-2 py-0.5 text-[11px] text-amber-800">
+                          <div className="mt-1 inline-flex items-center rounded bg-status-pending/15 px-2 py-0.5 text-xs text-status-pending-fg">
                             {lineIssue.message}
                           </div>
                         )}

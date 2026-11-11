@@ -45,7 +45,7 @@ export function ItemsTable({ items, onEdit, onViewLedger }: ItemsTableProps) {
                   {item.name}
                 </span>
                 {!item.isActive && (
-                  <Badge variant="outline" className="ml-2 text-[10px] font-medium">
+                  <Badge variant="outline" className="ml-2 text-xs font-medium">
                     Inactive
                   </Badge>
                 )}

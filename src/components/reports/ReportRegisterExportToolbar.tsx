@@ -60,9 +60,9 @@ export function ReportRegisterExportToolbar({
           rows: clientTableExport.rows,
         };
         if (format === "pdf") {
-          downloadReportPdf({ ...base, filename: pdfFilename });
+          await downloadReportPdf({ ...base, filename: pdfFilename });
         } else {
-          downloadReportExcel({ ...base, filename: xlsxFilename });
+          await downloadReportExcel({ ...base, filename: xlsxFilename });
         }
         return;
       }

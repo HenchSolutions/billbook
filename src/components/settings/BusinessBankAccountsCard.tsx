@@ -313,7 +313,7 @@ export function SavedBankAccountsSection({ canView, canEdit }: SavedBankAccounts
                             {acc.accountHolderName}
                           </p>
                           {isPrimary ? (
-                            <span className="inline-flex items-center rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                            <span className="inline-flex items-center rounded bg-primary/10 px-1.5 py-0.5 text-xs font-semibold text-primary">
                               Primary
                             </span>
                           ) : null}

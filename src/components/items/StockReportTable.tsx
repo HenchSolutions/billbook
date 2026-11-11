@@ -52,10 +52,10 @@ export function StockReportTable({
 
   return (
     <Card>
-      <div className="-mx-1 overflow-x-auto px-1 sm:mx-0 sm:px-0">
-        <table className="w-full min-w-[920px] text-sm" role="table" aria-label="Stock by item">
+      <div className="table-density-default -mx-1 overflow-x-auto px-1 sm:mx-0 sm:px-0">
+        <table className="data-table min-w-[920px]" role="table" aria-label="Stock by item">
           <thead>
-            <tr className="border-b border-border bg-muted/50">
+            <tr>
               <th className={cn(stockTableThClass, "pl-3 text-left sm:pl-4")}>Item</th>
               <th className={cn(stockTableThClass, "hidden text-left sm:table-cell")}>Unit</th>
               <th className={cn(stockTableThRight, "hidden md:table-cell")}>Quantity</th>
@@ -84,16 +84,10 @@ export function StockReportTable({
                 : adjustedValue < 0
                   ? "text-destructive"
                   : adjustedValue > 0
-                    ? "text-emerald-600"
+                    ? "text-status-paid"
                     : "text-foreground";
               return (
-                <tr
-                  key={row.itemId}
-                  className={cn(
-                    "border-b border-border/60 transition-colors hover:bg-muted/30",
-                    i % 2 === 1 && "bg-muted/10",
-                  )}
-                >
+                <tr key={row.itemId} className={cn("data-table-row", i % 2 === 1 && "bg-muted/10")}>
                   <td className={cn(stockTableTdClass, "pl-3 text-left sm:pl-4")}>
                     <span className="font-medium text-foreground">{row.itemName}</span>
                     <span className="ml-1.5 text-xs font-normal text-muted-foreground">

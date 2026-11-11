@@ -93,7 +93,7 @@ export function PartiesTable({ parties, onEdit, onLedger, showLedger = true }: P
                 <td className="data-table-td max-w-[200px] truncate px-4 font-medium sm:max-w-none sm:px-6">
                   {party.name}
                   {!party.isActive && (
-                    <Badge variant="outline" className="ml-2 text-[10px] font-medium">
+                    <Badge variant="outline" className="ml-2 text-xs font-medium">
                       Inactive
                     </Badge>
                   )}

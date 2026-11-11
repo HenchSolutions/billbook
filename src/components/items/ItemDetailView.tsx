@@ -10,7 +10,7 @@ import PageHeader from "@/components/PageHeader";
 import { PageBackLink } from "@/components/PageBackLink";
 import ItemDetailSkeleton from "@/components/skeletons/ItemDetailSkeleton";
 import { useItem, useItemLedger } from "@/hooks/use-items";
-import { cn, formatDate, formatStockQuantity } from "@/lib/core/utils";
+import { cn, formatDate, formatStockQuantity, humanizeApiEnum } from "@/lib/core/utils";
 import {
   type LedgerMovementType,
   getItemCategoryDisplay,
@@ -29,7 +29,8 @@ function stockMovementLabel(type: LedgerMovementType): string {
     case "ADJUSTMENT":
       return "Adjustment";
     default:
-      return type;
+      // The API also sends types not in LedgerMovementType (e.g. RETURN); show them readably.
+      return humanizeApiEnum(type);
   }
 }
 
@@ -185,40 +186,32 @@ export function ItemDetailView({ id }: { id: number }) {
                     </p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto border-t border-border">
+                  <div className="table-density-default overflow-x-auto border-t border-border">
                     <table
-                      className="w-full min-w-[480px] text-sm"
+                      className="data-table min-w-[480px]"
                       role="table"
                       aria-label="Stock ledger"
                     >
-                      <thead className="bg-muted/40 text-muted-foreground">
-                        <tr className="border-b border-border">
-                          <th className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider">
-                            Date
-                          </th>
-                          <th className="whitespace-nowrap px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider">
-                            Type
-                          </th>
-                          <th className="whitespace-nowrap py-3 pl-3 pr-8 text-right text-xs font-semibold uppercase tracking-wider">
-                            Qty
-                          </th>
-                          <th className="min-w-[140px] py-3 pl-6 pr-4 text-left text-xs font-semibold uppercase tracking-wider">
-                            Notes
-                          </th>
+                      <thead>
+                        <tr>
+                          <th className="data-table-th">Date</th>
+                          <th className="data-table-th">Type</th>
+                          <th className="data-table-th data-table-col-numeric">Qty</th>
+                          <th className="data-table-th min-w-[140px]">Notes</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border">
+                      <tbody>
                         {[...ledger]
                           .sort(
                             (a, b) =>
                               new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
                           )
                           .map((m) => (
-                            <tr key={m.id} className="transition-colors hover:bg-muted/30">
-                              <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
+                            <tr key={m.id} className="data-table-row">
+                              <td className="data-table-td whitespace-nowrap text-muted-foreground">
                                 {formatDate(m.createdAt)}
                               </td>
-                              <td className="px-3 py-3">
+                              <td className="data-table-td">
                                 <Badge
                                   variant={stockMovementBadgeVariant(m.movementType)}
                                   className="text-xs font-medium"
@@ -228,8 +221,8 @@ export function ItemDetailView({ id }: { id: number }) {
                               </td>
                               <td
                                 className={cn(
-                                  "whitespace-nowrap py-3 pl-3 pr-8 text-right font-medium tabular-nums",
-                                  m.quantity > 0 && "text-emerald-600",
+                                  "data-table-td data-table-col-numeric whitespace-nowrap pr-8 font-medium",
+                                  m.quantity > 0 && "text-status-paid",
                                   m.quantity < 0 && "text-destructive",
                                 )}
                               >
@@ -238,7 +231,7 @@ export function ItemDetailView({ id }: { id: number }) {
                                   : formatStockQuantity(m.quantity)}
                               </td>
                               <td
-                                className="max-w-[220px] py-3 pl-6 pr-4 text-muted-foreground sm:max-w-[280px]"
+                                className="data-table-td max-w-[220px] text-muted-foreground sm:max-w-[280px]"
                                 title={m.notes?.trim() || undefined}
                               >
                                 <span className="line-clamp-2 break-words">

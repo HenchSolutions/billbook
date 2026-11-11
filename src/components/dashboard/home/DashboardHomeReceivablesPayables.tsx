@@ -130,7 +130,7 @@ export function DashboardHomeReceivablesPayables({
           <div className="flex flex-wrap gap-8">
             <div className={cn(fluidMetricShellClass, "min-w-[8rem] flex-1")}>
               <p className="text-sm font-medium text-muted-foreground">Total</p>
-              <p className={cn(fluidSectionStatClass, "mt-2 text-status-pending")}>
+              <p className={cn(fluidSectionStatClass, "mt-2 text-status-pending-fg")}>
                 {formatOptionalCurrency(payables)}
               </p>
             </div>

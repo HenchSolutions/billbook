@@ -21,7 +21,7 @@ export function capitaliseWords(value: string): string {
 const API_ENUM_ACRONYMS = new Set(["GST", "GSTIN", "IMPS", "NEFT", "PAN", "RTGS", "TDS", "UPI"]);
 
 /**
- * API enums like `SALE_RETURN_REFUND` or `PARTY_PAYMENT` → readable labels ("Sale return refund").
+ * API enums like `SALE_RETURN_REFUND` or `PARTY_PAYMENT` → readable labels ("Sale Return Refund").
  * Known payment/tax acronyms stay uppercase (e.g. `UPI`, `NEFT`).
  */
 export function humanizeApiEnum(value: string | null | undefined): string {

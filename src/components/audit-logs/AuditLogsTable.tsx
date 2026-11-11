@@ -13,7 +13,7 @@ import { ACTION_DOT_COLORS } from "@/constants/audit";
 import type { AuditLog } from "@/types/audit-log";
 
 export function AuditLogsTable({ logs }: { logs: AuditLog[] }) {
-  const getDotColor = (action: string) => ACTION_DOT_COLORS[action] ?? "bg-slate-400";
+  const getDotColor = (action: string) => ACTION_DOT_COLORS[action] ?? "bg-status-draft";
 
   return (
     <div className="rounded-lg border bg-card p-3 sm:p-4">
@@ -50,7 +50,7 @@ export function AuditLogsTable({ logs }: { logs: AuditLog[] }) {
                     <p className="text-sm font-semibold leading-5 text-foreground">
                       {activityTitle}
                     </p>
-                    <Badge variant={getActionBadgeVariant(log.action)} className="text-[10px]">
+                    <Badge variant={getActionBadgeVariant(log.action)} className="text-xs">
                       {log.action}
                     </Badge>
                   </div>
@@ -68,7 +68,7 @@ export function AuditLogsTable({ logs }: { logs: AuditLog[] }) {
                   )}
 
                   <div className="mt-2">
-                    <Badge variant="outline" className="text-[10px] uppercase tracking-wide">
+                    <Badge variant="outline" className="text-xs uppercase tracking-wide">
                       {getAuditResourceTypeLabel(log.resourceType)}
                     </Badge>
                   </div>

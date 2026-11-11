@@ -37,7 +37,7 @@ export function BusinessProfileGateAlert({
   const text = COPY[context];
 
   return (
-    <Alert className={className ?? "border-amber-200 bg-amber-50 text-amber-950"}>
+    <Alert className={className ?? "border-status-pending/30 bg-status-pending-bg text-foreground"}>
       <AlertTriangle className="h-4 w-4" />
       <AlertTitle className="text-sm">{text.title}</AlertTitle>
       <AlertDescription className="space-y-2 text-sm">

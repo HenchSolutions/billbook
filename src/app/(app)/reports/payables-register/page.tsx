@@ -151,7 +151,7 @@ export default function PayablesRegisterPage() {
           <ReportRegisterSummaryCard variant="rose">
             <p className="text-muted-foreground">
               <span>{reportPayablesRegister.summaryTotalLabel} </span>
-              <span className="text-lg font-semibold tabular-nums text-rose-900">
+              <span className="text-lg font-semibold tabular-nums text-destructive">
                 {formatCurrency(totalPayableStr)}
               </span>
             </p>
@@ -174,7 +174,7 @@ export default function PayablesRegisterPage() {
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/50 px-2 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   <RotateCcw className="h-3 w-3" />
                   Clear filters
@@ -227,7 +227,7 @@ export default function PayablesRegisterPage() {
                           rr.tdRight,
                           "font-semibold",
                           num(p.payableAmount) > REGISTER_FLOAT_EPS
-                            ? "text-rose-800"
+                            ? "text-destructive"
                             : "text-muted-foreground",
                         )}
                       >
@@ -253,7 +253,7 @@ export default function PayablesRegisterPage() {
                         rr.tdRight,
                         "font-bold",
                         totals.payable > REGISTER_FLOAT_EPS
-                          ? "text-rose-800"
+                          ? "text-destructive"
                           : "text-muted-foreground",
                       )}
                     >

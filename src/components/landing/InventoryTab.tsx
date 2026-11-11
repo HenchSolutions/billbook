@@ -28,7 +28,7 @@ const KPI_ITEMS = [
     value: "11 Items",
     sub: "Need reorder",
     Icon: AlertTriangle,
-    color: "text-status-pending",
+    color: "text-status-pending-fg",
   },
 ];
 
@@ -80,7 +80,7 @@ export function InventoryTab() {
       <div className="overflow-hidden rounded-lg border bg-background shadow-lg ring-1 ring-border/60">
         <div className="flex items-center justify-between border-b bg-muted/40 px-6 py-4">
           <div>
-            <p className="text-[11px] uppercase tracking-widest text-muted-foreground">Stock</p>
+            <p className="text-xs uppercase tracking-widest text-muted-foreground">Stock</p>
             <h3 className="text-lg font-semibold text-foreground">Stock Overview</h3>
           </div>
           <div className="flex items-center gap-3">
@@ -102,7 +102,7 @@ export function InventoryTab() {
               <div>
                 <p className="text-xs text-muted-foreground">{label}</p>
                 <p className={`text-lg font-semibold tabular-nums ${color}`}>{value}</p>
-                <p className="text-[11px] text-muted-foreground">{sub}</p>
+                <p className="text-xs text-muted-foreground">{sub}</p>
               </div>
             </div>
           ))}
@@ -143,7 +143,7 @@ export function InventoryTab() {
                     {row.cat}
                   </td>
                   <td
-                    className={`px-4 py-3 text-right font-semibold tabular-nums ${row.alert ? "text-status-pending" : "text-foreground"}`}
+                    className={`px-4 py-3 text-right font-semibold tabular-nums ${row.alert ? "text-status-pending-fg" : "text-foreground"}`}
                   >
                     {row.qty}
                   </td>
@@ -153,7 +153,7 @@ export function InventoryTab() {
                   <td className="px-4 py-3 text-right tabular-nums">{row.sell}</td>
                   <td className="px-4 py-3 text-center">
                     {row.alert ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-transparent bg-status-pending-bg px-2.5 py-0.5 text-xs font-medium text-status-pending">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-transparent bg-status-pending-bg px-2.5 py-0.5 text-xs font-medium text-status-pending-fg">
                         <AlertTriangle className="h-3 w-3" /> Low
                       </span>
                     ) : (

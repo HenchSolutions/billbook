@@ -41,35 +41,29 @@ export function InvoiceLineItemsTable({
         <p className="px-5 py-6 text-center text-sm text-muted-foreground">No items.</p>
       ) : (
         <>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="table-density-default overflow-x-auto">
+            <table className="data-table">
               <thead>
-                <tr className="border-b bg-muted/30">
-                  <th className="px-4 py-3 text-left font-medium text-muted-foreground">Item</th>
-                  <th className="px-3 py-3 text-left font-medium text-muted-foreground">
-                    HSN Code
-                  </th>
-                  <th className="px-3 py-3 text-left font-medium text-muted-foreground">
-                    Purchase Date
-                  </th>
-                  <th className="px-3 py-3 text-right font-medium text-muted-foreground">Qty</th>
-                  <th className="px-3 py-3 text-right font-medium text-muted-foreground">
+                <tr>
+                  <th className="data-table-th">Item</th>
+                  <th className="data-table-th">HSN Code</th>
+                  <th className="data-table-th">Purchase Date</th>
+                  <th className="data-table-th data-table-col-numeric">Qty</th>
+                  <th className="data-table-th data-table-col-numeric">
                     {isPurchaseBill ? "Purchase ₹" : "Unit price"}
                   </th>
                   {showSellingPriceColumn ? (
-                    <th className="px-3 py-3 text-right font-medium text-muted-foreground">
-                      Selling ₹
-                    </th>
+                    <th className="data-table-th data-table-col-numeric">Selling ₹</th>
                   ) : null}
                   {isPurchaseBill ? (
-                    <th className="hidden px-3 py-3 text-right font-medium text-muted-foreground lg:table-cell">
+                    <th className="data-table-th data-table-col-numeric hidden lg:table-cell">
                       GST %
                     </th>
                   ) : null}
-                  <th className="hidden px-3 py-3 text-right font-medium text-muted-foreground sm:table-cell">
+                  <th className="data-table-th data-table-col-numeric hidden sm:table-cell">
                     Discount
                   </th>
-                  <th className="px-4 py-3 text-right font-medium text-muted-foreground">Amount</th>
+                  <th className="data-table-th data-table-col-numeric">Amount</th>
                 </tr>
               </thead>
               <tbody>
@@ -82,12 +76,14 @@ export function InvoiceLineItemsTable({
                       : null;
                   const displayName = item.itemName?.trim() || "Unnamed item";
                   return (
-                    <tr key={item.id} className="border-b last:border-0 hover:bg-muted/20">
-                      <td className="px-4 py-3">
+                    <tr key={item.id} className="data-table-row">
+                      <td className="data-table-td">
                         <div className="font-medium">{displayName}</div>
                       </td>
-                      <td className="px-3 py-3 tabular-nums text-muted-foreground">{hsn || "-"}</td>
-                      <td className="px-3 py-3 text-muted-foreground">
+                      <td className="data-table-td tabular-nums text-muted-foreground">
+                        {hsn || "-"}
+                      </td>
+                      <td className="data-table-td text-muted-foreground">
                         {purchaseDate ? (
                           <div>
                             <div>{formatDate(purchaseDate)}</div>
@@ -101,32 +97,32 @@ export function InvoiceLineItemsTable({
                           "-"
                         )}
                       </td>
-                      <td className="px-3 py-3 text-right tabular-nums">
+                      <td className="data-table-td data-table-col-numeric tabular-nums">
                         {formatQuantity(item.quantity)}
                       </td>
-                      <td className="px-3 py-3 text-right tabular-nums">
+                      <td className="data-table-td data-table-col-numeric tabular-nums">
                         {formatCurrency(item.unitPrice)}
                       </td>
                       {showSellingPriceColumn ? (
-                        <td className="px-3 py-3 text-right tabular-nums text-foreground">
+                        <td className="data-table-td data-table-col-numeric tabular-nums text-foreground">
                           {item.sellingPrice != null && String(item.sellingPrice).trim() !== ""
                             ? formatCurrency(item.sellingPrice)
                             : "-"}
                         </td>
                       ) : null}
                       {isPurchaseBill ? (
-                        <td className="hidden px-3 py-3 text-right text-xs tabular-nums text-muted-foreground lg:table-cell">
+                        <td className="data-table-td data-table-col-numeric hidden text-xs tabular-nums text-muted-foreground lg:table-cell">
                           {formatGstSlab(item)}
                         </td>
                       ) : null}
-                      <td className="hidden px-3 py-3 text-right tabular-nums sm:table-cell">
+                      <td className="data-table-td data-table-col-numeric hidden tabular-nums sm:table-cell">
                         {item.discountPercent && item.discountPercent !== "0"
                           ? `${item.discountPercent}%`
                           : item.discountAmount && item.discountAmount !== "0"
                             ? formatCurrency(item.discountAmount)
                             : "-"}
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold tabular-nums">
+                      <td className="data-table-td data-table-col-numeric font-semibold tabular-nums">
                         {formatCurrency(item.lineTotal)}
                       </td>
                     </tr>

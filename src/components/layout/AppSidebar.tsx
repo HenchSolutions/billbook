@@ -130,7 +130,7 @@ export default function AppSidebar({ collapsed, onNavigate }: AppSidebarProps) {
 
   const sectionButtonClass = (active: boolean) =>
     cn(
-      "flex w-full items-center gap-2 rounded-lg px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors",
+      "flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-semibold uppercase tracking-[0.1em] transition-colors",
       active
         ? "text-sidebar-foreground"
         : "text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-foreground",
@@ -273,10 +273,10 @@ export default function AppSidebar({ collapsed, onNavigate }: AppSidebarProps) {
               Billbook
             </span>
             <img
-              src="/hench-logo.png"
+              src="/hench-logo-sm.png"
               alt="Hench Solutions"
-              width={560}
-              height={186}
+              width={180}
+              height={80}
               className="h-10 max-h-10 w-auto min-w-0 max-w-[70%] shrink object-contain object-left"
               decoding="async"
               draggable={false}

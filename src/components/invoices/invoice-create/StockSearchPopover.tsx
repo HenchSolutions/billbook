@@ -206,9 +206,9 @@ export function StockSearchPopover({
                           </div>
                           <div
                             className={cn(
-                              "mt-0.5 text-[11px]",
+                              "mt-0.5 text-xs",
                               choice.enabledForSelection
-                                ? "text-emerald-600"
+                                ? "text-status-paid"
                                 : "text-muted-foreground/90",
                             )}
                           >
@@ -235,7 +235,7 @@ export function StockSearchPopover({
                           No stock available for this item.
                         </div>
                         <div className="mt-1">
-                          <span className="inline-flex items-center rounded-md border border-primary/15 bg-primary/[0.06] px-2 py-1 text-[11px] font-medium text-primary">
+                          <span className="inline-flex items-center rounded-md border border-primary/15 bg-primary/[0.06] px-2 py-1 text-xs font-medium text-primary">
                             Add stock for this item
                           </span>
                         </div>

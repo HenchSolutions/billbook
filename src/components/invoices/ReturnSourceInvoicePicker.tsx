@@ -171,45 +171,36 @@ function ReturnSourceTable({
   onSelect,
 }: ReturnSourceTableProps) {
   return (
-    <div className="data-table-container -mx-1 px-1 sm:mx-0 sm:px-0">
-      <table className="w-full min-w-[300px] text-sm" role="table" aria-label="Finalised invoices">
-        <thead className="hidden sm:table-header-group">
-          <tr className="border-b bg-muted/30">
-            <th
-              scope="col"
-              className="px-4 py-3 text-left font-medium text-muted-foreground sm:px-6"
-            >
+    <div className="data-table-container table-density-default -mx-1 px-1 sm:mx-0 sm:px-0">
+      <table className="data-table min-w-[300px]" role="table" aria-label="Finalised invoices">
+        <thead>
+          <tr>
+            <th scope="col" className="data-table-th">
               Invoice #
             </th>
-            <th scope="col" className="px-3 py-3 text-left font-medium text-muted-foreground">
+            <th scope="col" className="data-table-th">
               Party
             </th>
             {showVendorBill ? (
-              <th
-                scope="col"
-                className="hidden px-3 py-3 text-left font-medium text-muted-foreground lg:table-cell"
-              >
+              <th scope="col" className="data-table-th hidden lg:table-cell">
                 Vendor bill
               </th>
             ) : null}
-            <th
-              scope="col"
-              className="hidden px-3 py-3 text-left font-medium text-muted-foreground sm:table-cell"
-            >
+            <th scope="col" className="data-table-th hidden sm:table-cell">
               Date
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium text-muted-foreground">
+            <th scope="col" className="data-table-th data-table-col-numeric">
               Amount
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium text-muted-foreground">
+            <th scope="col" className="data-table-th data-table-col-numeric">
               Action
             </th>
           </tr>
         </thead>
         <tbody>
           {invoices.map((inv) => (
-            <tr key={inv.id} className="border-b transition-colors last:border-0 hover:bg-muted/20">
-              <td className="px-4 py-3 font-medium sm:px-6">
+            <tr key={inv.id} className="data-table-row">
+              <td className="data-table-td font-medium">
                 <Link
                   href={`/invoices/${inv.id}`}
                   className="financial-id text-primary hover:underline"
@@ -218,19 +209,19 @@ function ReturnSourceTable({
                   {inv.invoiceNumber}
                 </Link>
               </td>
-              <td className="px-3 py-3 text-muted-foreground">{inv.partyName ?? "-"}</td>
+              <td className="data-table-td text-muted-foreground">{inv.partyName ?? "-"}</td>
               {showVendorBill ? (
-                <td className="hidden px-3 py-3 text-xs text-muted-foreground lg:table-cell">
+                <td className="data-table-td hidden text-xs text-muted-foreground lg:table-cell">
                   <span className="financial-id">{inv.originalBillNumber?.trim() || "-"}</span>
                 </td>
               ) : null}
-              <td className="hidden px-3 py-3 tabular-nums text-muted-foreground sm:table-cell">
+              <td className="data-table-td hidden tabular-nums text-muted-foreground sm:table-cell">
                 {formatDate(inv.invoiceDate)}
               </td>
-              <td className="px-3 py-3 text-right font-medium tabular-nums">
+              <td className="data-table-td data-table-col-numeric font-medium tabular-nums">
                 {formatCurrency(inv.totalAmount)}
               </td>
-              <td className="px-3 py-3 text-right">
+              <td className="data-table-td data-table-col-numeric">
                 <Button
                   type="button"
                   size="sm"

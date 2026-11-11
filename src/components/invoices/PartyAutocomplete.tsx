@@ -218,6 +218,7 @@ export function PartyAutocomplete({
               }}
               onKeyDown={handleKeyDown}
               placeholder={placeholder}
+              aria-label={placeholder}
               disabled={disabled}
               aria-invalid={Boolean(errorText)}
               aria-describedby={errorDescId}

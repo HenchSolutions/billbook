@@ -93,7 +93,7 @@ function SalesPurchaseTooltip({
             </dd>
           </div>
         ) : purchaseEstimated ? (
-          <p className="text-[11px] leading-snug text-muted-foreground">
+          <p className="text-xs leading-snug text-muted-foreground">
             Purchase for this month is not included yet. Only sales are shown in the chart.
           </p>
         ) : null}

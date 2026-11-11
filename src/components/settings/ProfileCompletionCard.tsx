@@ -53,9 +53,9 @@ function ChecklistRow({
     <li className="text-sm">
       <div className="flex items-start gap-2">
         {complete ? (
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-status-paid" />
         ) : (
-          <CircleDashed className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <CircleDashed className="mt-0.5 h-4 w-4 shrink-0 text-status-pending-fg" />
         )}
         <div className="min-w-0">
           <p className="font-medium text-foreground">{label}</p>
@@ -157,9 +157,9 @@ export function ProfileCompletionCard({ profileCompletion, business }: ProfileCo
         <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-muted/25 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <div className="flex min-w-0 flex-1 items-start gap-2">
             {canCreateInvoice ? (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-status-paid" />
             ) : (
-              <CircleDashed className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <CircleDashed className="mt-0.5 h-4 w-4 shrink-0 text-status-pending-fg" />
             )}
             <p className="text-sm font-semibold text-foreground">
               {canCreateInvoice ? "You can create invoices" : "You cannot create invoices yet"}
@@ -178,7 +178,7 @@ export function ProfileCompletionCard({ profileCompletion, business }: ProfileCo
             <ListChecks className="h-3.5 w-3.5" aria-hidden />
             {checklistOpen ? "Hide checklist" : "View checklist"}
             {!checklistOpen && incompleteCount > 0 ? (
-              <span className="ml-0.5 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium tabular-nums text-amber-950">
+              <span className="ml-0.5 rounded-md bg-status-pending/15 px-1.5 py-0.5 text-xs font-medium tabular-nums text-foreground">
                 {incompleteCount}
               </span>
             ) : null}

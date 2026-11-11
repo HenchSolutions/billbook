@@ -277,7 +277,7 @@ export function ReceiptAllocationEditor({
             <p
               className={cn(
                 "mt-1 text-xl font-semibold tabular-nums tracking-tight",
-                remaining > 0.001 ? "text-amber-700" : "text-muted-foreground",
+                remaining > 0.001 ? "text-status-pending-fg" : "text-muted-foreground",
               )}
             >
               {formatCurrency(String(Math.max(0, remaining)))}
@@ -438,7 +438,7 @@ export function ReceiptAllocationEditor({
                             <div className={ALLOC_ACTION_SLOT} aria-hidden />
                           </div>
                           {openingOverCap && (
-                            <span className="w-full max-w-[calc(7.25rem+0.375rem+2.25rem)] text-right text-[11px] text-destructive">
+                            <span className="w-full max-w-[calc(7.25rem+0.375rem+2.25rem)] text-right text-xs text-destructive">
                               Max {formatCurrency(String(maxOpeningAlloc))}
                             </span>
                           )}
@@ -528,7 +528,7 @@ export function ReceiptAllocationEditor({
                               </div>
                             </div>
                             {overCap && (
-                              <span className="w-full max-w-[calc(7.25rem+0.375rem+2.25rem)] text-right text-[11px] text-destructive">
+                              <span className="w-full max-w-[calc(7.25rem+0.375rem+2.25rem)] text-right text-xs text-destructive">
                                 Max {formatCurrency(String(cap))}
                               </span>
                             )}

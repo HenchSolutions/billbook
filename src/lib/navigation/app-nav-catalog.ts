@@ -40,13 +40,7 @@ import {
 } from "@/lib/reports/report-labels";
 
 export type CommandPaletteRouteSection =
-  | "overview"
-  | "master"
-  | "parties"
-  | "accounting"
-  | "reports"
-  | "settings"
-  | "more";
+  "overview" | "master" | "parties" | "accounting" | "reports" | "settings" | "more";
 
 export type CommandPaletteRouteDef = {
   section: CommandPaletteRouteSection;

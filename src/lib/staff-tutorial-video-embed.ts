@@ -1,7 +1,5 @@
 export type TutorialMedia =
-  | { kind: "iframe"; src: string }
-  | { kind: "video"; src: string }
-  | { kind: "external" };
+  { kind: "iframe"; src: string } | { kind: "video"; src: string } | { kind: "external" };
 
 const VIDEO_FILE = /\.(mp4|webm|ogg)(\?|$)/i;
 

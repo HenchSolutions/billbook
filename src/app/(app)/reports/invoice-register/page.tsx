@@ -280,7 +280,7 @@ export default function InvoiceRegisterPage() {
               {isFiltered && (
                 <button
                   onClick={handleClear}
-                  className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-muted/50 px-2 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   <RotateCcw className="h-3 w-3" />
                   Clear filters
@@ -369,7 +369,7 @@ export default function InvoiceRegisterPage() {
                             money.balance < -REGISTER_FLOAT_EPS
                               ? REGISTER_NEGATIVE_AMOUNT_CLASS
                               : money.balance > REGISTER_FLOAT_EPS
-                                ? "text-rose-700"
+                                ? "text-destructive"
                                 : "text-muted-foreground",
                           )}
                         >
@@ -417,7 +417,7 @@ export default function InvoiceRegisterPage() {
                         totals.balance < -REGISTER_FLOAT_EPS
                           ? REGISTER_NEGATIVE_AMOUNT_CLASS
                           : totals.balance > REGISTER_FLOAT_EPS
-                            ? "text-rose-700"
+                            ? "text-destructive"
                             : "text-muted-foreground",
                       )}
                     >

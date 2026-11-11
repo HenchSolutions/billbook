@@ -98,7 +98,7 @@ export default function Parties() {
   return (
     <div className="page-container animate-fade-in">
       <PageHeader
-        title="Customer"
+        title="Customers"
         action={
           <Button onClick={toggleForm} variant={formOpen && !isEditing ? "outline" : "default"}>
             {formOpen && !isEditing ? (

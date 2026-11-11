@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SkipLink } from "@/components/SkipLink";
 import { LandingPromoBar } from "@/components/landing/LandingPromoBar";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { LandingFooter } from "@/components/landing/LandingFooter";
@@ -14,9 +15,12 @@ interface PublicMarketingShellProps {
 export function PublicMarketingShell({ children }: PublicMarketingShellProps) {
   return (
     <div className="min-h-screen bg-background">
+      <SkipLink />
       <LandingPromoBar />
       <LandingHeader />
-      <main className="relative">{children}</main>
+      <main id="main-content" tabIndex={-1} className="relative outline-none">
+        {children}
+      </main>
       <LandingFooter />
     </div>
   );

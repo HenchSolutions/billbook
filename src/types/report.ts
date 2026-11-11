@@ -12,8 +12,7 @@ export interface ReportPeriod {
  * - `startDate` + `endDate` — explicit range (unchanged)
  */
 export type ReportsDashboardQuery =
-  | { filter: "monthly" | "overall" }
-  | { startDate: string; endDate: string };
+  { filter: "monthly" | "overall" } | { startDate: string; endDate: string };
 
 /** GET /reports/dashboard */
 export interface ReportsDashboardData {
@@ -112,11 +111,7 @@ export interface PayablesRegisterData {
 }
 
 export type ReceivablesAgingBucket =
-  | "CURRENT"
-  | "DAYS_1_30"
-  | "DAYS_31_60"
-  | "DAYS_61_90"
-  | "DAYS_91_PLUS";
+  "CURRENT" | "DAYS_1_30" | "DAYS_31_60" | "DAYS_61_90" | "DAYS_91_PLUS";
 
 export interface ReceivablesAgingLine {
   invoiceId: number;

@@ -168,7 +168,7 @@ export function UnitCombobox({
               </CommandEmpty>
               {hasUnits && filtered.length > 0 && (
                 <CommandGroup className="p-0">
-                  <div className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <div className="px-2 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Units
                   </div>
                   {filtered.map((u) => (

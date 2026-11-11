@@ -1,7 +1,3 @@
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
-import * as XLSX from "xlsx";
-
 /**
  * jsPDF standard 14 fonts are Latin-1 / WinAnsi — no ₹ (U+20B9) or Unicode minus.
  * Normalize table and header text so amounts and titles render correctly.
@@ -65,7 +61,10 @@ export function downloadClientTableCsv(
 }
 
 /** Build `.xlsx` from header + body rows (strings). */
-export function downloadReportExcel(payload: ClientReportTableExport & { filename: string }): void {
+export async function downloadReportExcel(
+  payload: ClientReportTableExport & { filename: string },
+): Promise<void> {
+  const XLSX = await import("xlsx");
   const headers = [...payload.headers];
   const body = normalizeBody(payload.headers, payload.rows);
   const aoa = [headers, ...body];
@@ -79,7 +78,13 @@ export function downloadReportExcel(payload: ClientReportTableExport & { filenam
 }
 
 /** Build a simple tabular PDF (multi-page when needed). */
-export function downloadReportPdf(payload: ClientReportTableExport & { filename: string }): void {
+export async function downloadReportPdf(
+  payload: ClientReportTableExport & { filename: string },
+): Promise<void> {
+  const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+    import("jspdf"),
+    import("jspdf-autotable"),
+  ]);
   const headers = [...payload.headers].map(toPdfWinAnsiSafe);
   const body = normalizeBody(payload.headers, payload.rows).map((row) => row.map(toPdfWinAnsiSafe));
   const landscape = headers.length > 7;

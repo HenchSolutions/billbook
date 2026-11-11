@@ -87,6 +87,17 @@ export default function LoginCard({
     }
   }, [setValue]);
 
+  /** Escape hatch when the OTP email arrived but the request to send it never returned. */
+  const handleHaveOtp = () => {
+    if (!email?.trim() || !organizationCode?.trim()) {
+      setError("Enter your email and organization code first.");
+      return;
+    }
+    setError(null);
+    setInfo("Enter the 6-digit OTP from your email.");
+    setShowOtpField(true);
+  };
+
   const handleResendOtp = async () => {
     setError(null);
     setInfo(null);
@@ -352,17 +363,32 @@ export default function LoginCard({
             {showOtpField ? "Verify OTP & Sign in" : adminOrgHint ? "Sign in" : "Send OTP"}
           </Button>
 
+          {!showOtpField && !adminOrgHint && (
+            <div className="text-center text-sm text-muted-foreground">
+              <button
+                type="button"
+                onClick={handleHaveOtp}
+                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground"
+              >
+                I already have an OTP
+              </button>
+            </div>
+          )}
+
           <div className="text-center text-sm text-muted-foreground">
             {onRequestForgot ? (
               <button
                 type="button"
                 onClick={onRequestForgot}
-                className="transition-colors hover:text-foreground"
+                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground"
               >
                 Forgot password?
               </button>
             ) : (
-              <Link href="/?auth=forgot" className="transition-colors hover:text-foreground">
+              <Link
+                href="/?auth=forgot"
+                className="inline-flex min-h-11 items-center transition-colors hover:text-foreground"
+              >
                 Forgot password?
               </Link>
             )}
@@ -374,14 +400,14 @@ export default function LoginCard({
               <button
                 type="button"
                 onClick={onRequestSignup}
-                className="font-medium text-primary underline-offset-4 transition-colors hover:text-primary/90 hover:underline"
+                className="-my-3 inline-block py-3 font-medium text-primary underline-offset-4 transition-colors hover:text-primary/90 hover:underline"
               >
                 Sign up
               </button>
             ) : (
               <Link
                 href="/?auth=signup"
-                className="font-medium text-primary underline-offset-4 transition-colors hover:text-primary/90 hover:underline"
+                className="-my-3 inline-block py-3 font-medium text-primary underline-offset-4 transition-colors hover:text-primary/90 hover:underline"
               >
                 Sign up
               </Link>

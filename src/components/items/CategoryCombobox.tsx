@@ -161,7 +161,7 @@ export function CategoryCombobox({
             </CommandGroup>
             {hasCategories && filtered.length > 0 && (
               <CommandGroup className="mt-0.5 p-0">
-                <div className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="px-2 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Categories
                 </div>
                 {filtered.map((cat) => (

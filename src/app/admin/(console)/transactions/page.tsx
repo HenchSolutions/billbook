@@ -62,7 +62,7 @@ function paymentSummary(row: AdminTransactionRow): string {
 function kindBadgeClass(kind: string): string {
   switch (kind) {
     case "RECEIPT":
-      return "border-emerald-500/35 bg-emerald-500/10 text-emerald-950";
+      return "border-status-paid/35 bg-status-paid/10 text-foreground";
     case "SALE_INVOICE":
     case "SALE_RETURN":
       return "border-primary/35 bg-primary/10 text-primary";
@@ -72,7 +72,7 @@ function kindBadgeClass(kind: string): string {
     case "OPENING_BALANCE":
       return "border-border bg-muted/60 text-muted-foreground";
     case "OUTBOUND_PAYMENT":
-      return "border-amber-500/40 bg-amber-500/10 text-amber-950";
+      return "border-status-pending/40 bg-status-pending/10 text-foreground";
     default:
       return "border-border bg-background text-foreground";
   }
@@ -168,7 +168,7 @@ export default function AdminTransactionsPage() {
           <div className="border-b border-border/60 bg-gradient-to-br from-muted/45 via-muted/20 to-background px-4 py-5 sm:px-6 sm:py-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
               <div className="min-w-0 space-y-1.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Query
                 </p>
               </div>
@@ -249,7 +249,7 @@ export default function AdminTransactionsPage() {
           {showResultsStrip ? (
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-border/60 bg-muted/20 px-4 py-3 sm:px-6">
               <Badge variant="secondary" className="financial-id text-xs font-medium tabular-nums">
-                {total.toLocaleString()} {total === 1 ? "row" : "rows"}
+                {total.toLocaleString("en-IN")} {total === 1 ? "row" : "rows"}
               </Badge>
               {periodLabel ? (
                 <>
@@ -286,38 +286,20 @@ export default function AdminTransactionsPage() {
               <EmptyState icon={<ListOrdered className="h-8 w-8" />} title="No transactions" />
             ) : (
               <>
-                <div className="overflow-x-auto rounded-md border border-border/60">
+                <div className="table-density-default overflow-x-auto rounded-md border border-border/60">
                   <div className="max-h-[min(70vh,40rem)] overflow-y-auto">
-                    <table className="w-full min-w-[860px] border-collapse text-left text-sm">
-                      <thead>
-                        <tr className="sticky top-0 z-10 border-b border-border bg-muted/95 backdrop-blur-sm">
-                          <th className="whitespace-nowrap px-3 py-2.5 text-xs font-medium text-muted-foreground">
-                            When
-                          </th>
-                          <th className="whitespace-nowrap px-3 py-2.5 text-xs font-medium text-muted-foreground">
-                            Org
-                          </th>
-                          <th className="min-w-[7rem] px-3 py-2.5 text-xs font-medium text-muted-foreground">
-                            Business
-                          </th>
-                          <th className="whitespace-nowrap px-3 py-2.5 text-xs font-medium text-muted-foreground">
-                            Kind
-                          </th>
-                          <th className="whitespace-nowrap px-3 py-2.5 text-right text-xs font-medium text-muted-foreground">
-                            Amount
-                          </th>
-                          <th className="min-w-[8rem] px-3 py-2.5 text-xs font-medium text-muted-foreground">
-                            Party
-                          </th>
-                          <th className="min-w-[6.5rem] px-3 py-2.5 text-xs font-medium text-muted-foreground">
-                            Invoice
-                          </th>
-                          <th className="min-w-[6rem] px-3 py-2.5 text-xs font-medium text-muted-foreground">
-                            Payment
-                          </th>
-                          <th className="min-w-[6rem] max-w-[12rem] px-3 py-2.5 text-xs font-medium text-muted-foreground">
-                            Notes
-                          </th>
+                    <table className="data-table min-w-[860px]">
+                      <thead className="data-table-head-sticky">
+                        <tr>
+                          <th className="data-table-th">When</th>
+                          <th className="data-table-th">Org</th>
+                          <th className="data-table-th min-w-[7rem]">Business</th>
+                          <th className="data-table-th">Kind</th>
+                          <th className="data-table-th data-table-col-numeric">Amount</th>
+                          <th className="data-table-th min-w-[8rem]">Party</th>
+                          <th className="data-table-th min-w-[6.5rem]">Invoice</th>
+                          <th className="data-table-th min-w-[6rem]">Payment</th>
+                          <th className="data-table-th min-w-[6rem] max-w-[12rem]">Notes</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -329,15 +311,15 @@ export default function AdminTransactionsPage() {
                               row.kind === "OPENING_BALANCE" && "bg-muted/[0.25]",
                             )}
                           >
-                            <td className="whitespace-nowrap px-3 py-2 align-middle tabular-nums text-muted-foreground">
+                            <td className="data-table-td whitespace-nowrap tabular-nums text-muted-foreground">
                               {formatAppDateTimeFromIso(row.createdAt)}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2 align-middle">
+                            <td className="data-table-td whitespace-nowrap">
                               <code className="financial-id rounded bg-muted/80 px-1.5 py-0.5 text-xs">
                                 {row.organizationCode}
                               </code>
                             </td>
-                            <td className="max-w-[11rem] px-3 py-2 align-middle">
+                            <td className="data-table-td max-w-[11rem]">
                               <span
                                 className="line-clamp-2 text-foreground"
                                 title={row.businessName}
@@ -345,18 +327,18 @@ export default function AdminTransactionsPage() {
                                 {row.businessName}
                               </span>
                             </td>
-                            <td className="px-3 py-2 align-middle">
+                            <td className="data-table-td">
                               <KindBadge kind={row.kind} />
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2 text-right align-middle font-medium tabular-nums text-foreground">
+                            <td className="data-table-td data-table-col-numeric whitespace-nowrap font-medium tabular-nums text-foreground">
                               {formatNumber(row.amount)}
                             </td>
-                            <td className="max-w-[11rem] px-3 py-2 align-middle text-muted-foreground">
+                            <td className="data-table-td max-w-[11rem] text-muted-foreground">
                               <span className="line-clamp-2" title={row.partyName}>
                                 {row.partyName}
                               </span>
                             </td>
-                            <td className="max-w-[9rem] px-3 py-2 align-middle text-xs text-foreground">
+                            <td className="data-table-td max-w-[9rem] text-xs text-foreground">
                               <span
                                 className="financial-id block truncate"
                                 title={emptyDash(row.invoiceNumber)}
@@ -364,12 +346,12 @@ export default function AdminTransactionsPage() {
                                 {emptyDash(row.invoiceNumber)}
                               </span>
                             </td>
-                            <td className="max-w-[10rem] px-3 py-2 align-middle text-xs text-muted-foreground">
+                            <td className="data-table-td max-w-[10rem] text-xs text-muted-foreground">
                               <span className="line-clamp-3" title={paymentSummary(row)}>
                                 {paymentSummary(row)}
                               </span>
                             </td>
-                            <td className="max-w-[12rem] px-3 py-2 align-middle text-xs text-muted-foreground">
+                            <td className="data-table-td max-w-[12rem] text-xs text-muted-foreground">
                               <span className="line-clamp-3" title={emptyDash(row.notes)}>
                                 {emptyDash(row.notes)}
                               </span>
@@ -384,7 +366,7 @@ export default function AdminTransactionsPage() {
                 <div className="flex flex-col gap-2 border-t border-border/60 pt-3 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-xs tabular-nums text-muted-foreground">
                     {total === 0 ? "0" : `${offset + 1}–${Math.min(offset + limit, total)}`} of{" "}
-                    {total.toLocaleString()}
+                    {total.toLocaleString("en-IN")}
                   </p>
                   <div className="flex gap-2">
                     <Button

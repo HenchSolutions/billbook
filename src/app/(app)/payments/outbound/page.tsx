@@ -123,7 +123,7 @@ export default function OutboundPaymentsPage() {
               Matching payments
             </div>
             <p className="text-2xl font-semibold tabular-nums tracking-tight text-foreground">
-              {total.toLocaleString()}
+              {total.toLocaleString("en-IN")}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {filtersActive ? "With current filters" : "All vouchers"}
@@ -134,7 +134,7 @@ export default function OutboundPaymentsPage() {
               <ArrowDownLeft className="h-3.5 w-3.5" aria-hidden />
               This page total
             </div>
-            <p className="text-2xl font-semibold tabular-nums tracking-tight text-rose-700">
+            <p className="text-2xl font-semibold tabular-nums tracking-tight text-destructive">
               {formatCurrency(pageTotalOutflow.toFixed(2))}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">

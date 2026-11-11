@@ -416,7 +416,7 @@ export function PartyAndDatesCards({
                           <span>{title}</span>
                           <span className="text-muted-foreground">{tail}</span>
                           {a.isDefault ? (
-                            <span className="rounded bg-muted px-1 text-[10px] font-medium uppercase">
+                            <span className="rounded bg-muted px-1 text-xs font-medium uppercase">
                               Primary
                             </span>
                           ) : null}

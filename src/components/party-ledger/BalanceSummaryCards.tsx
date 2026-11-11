@@ -48,7 +48,7 @@ export function BalanceSummaryCards({
           )}
         </div>
       </div>
-      <p className="text-[11px] leading-snug text-muted-foreground">
+      <p className="text-xs leading-snug text-muted-foreground">
         These amounts are calculated from this party’s invoices, receipts, credits, and opening
         balance. If you entered an opening balance when creating the party, it is already part of
         receivable or advance. Do not add it again separately.

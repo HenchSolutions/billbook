@@ -54,7 +54,7 @@ export default function MobileBottomNav({ onMoreClick }: MobileBottomNavProps) {
               <Link
                 href={item.path}
                 className={cn(
-                  "flex min-h-11 flex-col items-center justify-center rounded-md px-1 py-1 text-[11px] font-medium transition-colors",
+                  "flex min-h-11 flex-col items-center justify-center rounded-md px-1 py-1 text-xs font-medium transition-colors",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
                 aria-current={active ? "page" : undefined}
@@ -69,7 +69,7 @@ export default function MobileBottomNav({ onMoreClick }: MobileBottomNavProps) {
           <button
             type="button"
             onClick={onMoreClick}
-            className="flex min-h-11 w-full flex-col items-center justify-center rounded-md px-1 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="flex min-h-11 w-full flex-col items-center justify-center rounded-md px-1 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             aria-label="Open more navigation options"
           >
             <MoreHorizontal className="mb-0.5 h-4 w-4" />

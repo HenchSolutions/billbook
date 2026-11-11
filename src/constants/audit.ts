@@ -38,13 +38,13 @@ export const ACTION_VERBS: Record<string, string> = {
 };
 
 export const ACTION_DOT_COLORS: Record<string, string> = {
-  CREATE: "bg-emerald-500",
-  UPDATE: "bg-amber-500",
-  DELETE: "bg-rose-500",
-  CANCEL: "bg-rose-500",
-  FINALIZE: "bg-sky-500",
-  ACTIVATE: "bg-emerald-500",
-  DEACTIVATE: "bg-slate-500",
+  CREATE: "bg-status-paid",
+  UPDATE: "bg-status-pending",
+  DELETE: "bg-destructive",
+  CANCEL: "bg-destructive",
+  FINALIZE: "bg-status-final",
+  ACTIVATE: "bg-status-paid",
+  DEACTIVATE: "bg-status-draft",
 };
 
 export const RESOURCE_TYPE_LABELS: Record<string, string> = {

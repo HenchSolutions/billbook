@@ -69,7 +69,7 @@ export function DashboardCustomRangePopover({
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-[min(calc(100vw-2rem),380px)] p-3 sm:w-auto" align={align}>
-        <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
           Period (max {MAX_REPORT_DATE_RANGE_MONTHS} months)
         </p>
         <DateRangePicker

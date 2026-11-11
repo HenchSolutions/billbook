@@ -257,7 +257,7 @@ export function InvoiceHeaderActions({
                     WhatsApp
                   </Button>
                   {sentToday && (
-                    <span className="mt-1 text-[11px] text-muted-foreground">Sent today</span>
+                    <span className="mt-1 text-xs text-muted-foreground">Sent today</span>
                   )}
                 </div>
               </TooltipTrigger>
@@ -290,7 +290,7 @@ export function InvoiceHeaderActions({
                     Balance email
                   </Button>
                   {reminderToday && (
-                    <span className="mt-1 text-[11px] text-muted-foreground">Emailed today</span>
+                    <span className="mt-1 text-xs text-muted-foreground">Emailed today</span>
                   )}
                 </div>
               </TooltipTrigger>

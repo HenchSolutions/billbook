@@ -83,15 +83,13 @@ export function ReportSearchField({
       <div className="mb-1 flex items-baseline justify-between gap-2">
         <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
         {optional ? (
-          <span className="shrink-0 text-[10px] font-medium uppercase text-muted-foreground/80">
+          <span className="shrink-0 text-xs font-medium uppercase text-muted-foreground/80">
             Optional
           </span>
         ) : null}
       </div>
       {children}
-      {hint ? (
-        <p className="mt-0.5 text-[10px] leading-snug text-muted-foreground">{hint}</p>
-      ) : null}
+      {hint ? <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -155,7 +153,7 @@ export function ReportRegisterFilterGroup({
   return (
     <div className={cn("rounded-lg border border-border/60 bg-muted/15 p-2.5 sm:p-3", className)}>
       {title ? (
-        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {title}
         </p>
       ) : null}
@@ -185,7 +183,7 @@ export function ReportRegisterResultBar({
     <div className="border-b border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
       <span className="font-medium text-foreground">{count}</span> {rowLabel}
       {maybeTruncated ? (
-        <span className="text-status-pending">
+        <span className="text-status-pending-fg">
           {" "}
           · Showing up to {limit} rows. Raise the limit if you need more.
         </span>
@@ -238,9 +236,9 @@ export const rr = {
   th: "data-table-th whitespace-nowrap text-xs uppercase tracking-wide",
   thRight: "data-table-th data-table-col-numeric whitespace-nowrap text-xs uppercase tracking-wide",
   td: "data-table-td align-middle text-foreground",
-  tdMuted: "data-table-td align-middle text-sm text-muted-foreground",
+  tdMuted: "data-table-td whitespace-nowrap align-middle text-sm text-muted-foreground",
   tdRight: "data-table-td data-table-col-numeric align-middle text-foreground",
   tdRightMuted: "data-table-td data-table-col-numeric align-middle text-muted-foreground",
   tr: "data-table-row last:border-b-0",
-  link: "font-medium text-primary underline-offset-4 hover:underline",
+  link: "whitespace-nowrap font-medium text-primary underline-offset-4 hover:underline",
 } as const;

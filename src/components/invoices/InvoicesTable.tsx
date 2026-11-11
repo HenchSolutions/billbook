@@ -87,7 +87,7 @@ export function InvoicesTable({ invoices, invoiceType }: InvoicesTableProps) {
                 onClick={() => router.push(`/invoices/${inv.id}`)}
                 className={cn(
                   "data-table-row group cursor-pointer last:border-0",
-                  showOverdueChrome && "border-l-2 border-l-status-pending",
+                  showOverdueChrome && "bg-status-pending/5",
                   isCancelled && "opacity-90",
                 )}
               >

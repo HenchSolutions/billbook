@@ -104,7 +104,7 @@ function KpiLinkCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-2">
-          <p className="truncate text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="truncate text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             {label}
           </p>
           <p className={cn(fluidReportsCountClass, "text-foreground")}>{count}</p>
@@ -150,7 +150,7 @@ function KpiSplitCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-2">
-          <p className="truncate text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="truncate text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             {label}
           </p>
           <p className={cn(fluidReportsCountClass, "text-foreground")}>{count}</p>
@@ -196,8 +196,8 @@ function BalanceLinkCard({
 }) {
   const shell =
     accent === "emerald"
-      ? "border-l-[3px] border-l-status-paid/90 hover:border-l-status-paid bg-gradient-to-r from-status-paid/[0.08] to-transparent"
-      : "border-l-[3px] border-l-destructive/90 hover:border-l-destructive bg-gradient-to-r from-destructive/[0.08] to-transparent";
+      ? "border-status-paid/40 bg-status-paid/5 hover:border-status-paid/60"
+      : "border-destructive/40 bg-destructive/5 hover:border-destructive/60";
 
   return (
     <div
@@ -215,7 +215,7 @@ function BalanceLinkCard({
         )}
       >
         <div className="flex items-start justify-between gap-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             {title}
           </p>
           <ChevronRight

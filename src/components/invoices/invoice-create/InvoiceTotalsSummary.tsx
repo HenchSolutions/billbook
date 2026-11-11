@@ -172,6 +172,7 @@ export function InvoiceTotalsSummary({
                       : "−"}
                   </span>
                   <Input
+                    aria-label="Round off amount"
                     value={roundOffInputValue}
                     disabled={autoRoundOff}
                     onChange={(e) => onRoundOffAmountChange(e.target.value.replace(/^\s*[-+]/, ""))}

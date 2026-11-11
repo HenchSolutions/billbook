@@ -127,11 +127,11 @@ export function OutboundDocumentPickerDialog({
             </p>
           ) : (
             <div className="rounded-lg border border-border/60">
-              <div className="data-table-container max-h-[min(52vh,420px)] overflow-auto">
-                <table className="w-full min-w-[520px] text-sm">
+              <div className="data-table-container table-density-default max-h-[min(52vh,420px)] overflow-auto">
+                <table className="data-table min-w-[520px]">
                   <thead>
-                    <tr className="border-b bg-muted/40">
-                      <th className="w-10 px-3 py-2.5 text-left">
+                    <tr>
+                      <th className="data-table-th w-10">
                         <Checkbox
                           checked={allSelected}
                           onCheckedChange={(v) => toggleAllPage(v === true)}
@@ -139,26 +139,17 @@ export function OutboundDocumentPickerDialog({
                           className="border-border"
                         />
                       </th>
-                      <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                        Invoice no.
-                      </th>
-                      <th className="px-3 py-2.5 text-left font-medium text-muted-foreground">
-                        Date
-                      </th>
-                      <th className="px-3 py-2.5 text-right font-medium text-muted-foreground">
-                        Balance
-                      </th>
+                      <th className="data-table-th">Invoice no.</th>
+                      <th className="data-table-th">Date</th>
+                      <th className="data-table-th data-table-col-numeric">Balance</th>
                     </tr>
                   </thead>
                   <tbody>
                     {rows.map((inv) => {
                       const due = getInvoiceBalanceDue(inv);
                       return (
-                        <tr
-                          key={inv.id}
-                          className="border-b border-border/60 last:border-0 hover:bg-muted/30"
-                        >
-                          <td className="px-3 py-2.5">
+                        <tr key={inv.id} className="data-table-row">
+                          <td className="data-table-td">
                             <Checkbox
                               checked={selectedIds.has(inv.id)}
                               onCheckedChange={() => toggleId(inv.id)}
@@ -166,13 +157,13 @@ export function OutboundDocumentPickerDialog({
                               className="border-border"
                             />
                           </td>
-                          <td className="px-3 py-2.5 font-medium">
+                          <td className="data-table-td font-medium">
                             <span className="financial-id">{inv.invoiceNumber}</span>
                           </td>
-                          <td className="px-3 py-2.5 text-muted-foreground">
+                          <td className="data-table-td text-muted-foreground">
                             {formatDate(inv.invoiceDate)}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-rose-700">
+                          <td className="data-table-td data-table-col-numeric font-semibold tabular-nums text-destructive">
                             {formatCurrency(String(due))}
                           </td>
                         </tr>
@@ -183,11 +174,11 @@ export function OutboundDocumentPickerDialog({
                     <tr className="border-t-2 border-border bg-muted/25">
                       <td
                         colSpan={3}
-                        className="px-3 py-3 text-right font-semibold text-foreground"
+                        className="data-table-td text-right font-semibold text-foreground"
                       >
                         Total (selected)
                       </td>
-                      <td className="px-3 py-3 text-right text-base font-bold tabular-nums text-foreground">
+                      <td className="data-table-td data-table-col-numeric text-base font-bold tabular-nums text-foreground">
                         {formatCurrency(selectedTotal.toFixed(2))}
                       </td>
                     </tr>

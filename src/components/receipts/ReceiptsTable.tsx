@@ -105,7 +105,7 @@ export function ReceiptsTable({
                                 </span>
                               )}
                               {unalloc > 0.001 && (
-                                <span className="text-status-pending">
+                                <span className="text-status-pending-fg">
                                   Unallocated {formatCurrency(String(unalloc))}
                                 </span>
                               )}
@@ -158,7 +158,7 @@ export function ReceiptsTable({
                     </td>
                     <td className="data-table-td data-table-col-numeric hidden px-4 sm:table-cell">
                       {unalloc > 0.001 ? (
-                        <span className="font-medium text-status-pending">
+                        <span className="font-medium text-status-pending-fg">
                           {formatCurrency(String(unalloc))}
                         </span>
                       ) : (

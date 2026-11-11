@@ -74,7 +74,7 @@ export function ComplianceTab() {
       <div className="overflow-hidden rounded-lg border bg-background shadow-lg ring-1 ring-border/60">
         <div className="flex flex-col gap-4 border-b bg-muted/40 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-[11px] uppercase tracking-widest text-muted-foreground">GST / Tax</p>
+            <p className="text-xs uppercase tracking-widest text-muted-foreground">GST / Tax</p>
             <h3 className="text-lg font-semibold text-foreground">
               Tax summaries and itemized reports
             </h3>
@@ -99,7 +99,7 @@ export function ComplianceTab() {
               <div>
                 <p className="text-xs text-muted-foreground">{label}</p>
                 <p className={`text-lg font-semibold tabular-nums ${color}`}>{value}</p>
-                <p className="text-[11px] text-muted-foreground">{sub}</p>
+                <p className="text-xs text-muted-foreground">{sub}</p>
               </div>
             </div>
           ))}

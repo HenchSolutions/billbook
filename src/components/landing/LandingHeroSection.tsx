@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
@@ -20,7 +20,7 @@ export function LandingHeroSection() {
             GST billing for Indian businesses
           </Badge>
           <h1 className="animation-delay-200 text-balance text-4xl font-semibold tracking-tight text-foreground motion-safe:animate-fade-in sm:text-5xl">
-            GST invoicing, <span className="gradient-text">without the spreadsheets</span>.
+            GST invoicing, <span className="text-accent">without the spreadsheets</span>.
           </h1>
           <p className="animation-delay-400 mt-4 text-pretty text-base text-muted-foreground motion-safe:animate-fade-in sm:text-lg">
             Create GST invoices, keep customer and vendor balances, record receipts and stock, and
@@ -84,7 +84,7 @@ export function LandingHeroSection() {
             <div className="border-b border-border/60 bg-gradient-to-r from-primary/[0.06] via-muted/35 to-background px-4 py-3">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-medium">Invoice preview</p>
-                <Badge variant="secondary" className="text-[10px]">
+                <Badge variant="secondary" className="text-xs">
                   Sample
                 </Badge>
               </div>
@@ -122,7 +122,7 @@ export function LandingHeroSection() {
                     <Separator className="my-3" />
 
                     <div className="space-y-2">
-                      <div className="grid grid-cols-12 gap-2 text-[11px] text-muted-foreground">
+                      <div className="grid grid-cols-12 gap-2 text-xs text-muted-foreground">
                         <div className="col-span-6">Item</div>
                         <div className="col-span-2 text-right">Qty</div>
                         <div className="col-span-2 text-right">Tax</div>
@@ -135,7 +135,7 @@ export function LandingHeroSection() {
                       ].map((row) => (
                         <div
                           key={row.name}
-                          className="grid grid-cols-12 gap-2 rounded-md bg-muted/30 px-2 py-2 text-[11px]"
+                          className="grid grid-cols-12 gap-2 rounded-md bg-muted/30 px-2 py-2 text-xs"
                         >
                           <div className="col-span-6 font-medium text-foreground">{row.name}</div>
                           <div className="col-span-2 text-right text-foreground">{row.qty}</div>
@@ -160,7 +160,9 @@ export function LandingHeroSection() {
                   <div className="space-y-3">
                     <Card className="border-dashed">
                       <CardHeader className="pb-2">
-                        <CardTitle className="text-sm">Business details</CardTitle>
+                        <p className="text-sm font-semibold leading-snug tracking-tight">
+                          Business details
+                        </p>
                       </CardHeader>
                       <CardContent className="text-xs text-muted-foreground">
                         Add your logo, address, GSTIN, and invoice notes.
@@ -169,7 +171,9 @@ export function LandingHeroSection() {
 
                     <Card className="border-dashed">
                       <CardHeader className="pb-2">
-                        <CardTitle className="text-sm">Branded invoice PDFs</CardTitle>
+                        <p className="text-sm font-semibold leading-snug tracking-tight">
+                          Branded invoice PDFs
+                        </p>
                       </CardHeader>
                       <CardContent className="text-xs text-muted-foreground">
                         Finalized invoices get a downloadable PDF with your business identity.
@@ -178,7 +182,9 @@ export function LandingHeroSection() {
 
                     <Card className="border-dashed">
                       <CardHeader className="pb-2">
-                        <CardTitle className="text-sm">Export reports</CardTitle>
+                        <p className="text-sm font-semibold leading-snug tracking-tight">
+                          Export reports
+                        </p>
                       </CardHeader>
                       <CardContent className="text-xs text-muted-foreground">
                         Share summaries with your accountant.

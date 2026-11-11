@@ -50,6 +50,4 @@ export interface CreateExpensePaymentRequest extends CreateOutboundPaymentBase {
 }
 
 export type CreateOutboundPaymentRequest =
-  | CreateSaleReturnRefundRequest
-  | CreatePartyPaymentRequest
-  | CreateExpensePaymentRequest;
+  CreateSaleReturnRefundRequest | CreatePartyPaymentRequest | CreateExpensePaymentRequest;

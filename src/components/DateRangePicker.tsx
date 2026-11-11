@@ -139,7 +139,7 @@ export default function DateRangePicker({
             </div>
           </div>
           {hint ? (
-            <span className="hidden shrink-0 whitespace-nowrap text-[10px] leading-none text-muted-foreground xl:inline">
+            <span className="hidden shrink-0 whitespace-nowrap text-xs leading-none text-muted-foreground xl:inline">
               {hint}
             </span>
           ) : null}

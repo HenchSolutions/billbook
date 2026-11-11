@@ -94,7 +94,7 @@ const CommandGroup = React.forwardRef<
   <CommandPrimitive.Group
     ref={ref}
     className={cn(
-      "overflow-hidden p-0 text-foreground [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted-foreground",
+      "overflow-hidden p-0 text-foreground [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-muted-foreground",
       className,
     )}
     {...props}
@@ -110,9 +110,9 @@ const CommandItem = React.forwardRef<
   <CommandPrimitive.Item
     ref={ref}
     className={cn(
-      "group relative flex cursor-pointer select-none items-start gap-3 rounded-lg border-l-2 border-l-transparent px-3 py-2.5 text-left text-sm font-medium leading-snug text-foreground outline-none transition-colors duration-100 ease-out",
+      "group relative flex cursor-pointer select-none items-start gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium leading-snug text-foreground outline-none transition-colors duration-100 ease-out",
       "hover:bg-primary/10 hover:text-foreground",
-      "aria-selected:hover:bg-primary/12 aria-selected:border-primary aria-selected:bg-primary/10 aria-selected:text-foreground",
+      "aria-selected:hover:bg-primary/12 aria-selected:bg-primary/10 aria-selected:text-foreground",
       "aria-selected:[&_.cmdk-item-desc]:text-muted-foreground",
       "data-[disabled=true]:pointer-events-none data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-45",
       className,
@@ -127,7 +127,7 @@ const CommandShortcut = ({ className, ...props }: React.HTMLAttributes<HTMLSpanE
   return (
     <span
       className={cn(
-        "ml-auto shrink-0 self-center rounded-md border border-border/80 bg-background/80 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums tracking-wide text-muted-foreground",
+        "ml-auto shrink-0 self-center rounded-md border border-border/80 bg-background/80 px-2 py-0.5 font-mono text-xs font-medium tabular-nums tracking-wide text-muted-foreground",
         "group-aria-selected:border-primary/25 group-aria-selected:bg-primary/5 group-aria-selected:text-foreground",
         className,
       )}

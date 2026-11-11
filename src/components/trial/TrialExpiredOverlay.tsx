@@ -36,7 +36,7 @@ export function TrialExpiredOverlay({ validityEnd }: TrialExpiredOverlayProps) {
         {validityEnd ? (
           <p className="mt-4 text-xs text-muted-foreground">
             Validity ended:{" "}
-            {new Date(validityEnd).toLocaleString(undefined, {
+            {new Date(validityEnd).toLocaleString("en-IN", {
               dateStyle: "medium",
               timeStyle: "short",
             })}

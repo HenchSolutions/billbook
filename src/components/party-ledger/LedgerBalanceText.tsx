@@ -4,7 +4,7 @@ import { parsePartyLedgerAmount, partyLedgerBalanceNature } from "@/lib/party/pa
 type Size = "sm" | "md" | "lg";
 
 const sizeClasses: Record<Size, { amount: string; tag: string }> = {
-  sm: { amount: "text-sm", tag: "text-[10px]" },
+  sm: { amount: "text-sm", tag: "text-xs" },
   md: { amount: "text-sm", tag: "text-xs" },
   lg: { amount: "text-lg sm:text-xl", tag: "text-xs sm:text-sm" },
 };
@@ -74,7 +74,7 @@ export function LedgerBalanceText({
     tagStyle === "word" && "uppercase tracking-wide",
     tagStyle === "abbrev" && "tabular-nums",
     tagCls,
-    isDebit ? "text-red-600" : "text-emerald-600",
+    isDebit ? "text-destructive" : "text-status-paid",
   );
 
   return (

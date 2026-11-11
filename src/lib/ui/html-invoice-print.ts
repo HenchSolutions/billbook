@@ -5,8 +5,6 @@
  * the invoice into a real PDF instead.
  */
 
-import html2canvas from "html2canvas";
-import { jsPDF } from "jspdf";
 import { triggerBlobDownload } from "@/api/report-download";
 
 const A4_WIDTH_MM = 210;
@@ -233,7 +231,8 @@ function sanitizeCloneForCapture(clonedDoc: Document, clonedRoot: HTMLElement): 
   });
 }
 
-function canvasToA4Pdf(canvas: HTMLCanvasElement): Blob {
+async function canvasToA4Pdf(canvas: HTMLCanvasElement): Promise<Blob> {
+  const { jsPDF } = await import("jspdf");
   const pdf = new jsPDF({
     orientation: "portrait",
     unit: "mm",
@@ -263,6 +262,7 @@ function canvasToA4Pdf(canvas: HTMLCanvasElement): Blob {
 }
 
 async function renderHtmlToPdfBlob(html: string): Promise<Blob> {
+  const { default: html2canvas } = await import("html2canvas");
   const iframe = document.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
   iframe.setAttribute("title", "Invoice PDF render");
@@ -314,7 +314,7 @@ async function renderHtmlToPdfBlob(html: string): Promise<Blob> {
       },
     });
 
-    return canvasToA4Pdf(canvas);
+    return await canvasToA4Pdf(canvas);
   } finally {
     try {
       document.body.removeChild(iframe);

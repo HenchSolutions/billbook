@@ -8,16 +8,13 @@ import ForgotPasswordCard from "@/components/auth/ForgotPasswordCard";
 
 type AuthMode = "login" | "signup" | "forgot";
 
-type AuthModalProps = {
-  redirectTo?: string;
-};
-
 const AUTH_PARAM = "auth";
 
-export default function AuthModal({ redirectTo }: AuthModalProps) {
+export default function AuthModal() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const redirectTo = searchParams?.get("from") ?? undefined;
   const safePathname = pathname ?? "/";
 
   const mode = useMemo<AuthMode | null>(() => {

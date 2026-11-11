@@ -24,44 +24,47 @@
     --muted: 214 18% 91%;
     --muted-foreground: 215 16% 38%;
 
-    --accent: 217 84% 54%;
+    --accent: 217 84% 53%;
     --accent-foreground: 0 0% 100%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 214 16% 82%;
-    --input: 214 16% 82%;
+    /* 3:1 against the white page: form control borders need it (WCAG 1.4.11) */
+    --input: 214 16% 59%;
     --ring: 217 84% 54%;
 
     --radius: 0.6rem;
 
     /* Status — core set matches main */
-    --status-paid: 152 60% 40%;
+    --status-paid: 152 60% 31%;
     --status-paid-bg: 152 60% 95%;
     --status-pending: 38 92% 50%;
     --status-pending-bg: 38 92% 95%;
-    --status-draft: 220 10% 54%;
+    /* Readable amber for text/icons on light surfaces (the base --status-pending is too light for body text) */
+    --status-pending-fg: 26 90% 34%;
+    --status-draft: 220 10% 43%;
     --status-draft-bg: 220 14% 93%;
-    --status-overdue: 0 72% 51%;
+    --status-overdue: 0 72% 48%;
     --status-overdue-bg: 0 72% 96%;
     --status-cancelled: 0 72% 42%;
     --status-cancelled-bg: 0 80% 96%;
-    --status-final: 217 91% 55%;
+    --status-final: 217 91% 49%;
     --status-final-bg: 217 91% 95%;
 
     /* GST / register badges — derived from the same main hues */
-    --status-einvoiced: 217 91% 52%;
+    --status-einvoiced: 217 91% 49%;
     --status-einvoiced-bg: 217 91% 95%;
-    --status-filed: 152 60% 38%;
+    --status-filed: 152 60% 31%;
     --status-filed-bg: 152 60% 95%;
     --status-b2b: 280 65% 52%;
     --status-b2b-bg: 280 65% 95%;
     --status-b2c: 217 84% 48%;
     --status-b2c-bg: 217 84% 95%;
-    --status-rcm: 38 88% 46%;
+    --status-rcm: 38 88% 32%;
     --status-rcm-bg: 38 92% 95%;
-    --status-exempt: 220 10% 48%;
+    --status-exempt: 220 10% 43%;
     --status-exempt-bg: 220 14% 93%;
     --status-nil: 215 16% 42%;
     --status-nil-bg: 220 14% 93%;
@@ -384,11 +387,6 @@
 
   .animation-delay-400 {
     animation-delay: 0.4s;
-  }
-
-  /* Marketing-only utility */
-  .gradient-text {
-    @apply bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent;
   }
 
   /* Marketing-only utility */

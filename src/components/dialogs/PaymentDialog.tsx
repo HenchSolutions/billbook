@@ -140,7 +140,7 @@ export default function PaymentDialog({ open, onOpenChange, invoiceId, balanceDu
                 </span>
               </p>
               {unallocated > 0.001 && (
-                <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-amber-950">
+                <div className="rounded-md border border-status-pending/30 bg-status-pending-bg p-3 text-foreground">
                   <p className="font-medium">Party advance on this receipt</p>
                   <p className="mt-1 tabular-nums">
                     {formatCurrency(successReceipt.receipt.unallocatedAmount)} unallocated. allocate

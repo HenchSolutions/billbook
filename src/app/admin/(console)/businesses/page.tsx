@@ -44,7 +44,7 @@ function ValidityCell({ validityEnd }: { validityEnd: string | null }) {
     return (
       <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-2">
         <span className="tabular-nums text-muted-foreground">{label}</span>
-        <Badge variant="destructive" className="text-[0.65rem] font-medium">
+        <Badge variant="destructive" className="text-xs font-medium">
           Ended
         </Badge>
       </div>
@@ -56,7 +56,7 @@ function ValidityCell({ validityEnd }: { validityEnd: string | null }) {
         <span className="tabular-nums text-muted-foreground">{label}</span>
         <Badge
           variant="outline"
-          className="border-amber-500/40 bg-amber-500/10 text-[0.65rem] font-medium text-amber-950"
+          className="border-status-pending/40 bg-status-pending/10 text-xs font-medium text-foreground"
         >
           ≤ 7 days
         </Badge>
@@ -157,46 +157,43 @@ export default function AdminBusinessesPage() {
             <EmptyState icon={<Building2 className="h-8 w-8" />} title="No businesses yet" />
           ) : (
             <>
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[880px] text-left text-sm">
+              <div className="table-density-default overflow-x-auto">
+                <table className="data-table min-w-[880px]">
                   <thead>
-                    <tr className="border-b border-border bg-muted/30 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                      <th className="px-4 py-3">Business</th>
-                      <th className="px-4 py-3">Org code</th>
-                      <th className="px-4 py-3">Owner</th>
-                      <th className="px-4 py-3">Contact</th>
-                      <th className="px-4 py-3">Joined</th>
-                      <th className="px-4 py-3">Validity</th>
-                      <th className="px-4 py-3 text-right">Actions</th>
+                    <tr>
+                      <th className="data-table-th">Business</th>
+                      <th className="data-table-th">Org code</th>
+                      <th className="data-table-th">Owner</th>
+                      <th className="data-table-th">Contact</th>
+                      <th className="data-table-th">Joined</th>
+                      <th className="data-table-th">Validity</th>
+                      <th className="data-table-th data-table-col-numeric">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {items.map((b) => (
-                      <tr
-                        key={b.id}
-                        className="border-b border-border/60 transition-colors last:border-0 hover:bg-muted/25"
-                      >
-                        <td className="px-4 py-3.5 font-medium text-foreground">
+                      <tr key={b.id} className="data-table-row">
+                        <td className="data-table-td font-medium text-foreground">
                           {b.businessName}
                         </td>
-                        <td className="px-4 py-3.5">
+                        <td className="data-table-td">
                           <code className="rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
                             {b.organizationCode}
                           </code>
                         </td>
-                        <td className="max-w-[180px] truncate px-4 py-3.5 text-muted-foreground">
+                        <td className="data-table-td max-w-[180px] truncate text-muted-foreground">
                           {b.ownerName?.trim() || "-"}
                         </td>
-                        <td className="max-w-[160px] truncate px-4 py-3.5 text-muted-foreground">
+                        <td className="data-table-td max-w-[160px] truncate text-muted-foreground">
                           {contactDisplay(b)}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3.5 tabular-nums text-muted-foreground">
+                        <td className="data-table-td whitespace-nowrap tabular-nums text-muted-foreground">
                           {formatAppDateFromInstant(b.joiningDate)}
                         </td>
-                        <td className="min-w-[200px] px-4 py-3.5">
+                        <td className="data-table-td min-w-[200px]">
                           <ValidityCell validityEnd={b.validityEnd} />
                         </td>
-                        <td className="px-4 py-3.5 text-right">
+                        <td className="data-table-td data-table-col-numeric">
                           <Button
                             type="button"
                             size="sm"

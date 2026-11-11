@@ -31,10 +31,7 @@ const PageHeader = memo(function PageHeader({
         {back}
         <div className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="page-header mb-0 min-w-0">
-            <h1
-              className="page-title truncate bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text"
-              title={title}
-            >
+            <h1 className="page-title truncate" title={title}>
               {title}
             </h1>
           </div>
@@ -48,10 +45,7 @@ const PageHeader = memo(function PageHeader({
     <>
       {back}
       <div className="page-header min-w-0">
-        <h1
-          className="page-title truncate bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text"
-          title={title}
-        >
+        <h1 className="page-title truncate" title={title}>
           {title}
         </h1>
       </div>

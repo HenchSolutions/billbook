@@ -93,25 +93,15 @@ function PaginatedActivityTable({
 
   return (
     <div className="rounded-lg border border-border/60 bg-muted/15">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[520px] text-sm" aria-label="Recent activity">
-          <thead className="sticky top-0 z-[1] bg-muted/60 backdrop-blur-sm">
-            <tr className="border-b border-border">
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Date
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Type
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Party
-              </th>
-              <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Amount
-              </th>
-              <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Mode
-              </th>
+      <div className="table-density-default overflow-x-auto">
+        <table className="data-table min-w-[520px]" aria-label="Recent activity">
+          <thead className="data-table-head-sticky">
+            <tr>
+              <th className="data-table-th">Date</th>
+              <th className="data-table-th">Type</th>
+              <th className="data-table-th">Party</th>
+              <th className="data-table-th data-table-col-numeric">Amount</th>
+              <th className="data-table-th data-table-col-numeric">Mode</th>
             </tr>
           </thead>
           <tbody>
@@ -119,19 +109,16 @@ function PaginatedActivityTable({
               pageRows.map((row, idx) => {
                 const key = row.id != null ? String(row.id) : `${row.occurredAt}-${start + idx}`;
                 return (
-                  <tr
-                    key={key}
-                    className="border-b border-border/60 transition-colors last:border-0 hover:bg-muted/30"
-                  >
-                    <td className="whitespace-nowrap px-4 py-3 tabular-nums text-muted-foreground">
+                  <tr key={key} className="data-table-row">
+                    <td className="data-table-td whitespace-nowrap tabular-nums text-muted-foreground">
                       {formatDate(row.occurredAt)}
                     </td>
-                    <td className="px-4 py-3 font-medium">{ledgerTypeLabel(row.entryType)}</td>
-                    <td className="max-w-[200px] truncate px-4 py-3">{row.partyName}</td>
-                    <td className="px-4 py-3 text-right font-medium tabular-nums">
+                    <td className="data-table-td font-medium">{ledgerTypeLabel(row.entryType)}</td>
+                    <td className="data-table-td max-w-[200px] truncate">{row.partyName}</td>
+                    <td className="data-table-td data-table-col-numeric font-medium tabular-nums">
                       {formatCurrency(row.amount)}
                     </td>
-                    <td className="px-4 py-3 text-right text-muted-foreground">
+                    <td className="data-table-td data-table-col-numeric text-muted-foreground">
                       {row.mode?.trim() ? row.mode : "-"}
                     </td>
                   </tr>

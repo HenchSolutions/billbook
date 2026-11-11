@@ -58,7 +58,7 @@ export default function EditDraftInvoicePage() {
     return (
       <div className="page-container max-w-lg animate-fade-in space-y-4">
         <PageBackLink href={`/invoices/${invoiceId}`}>Back to invoice</PageBackLink>
-        <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
+        <div className="rounded-md border border-status-pending/30 bg-status-pending/10 p-4 text-sm">
           <p className="font-medium text-foreground">This invoice can&apos;t be edited here.</p>
           <p className="mt-1 text-muted-foreground">
             Only <strong>draft</strong> invoices can be changed. This one is{" "}

@@ -155,7 +155,7 @@ export function CreditNoteAllocationEditor({
               <p
                 className={cn(
                   "mt-1 text-lg font-semibold tabular-nums tracking-tight",
-                  unallocated > 0.001 ? "text-amber-700" : "text-muted-foreground",
+                  unallocated > 0.001 ? "text-status-pending-fg" : "text-muted-foreground",
                 )}
               >
                 {formatCurrency(String(unallocated))}
@@ -225,7 +225,7 @@ export function CreditNoteAllocationEditor({
             <p
               className={cn(
                 "mt-1 break-words text-lg font-semibold tabular-nums tracking-tight sm:text-xl",
-                remaining > 0.001 ? "text-amber-700" : "text-muted-foreground",
+                remaining > 0.001 ? "text-status-pending-fg" : "text-muted-foreground",
               )}
             >
               {formatCurrency(String(Math.max(0, remaining)))}
@@ -327,7 +327,7 @@ export function CreditNoteAllocationEditor({
                               aria-label={`Allocate to ${r.invoiceNumber}`}
                             />
                             {overCap && (
-                              <span className="max-w-[7.25rem] text-right text-[11px] text-destructive">
+                              <span className="max-w-[7.25rem] text-right text-xs text-destructive">
                                 Max {formatCurrency(String(cap))}
                               </span>
                             )}

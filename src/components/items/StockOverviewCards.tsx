@@ -83,7 +83,7 @@ export function StockOverviewCards({
               )}
             </div>
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${lowStockCount > 0 ? "bg-status-pending/20 text-status-pending" : "bg-muted text-muted-foreground"}`}
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${lowStockCount > 0 ? "bg-status-pending/20 text-status-pending-fg" : "bg-muted text-muted-foreground"}`}
             >
               <AlertTriangle className="h-5 w-5" />
             </div>

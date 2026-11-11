@@ -71,10 +71,10 @@ export function StockEntriesTable({
 
   return (
     <Card>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[1080px] text-sm" role="table" aria-label="Stock by batch">
+      <div className="table-density-default overflow-x-auto">
+        <table className="data-table min-w-[1080px]" role="table" aria-label="Stock by batch">
           <thead>
-            <tr className="border-b border-border bg-muted/50">
+            <tr>
               <th className={cn(stockTableThClass, "min-w-[120px] px-3 text-left sm:px-4")}>
                 Item
               </th>
@@ -125,7 +125,7 @@ export function StockEntriesTable({
                 : adjustedValue < 0
                   ? "text-destructive"
                   : adjustedValue > 0
-                    ? "text-emerald-600"
+                    ? "text-status-paid"
                     : "text-foreground";
               const sold = entry.quantitySold ?? "0";
               const actual = entry.actualQuantity ?? entry.quantity;
@@ -138,17 +138,12 @@ export function StockEntriesTable({
                 <tr
                   key={entry.id}
                   className={cn(
-                    "border-b border-border/60 transition-colors hover:bg-muted/30",
+                    "data-table-row",
                     i % 2 === 1 && "bg-muted/10",
+                    isLowStockRow && "bg-destructive/5",
                   )}
                 >
-                  <td
-                    className={cn(
-                      stockTableTdClass,
-                      "px-3 text-left font-medium sm:px-4",
-                      isLowStockRow && "border-l-[3px] border-l-destructive/70",
-                    )}
-                  >
+                  <td className={cn(stockTableTdClass, "px-3 text-left font-medium sm:px-4")}>
                     {itemName}
                     {unit && (
                       <span className="ml-1.5 font-normal text-muted-foreground">({unit})</span>

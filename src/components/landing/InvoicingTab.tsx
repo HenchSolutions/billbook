@@ -40,7 +40,7 @@ const TABLE_ROWS = [
     amount: "₹42,860",
     due: "₹42,860",
     status: "PENDING",
-    statusColor: "bg-status-pending-bg text-status-pending border-transparent",
+    statusColor: "bg-status-pending-bg text-status-pending-fg border-transparent",
   },
   {
     id: "INV-2040",
@@ -76,7 +76,7 @@ const TABLE_ROWS = [
     amount: "₹56,400",
     due: "₹20,000",
     status: "PENDING",
-    statusColor: "bg-status-pending-bg text-status-pending border-transparent",
+    statusColor: "bg-status-pending-bg text-status-pending-fg border-transparent",
   },
 ];
 
@@ -92,7 +92,7 @@ export function InvoicingTab() {
       <div className="overflow-hidden rounded-lg border bg-background shadow-lg ring-1 ring-border/60">
         <div className="flex items-center justify-between border-b bg-muted/40 px-6 py-4">
           <div>
-            <p className="text-[11px] uppercase tracking-widest text-muted-foreground">Invoices</p>
+            <p className="text-xs uppercase tracking-widest text-muted-foreground">Invoices</p>
             <h3 className="text-lg font-semibold text-foreground">Sales &amp; purchases</h3>
           </div>
           <div className="flex items-center gap-3">
@@ -114,7 +114,7 @@ export function InvoicingTab() {
               <div>
                 <p className="text-xs text-muted-foreground">{label}</p>
                 <p className={`text-lg font-semibold tabular-nums ${color}`}>{value}</p>
-                <p className="text-[11px] text-muted-foreground">{sub}</p>
+                <p className="text-xs text-muted-foreground">{sub}</p>
               </div>
             </div>
           ))}

@@ -65,7 +65,7 @@ export function ReportsTab() {
       <div className="overflow-hidden rounded-lg border bg-background shadow-lg ring-1 ring-border/60">
         <div className="flex items-center justify-between border-b bg-muted/40 px-6 py-4">
           <div>
-            <p className="text-[11px] uppercase tracking-widest text-muted-foreground">Reports</p>
+            <p className="text-xs uppercase tracking-widest text-muted-foreground">Reports</p>
             <h3 className="text-lg font-semibold text-foreground">Reports hub</h3>
           </div>
           <div className="flex items-center gap-2">
@@ -87,7 +87,7 @@ export function ReportsTab() {
               <div>
                 <p className="text-xs text-muted-foreground">{label}</p>
                 <p className={`text-lg font-semibold tabular-nums ${color}`}>{value}</p>
-                <p className="text-[11px] text-muted-foreground">{sub}</p>
+                <p className="text-xs text-muted-foreground">{sub}</p>
               </div>
             </div>
           ))}
@@ -115,17 +115,17 @@ export function ReportsTab() {
                     style={{ height: `${paid}px` }}
                   />
                 </div>
-                <p className="text-[11px] text-muted-foreground">{month}</p>
+                <p className="text-xs text-muted-foreground">{month}</p>
               </div>
             ))}
             <div className="ml-auto flex flex-col justify-end gap-2 pb-5">
               <div className="flex items-center gap-1.5">
                 <div className="h-2.5 w-2.5 rounded-sm bg-primary/30" />
-                <span className="text-[11px] text-muted-foreground">Gross</span>
+                <span className="text-xs text-muted-foreground">Gross</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <div className="h-2.5 w-2.5 rounded-sm bg-primary" />
-                <span className="text-[11px] text-muted-foreground">Collected</span>
+                <span className="text-xs text-muted-foreground">Collected</span>
               </div>
             </div>
           </div>

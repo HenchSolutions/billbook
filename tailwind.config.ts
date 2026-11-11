@@ -68,6 +68,7 @@ export default {
           "paid-bg": "hsl(var(--status-paid-bg))",
           pending: "hsl(var(--status-pending))",
           "pending-bg": "hsl(var(--status-pending-bg))",
+          "pending-fg": "hsl(var(--status-pending-fg))",
           draft: "hsl(var(--status-draft))",
           "draft-bg": "hsl(var(--status-draft-bg))",
           overdue: "hsl(var(--status-overdue))",

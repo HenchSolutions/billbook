@@ -39,13 +39,13 @@ export function partyLedgerBalanceInlineParts(raw: string | null | undefined): {
     return {
       amountStr,
       label: "Debit",
-      labelClassName: "text-xs font-semibold uppercase tracking-wide text-red-600",
+      labelClassName: "text-xs font-semibold uppercase tracking-wide text-destructive",
     };
   }
   return {
     amountStr,
     label: "Credit",
-    labelClassName: "text-xs font-semibold uppercase tracking-wide text-emerald-600",
+    labelClassName: "text-xs font-semibold uppercase tracking-wide text-status-paid",
   };
 }
 
