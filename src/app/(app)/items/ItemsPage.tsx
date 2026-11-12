@@ -142,7 +142,7 @@ export default function ItemsPage() {
               ) : (
                 <Plus className="mr-2 h-4 w-4" />
               )}
-              {formOpen ? (isEditing ? "New Item" : "Close Form") : "Add Item"}
+              {formOpen ? (isEditing ? "New item" : "Close form") : "Add item"}
             </Button>
           ) : undefined
         }

@@ -48,23 +48,18 @@ type MetricKind =
   | "profit-neutral"
   | "empty";
 
-/** Card surfaces stay `bg-card`; metric hue is a top accent only (reads cleanly on the dashboard canvas). */
+/** One neutral surface for every metric (DESIGN.md One Blue Rule); colour is kept for profit/loss state only. */
+const NEUTRAL_SHELL = "border border-border/90 bg-card shadow-sm";
 const CARD_SHELL: Record<KpiTone, string> = {
-  "today-sales":
-    "border border-border/90 bg-card shadow-sm ring-1 ring-black/[0.03] border-t-[3px] border-t-accent",
-  "period-sales":
-    "border border-border/90 bg-card shadow-sm ring-1 ring-black/[0.03] border-t-[3px] border-t-primary",
-  purchase:
-    "border border-border/90 bg-card shadow-sm ring-1 ring-black/[0.03] border-t-[3px] border-t-chart-3",
-  margin:
-    "border border-border/90 bg-card shadow-sm ring-1 ring-black/[0.03] border-t-[3px] border-t-chart-2",
-  "profit-positive":
-    "border border-border/90 bg-card shadow-md ring-1 ring-black/[0.04] border-t-[3px] border-t-status-paid",
-  "profit-negative":
-    "border border-border/90 bg-card shadow-sm ring-1 ring-black/[0.03] border-t-[3px] border-t-destructive",
-  "profit-neutral": "border border-border/90 bg-card shadow-sm ring-1 ring-black/[0.03]",
-  cash: "border border-border/90 bg-card shadow-sm ring-1 ring-black/[0.03] border-t-[3px] border-t-chart-3",
-  default: "border border-border/90 bg-muted/20 shadow-sm ring-1 ring-black/[0.02]",
+  "today-sales": NEUTRAL_SHELL,
+  "period-sales": NEUTRAL_SHELL,
+  purchase: NEUTRAL_SHELL,
+  margin: NEUTRAL_SHELL,
+  "profit-positive": NEUTRAL_SHELL,
+  "profit-negative": NEUTRAL_SHELL,
+  "profit-neutral": NEUTRAL_SHELL,
+  cash: NEUTRAL_SHELL,
+  default: "border border-border/90 bg-muted/20 shadow-sm",
 };
 
 const VALUE_CLASS: Record<KpiTone, string> = {
@@ -80,15 +75,15 @@ const VALUE_CLASS: Record<KpiTone, string> = {
 };
 
 const ICON_SOLID: Record<KpiTone, string> = {
-  "today-sales": "bg-accent shadow-md ring-1 ring-accent/30",
-  "period-sales": "bg-primary shadow-md ring-1 ring-primary/25",
-  purchase: "bg-chart-3 shadow-md ring-1 ring-chart-3/35",
-  margin: "bg-chart-2 shadow-md ring-1 ring-chart-2/30",
-  "profit-positive": "bg-status-paid shadow-md ring-1 ring-status-paid/35",
-  "profit-negative": "bg-destructive shadow-md ring-1 ring-destructive/30",
-  "profit-neutral": "bg-muted-foreground shadow-md ring-1 ring-muted-foreground/25",
-  cash: "bg-chart-3 shadow-md ring-1 ring-chart-3/25",
-  default: "bg-muted-foreground/70 shadow-md ring-1 ring-muted-foreground/20",
+  "today-sales": "bg-muted ring-1 ring-border",
+  "period-sales": "bg-muted ring-1 ring-border",
+  purchase: "bg-muted ring-1 ring-border",
+  margin: "bg-muted ring-1 ring-border",
+  "profit-positive": "bg-muted ring-1 ring-border",
+  "profit-negative": "bg-muted ring-1 ring-border",
+  "profit-neutral": "bg-muted ring-1 ring-border",
+  cash: "bg-muted ring-1 ring-border",
+  default: "bg-muted ring-1 ring-border",
 };
 
 function iconForMetric(kind: MetricKind): LucideIcon {
@@ -146,7 +141,10 @@ function Kpi({
             )}
             aria-hidden
           >
-            <Icon className="h-5 w-5 text-white sm:h-[22px] sm:w-[22px]" strokeWidth={1.85} />
+            <Icon
+              className="h-5 w-5 text-muted-foreground sm:h-[22px] sm:w-[22px]"
+              strokeWidth={1.85}
+            />
           </div>
           <div className="min-w-0 flex-1 pt-0.5">
             <div className="flex min-h-[1.375rem] items-center gap-1.5">

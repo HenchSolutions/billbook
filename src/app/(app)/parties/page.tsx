@@ -106,7 +106,7 @@ export default function Parties() {
             ) : (
               <Plus className="mr-2 h-4 w-4" />
             )}
-            {formOpen ? (isEditing ? "New Customer" : "Close Form") : "Add Customer"}
+            {formOpen ? (isEditing ? "New customer" : "Close form") : "Add customer"}
           </Button>
         }
       />

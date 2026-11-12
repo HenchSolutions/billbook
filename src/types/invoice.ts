@@ -246,8 +246,6 @@ export interface LegacyInvoicePayment {
   receiptNumber?: null;
 }
 
-export type InvoicePaymentSource = "LEGACY_PAYMENT" | "RECEIPT_ALLOCATION" | "OUTBOUND_REFUND";
-
 export interface InvoicePaymentLineBase {
   id: number;
   amount: string;

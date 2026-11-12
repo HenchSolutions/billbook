@@ -36,24 +36,6 @@ export function ReportRegisterSearchLayout({
   );
 }
 
-/** @deprecated Use ReportRegisterSearchLayout */
-export function ReportRegisterSearchBody({
-  children,
-  actions,
-  className,
-}: {
-  children: React.ReactNode;
-  actions: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("flex flex-wrap items-end gap-x-2 gap-y-2", className)}>
-      {children}
-      {actions}
-    </div>
-  );
-}
-
 /** Filter fields. one column on mobile, two per row from sm up. */
 export function ReportSearchGrid({
   children,
@@ -109,54 +91,6 @@ export function ReportRegisterFilterCard({
         className,
       )}
     >
-      {children}
-    </div>
-  );
-}
-
-type ReportRegisterFilterGridProps = {
-  children: React.ReactNode;
-  cols?: 1 | 2 | 3;
-  className?: string;
-};
-
-/** Shared filter layout for all register pages. */
-export function ReportRegisterFilterGrid({
-  children,
-  cols = 2,
-  className,
-}: ReportRegisterFilterGridProps) {
-  return (
-    <div
-      className={cn(
-        "grid gap-2.5 sm:gap-3 xl:items-end",
-        cols === 1 && "xl:grid-cols-1",
-        cols === 2 && "xl:grid-cols-[minmax(0,1fr)_auto]",
-        cols === 3 && "xl:grid-cols-[minmax(0,1fr)_auto_auto]",
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
-}
-
-export function ReportRegisterFilterGroup({
-  title,
-  children,
-  className,
-}: {
-  title?: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("rounded-lg border border-border/60 bg-muted/15 p-2.5 sm:p-3", className)}>
-      {title ? (
-        <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {title}
-        </p>
-      ) : null}
       {children}
     </div>
   );

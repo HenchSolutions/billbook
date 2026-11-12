@@ -36,12 +36,12 @@ const NotFound = () => {
           <Button asChild size="lg" className="gap-2">
             <Link href="/dashboard">
               <Home className="h-4 w-4" />
-              Go to Dashboard
+              Go to dashboard
             </Link>
           </Button>
           <Button variant="outline" size="lg" className="gap-2" onClick={() => router.back()}>
             <ArrowLeft className="h-4 w-4" />
-            Go Back
+            Go back
           </Button>
         </div>
 

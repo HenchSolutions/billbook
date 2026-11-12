@@ -168,7 +168,7 @@ export default function SupplierPaymentDialog({
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Record Payment</DialogTitle>
+              <DialogTitle>Record payment</DialogTitle>
               <p className="text-sm text-muted-foreground">
                 Pays the supplier and updates this purchase bill (outbound voucher).
               </p>
@@ -224,7 +224,7 @@ export default function SupplierPaymentDialog({
                   loadingLabel="Recording..."
                   disabled={isSubmitting}
                 >
-                  Record Payment
+                  Record payment
                 </LoadingButton>
               </DialogFooter>
             </form>

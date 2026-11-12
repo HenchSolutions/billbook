@@ -63,8 +63,8 @@ export default function HelpPage() {
             Help centre
           </h1>
           <p className="mt-4 max-w-2xl text-pretty text-muted-foreground">
-            Everything here points at real pages, not placeholder links back to signup for answers
-            you actually need.
+            Find your way around BillBook: a tour of the product, answers to common questions about
+            billing and GST, and a way to reach the team.
           </p>
           <Button asChild className="mt-8" size="lg">
             <Link href="/?auth=signup">

@@ -76,23 +76,6 @@ export interface InvoiceRegisterData {
   invoices: InvoiceRegisterRowDto[];
 }
 
-export interface DebtRegisterPartyRow {
-  partyId: number;
-  partyName: string;
-  type: string;
-  openingBalance: string;
-  totalInvoiced: string;
-  totalPaid: string;
-  totalCredited: string;
-  outstanding: string;
-}
-
-export interface DebtRegisterData {
-  limit: number;
-  parties: DebtRegisterPartyRow[];
-  summary: { debtorCount: number; totalReceivable: string };
-}
-
 export interface PayablesRegisterPartyRow {
   partyId: number;
   partyName: string;

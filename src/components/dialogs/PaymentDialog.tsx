@@ -161,7 +161,7 @@ export default function PaymentDialog({ open, onOpenChange, invoiceId, balanceDu
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Record Payment</DialogTitle>
+              <DialogTitle>Record payment</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-2">
@@ -214,7 +214,7 @@ export default function PaymentDialog({ open, onOpenChange, invoiceId, balanceDu
                   loadingLabel="Recording..."
                   disabled={isSubmitting}
                 >
-                  Record Payment
+                  Record payment
                 </LoadingButton>
               </DialogFooter>
             </form>

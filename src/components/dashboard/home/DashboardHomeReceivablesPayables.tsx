@@ -36,10 +36,6 @@ export function DashboardHomeReceivablesPayables({
   const customers: TopCustomer[] = Array.isArray(dashboard.topCustomers)
     ? dashboard.topCustomers
     : [];
-  const showReceivableRanking =
-    Array.isArray(dashboard.topCustomersByReceivable) &&
-    dashboard.topCustomersByReceivable.length > 0 &&
-    customers.every((c) => c.totalRevenue == null || c.totalRevenue === "");
   const vendors: TopVendor[] = Array.isArray(dashboard.topVendors) ? dashboard.topVendors : [];
 
   return (
@@ -59,8 +55,8 @@ export function DashboardHomeReceivablesPayables({
         <CardContent className="space-y-4 pt-0">
           <div className="flex flex-wrap gap-8">
             <div className={cn(fluidMetricShellClass, "min-w-[8rem] flex-1")}>
-              <p className="text-sm font-medium text-muted-foreground">Total</p>
-              <p className={cn(fluidSectionStatClass, "mt-2 text-status-paid")}>
+              <p className="text-sm font-medium text-muted-foreground">Unpaid invoices</p>
+              <p className={cn(fluidSectionStatClass, "mt-2 text-foreground")}>
                 {formatCurrency(receivables)}
               </p>
             </div>
@@ -74,7 +70,7 @@ export function DashboardHomeReceivablesPayables({
           <div className="border-t border-border/60 pt-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <p className="text-base font-semibold tracking-tight text-foreground">
-                {showReceivableRanking ? "Top customers (receivable)" : "Top customers"}
+                Top customers by sales
               </p>
               {canParties ? (
                 <Link
@@ -129,7 +125,7 @@ export function DashboardHomeReceivablesPayables({
         <CardContent className="space-y-4 pt-0">
           <div className="flex flex-wrap gap-8">
             <div className={cn(fluidMetricShellClass, "min-w-[8rem] flex-1")}>
-              <p className="text-sm font-medium text-muted-foreground">Total</p>
+              <p className="text-sm font-medium text-muted-foreground">Owed to vendors</p>
               <p className={cn(fluidSectionStatClass, "mt-2 text-status-pending-fg")}>
                 {formatOptionalCurrency(payables)}
               </p>

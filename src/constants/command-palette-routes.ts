@@ -33,7 +33,7 @@ export type CommandPaletteQuickAddDef = {
 export const COMMAND_PALETTE_QUICK_ADD: CommandPaletteQuickAddDef[] = [
   {
     id: "new-sales-invoice",
-    label: "New Sales Invoice",
+    label: "New sales invoice",
     description: "Create a sale bill quickly",
     path: "/invoices/new?type=SALE_INVOICE",
     shortcut: "N",
@@ -42,7 +42,7 @@ export const COMMAND_PALETTE_QUICK_ADD: CommandPaletteQuickAddDef[] = [
   },
   {
     id: "new-customer",
-    label: "New Customer",
+    label: "New customer",
     description: "Add party details",
     path: "/parties",
     shortcut: "P",
@@ -51,7 +51,7 @@ export const COMMAND_PALETTE_QUICK_ADD: CommandPaletteQuickAddDef[] = [
   },
   {
     id: "new-item",
-    label: "New Item",
+    label: "New item",
     description: "Add product or service",
     path: "/items",
     shortcut: "I",
@@ -60,7 +60,7 @@ export const COMMAND_PALETTE_QUICK_ADD: CommandPaletteQuickAddDef[] = [
   },
   {
     id: "new-payment",
-    label: "New Payment",
+    label: "New payment",
     description: "Record outbound voucher",
     path: "/payments/outbound/new",
     shortcut: "O",

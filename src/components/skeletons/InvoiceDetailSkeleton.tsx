@@ -17,7 +17,6 @@ export default function InvoiceDetailSkeleton() {
         </div>
       </div>
 
-      {/* InvoiceSummaryCards */}
       <div className="mb-6 overflow-hidden rounded-lg border border-border bg-card shadow-sm">
         <Skeleton className="h-1.5 w-full rounded-none" />
         <div className="space-y-5 p-6">
@@ -73,7 +72,6 @@ export default function InvoiceDetailSkeleton() {
         </div>
       </div>
 
-      {/* InvoiceLineItemsTable */}
       <div className="mb-6 overflow-hidden rounded-lg border border-border bg-card shadow-sm">
         <div className="border-b px-6 pb-3 pt-4">
           <Skeleton className="h-5 w-16" />
@@ -91,7 +89,6 @@ export default function InvoiceDetailSkeleton() {
         </div>
       </div>
 
-      {/* InvoicePaymentsTable */}
       <div className="mb-6 overflow-hidden rounded-lg border border-border bg-card shadow-sm">
         <div className="border-b px-6 pb-3 pt-4">
           <Skeleton className="h-5 w-36" />
@@ -119,7 +116,6 @@ export default function InvoiceDetailSkeleton() {
         </div>
       </div>
 
-      {/* InvoiceAuditHistory (optional block) */}
       <div className="overflow-hidden rounded-lg border border-border bg-card shadow-sm">
         <div className="border-b px-6 pb-3 pt-4">
           <Skeleton className="h-5 w-36" />

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import StatusBadge from "@/components/StatusBadge";
 import { LinkedInvoiceLink } from "@/components/invoices/LinkedInvoiceLink";
@@ -24,17 +25,17 @@ export function InvoicesTable({ invoices, invoiceType }: InvoicesTableProps) {
   const mobileColSpan = 7 + extraColCount;
 
   // Even column share across the row (all desktop columns always visible together).
-  const idW = extraColCount === 0 ? "w-[14%]" : extraColCount === 1 ? "w-[12%]" : "w-[11%]";
-  const partyW = extraColCount === 0 ? "w-[20%]" : extraColCount === 1 ? "w-[14%]" : "w-[12%]";
-  const midW = extraColCount === 0 ? "w-[12%]" : extraColCount === 1 ? "w-[11%]" : "w-[10%]";
-  const moneyW = extraColCount === 0 ? "w-[14%]" : extraColCount === 1 ? "w-[13%]" : "w-[12%]";
-  const statusW = extraColCount === 0 ? "w-[14%]" : extraColCount === 1 ? "w-[13%]" : "w-[13%]";
-  const extraW = extraColCount === 2 ? "w-[10%]" : "w-[12%]";
+  const idW = "";
+  const partyW = "";
+  const midW = "";
+  const moneyW = "";
+  const statusW = "";
+  const extraW = "";
 
   return (
     <DataTableRoot density="default" className="-mx-1 px-1 sm:mx-0 sm:px-0">
       <table
-        className="data-table w-full table-fixed"
+        className="data-table w-full"
         style={{ width: "100%", minWidth: "880px" }}
         role="table"
         aria-label="Invoices list"
@@ -61,13 +62,13 @@ export function InvoicesTable({ invoices, invoiceType }: InvoicesTableProps) {
               Date
             </th>
             <th scope="col" className={cn("data-table-th", pad, midW)}>
-              Due Date
+              Due date
             </th>
             <th scope="col" className={cn("data-table-th", pad, moneyW)}>
               Amount
             </th>
             <th scope="col" className={cn("data-table-th", pad, moneyW)}>
-              Balance Due
+              Balance due
             </th>
             <th scope="col" className={cn("data-table-th", pad, statusW)}>
               Status
@@ -95,9 +96,13 @@ export function InvoicesTable({ invoices, invoiceType }: InvoicesTableProps) {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="financial-id font-medium text-primary">
+                        <Link
+                          href={`/invoices/${inv.id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="financial-id rounded-sm font-medium text-primary"
+                        >
                           {inv.invoiceNumber}
-                        </span>
+                        </Link>
                         <StatusBadge status={inv.status} />
                       </div>
                       <div className="mt-0.5 truncate text-sm text-muted-foreground">
@@ -144,9 +149,13 @@ export function InvoicesTable({ invoices, invoiceType }: InvoicesTableProps) {
                 </td>
 
                 <td className={cn("data-table-td hidden sm:table-cell", pad)}>
-                  <span className="financial-id block truncate font-medium text-primary group-hover:underline">
+                  <Link
+                    href={`/invoices/${inv.id}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="financial-id block truncate rounded-sm font-medium text-primary group-hover:underline"
+                  >
                     {inv.invoiceNumber}
-                  </span>
+                  </Link>
                 </td>
                 <td className={cn("data-table-td hidden truncate sm:table-cell", pad)}>
                   <span title={inv.partyName ?? undefined}>{inv.partyName ?? "-"}</span>
@@ -178,19 +187,17 @@ export function InvoicesTable({ invoices, invoiceType }: InvoicesTableProps) {
                 ) : null}
                 <td
                   className={cn(
-                    "data-table-td hidden truncate text-muted-foreground sm:table-cell",
+                    "data-table-td hidden whitespace-nowrap text-muted-foreground sm:table-cell",
                     pad,
                   )}
                 >
                   {formatDate(inv.invoiceDate)}
                 </td>
                 <td className={cn("data-table-td hidden text-muted-foreground sm:table-cell", pad)}>
-                  <div className="flex flex-col truncate">
-                    <span className="truncate">{formatDate(inv.dueDate)}</span>
+                  <div className="flex flex-col whitespace-nowrap">
+                    <span>{formatDate(inv.dueDate)}</span>
                     {showOverdueChrome && inv.overdueDays !== undefined && inv.overdueDays > 0 && (
-                      <span className="truncate text-xs text-destructive">
-                        Overdue {inv.overdueDays}d
-                      </span>
+                      <span className="text-xs text-destructive">Overdue {inv.overdueDays}d</span>
                     )}
                   </div>
                 </td>

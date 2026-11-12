@@ -4,8 +4,8 @@ export default function SalesReturnPage() {
   return (
     <InvoicesByTypePage
       invoiceType="SALE_RETURN"
-      title="Sales Returns"
-      createLabel="New Sales Return"
+      title="Sales returns"
+      createLabel="New sales return"
     />
   );
 }

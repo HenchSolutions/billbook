@@ -70,21 +70,6 @@ export function dashboardSnapshotCaption(dashboard: DashboardData): string {
   return formatDateNumericINFromDate(snapshotLabelDate(dashboard));
 }
 
-/** Chart footnote from API metadata so monthly vs overall vs custom windows are explicit. */
-export function dashboardChartScopeFootnote(dashboard: DashboardData): string | null {
-  const t = dashboard.chartTrailingMonths;
-  if (t === 36) {
-    return "Bars show the last 36 months of invoice activity, not your entire history.";
-  }
-  if (t === 12) {
-    return "Bars show the last 12 months.";
-  }
-  if (dashboard.filter === "custom" && dashboard.periodStart && dashboard.periodEnd) {
-    return `Each bar is a calendar month from ${formatDate(dashboard.periodStart)} through ${formatDate(dashboard.periodEnd)}.`;
-  }
-  return null;
-}
-
 type SalesPurchaseChartRow = {
   month: string;
   sales: number;

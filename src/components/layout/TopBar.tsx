@@ -307,7 +307,6 @@ export default function TopBar({
             </button>
           </PopoverTrigger>
           <PopoverContent align="end" sideOffset={8} className="w-64 p-0">
-            {/* User identity header */}
             <div className="px-4 py-3">
               <p className="text-sm font-semibold leading-tight text-foreground">{displayName}</p>
               {userEmail && (
@@ -320,7 +319,6 @@ export default function TopBar({
               )}
             </div>
             <Separator />
-            {/* Navigation actions */}
             <div className="py-1.5">
               {canViewProfile && (
                 <button
@@ -429,7 +427,7 @@ export default function TopBar({
               }}
             >
               <div className="flex flex-col">
-                <span>View Keyboard Shortcuts</span>
+                <span>View keyboard shortcuts</span>
                 <span className="cmdk-item-desc text-xs text-muted-foreground">
                   See all productivity hotkeys
                 </span>

@@ -468,7 +468,7 @@ export default function ItemDialog({
   };
 
   const isPending = createMutation.isPending || updateMutation.isPending;
-  const formTitle = isEdit ? "Edit Item" : "New Item";
+  const formTitle = isEdit ? "Edit item" : "New item";
   const activeStatusId = `${instanceId}-status-active`;
   const inactiveStatusId = `${instanceId}-status-inactive`;
   const sectionSpacingClass = isInline ? "space-y-3" : "space-y-4";

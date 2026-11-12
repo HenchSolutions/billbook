@@ -221,7 +221,7 @@ const APP_NAV_ENTRIES_LIST = [
   {
     id: "invoice-sales",
     path: "/invoices/sales",
-    label: "Sales Invoice",
+    label: "Sales invoices",
     pageKey: PAGE.invoices_sales,
     paletteSection: "accounting",
     keywords: ["sale", "bill", "sales invoice"],
@@ -231,7 +231,7 @@ const APP_NAV_ENTRIES_LIST = [
   {
     id: "invoice-purchase",
     path: "/invoices/purchases",
-    label: "Purchase Invoice",
+    label: "Purchase invoices",
     pageKey: PAGE.invoices_purchases,
     paletteSection: "accounting",
     keywords: ["purchase", "bill", "supplier invoice"],
@@ -241,7 +241,7 @@ const APP_NAV_ENTRIES_LIST = [
   {
     id: "invoice-sales-return",
     path: "/invoices/sales-return",
-    label: "Sales Return",
+    label: "Sales returns",
     pageKey: PAGE.invoices_sales_return,
     paletteSection: "accounting",
     keywords: ["return", "sales return", "credit"],
@@ -251,7 +251,7 @@ const APP_NAV_ENTRIES_LIST = [
   {
     id: "invoice-purchase-return",
     path: "/invoices/purchase-return",
-    label: "Purchase Return",
+    label: "Purchase returns",
     pageKey: PAGE.invoices_purchase_return,
     paletteSection: "accounting",
     keywords: ["return", "purchase return"],
@@ -270,7 +270,7 @@ const APP_NAV_ENTRIES_LIST = [
   {
     id: "credit-notes",
     path: "/credit-notes",
-    label: "Credit Notes",
+    label: "Credit notes",
     pageKey: PAGE.credit_notes,
     paletteSection: "accounting",
     keywords: ["cn", "returns", "adjustments"],
@@ -288,7 +288,7 @@ const APP_NAV_ENTRIES_LIST = [
   {
     id: "reports-hub",
     path: "/reports",
-    label: "Reports Dashboard",
+    label: "Reports",
     pageKey: PAGE.reports,
     activeMatch: "exact",
     paletteSection: "reports",
@@ -431,7 +431,7 @@ const APP_NAV_ENTRIES_LIST = [
   {
     id: "business-settings",
     path: "/settings",
-    label: "Business Settings",
+    label: "Business settings",
     pageKey: PAGE.settings,
     activeMatch: "exact",
     paletteSection: "settings",
@@ -457,7 +457,7 @@ const APP_NAV_ENTRIES_LIST = [
   {
     id: "tax",
     path: "/tax",
-    label: "Tax / GST",
+    label: "GST / Tax",
     pageKey: PAGE.tax,
     paletteSection: "more",
     keywords: ["gst", "hsn", "rates", "tax"],
@@ -466,7 +466,7 @@ const APP_NAV_ENTRIES_LIST = [
   {
     id: "audit-logs",
     path: "/audit-logs",
-    label: "Audit Logs",
+    label: "Audit logs",
     pageKey: PAGE.audit_logs,
     paletteSection: "more",
     keywords: ["audit", "history", "changes", "trail"],

@@ -23,6 +23,29 @@ function isPublicPath(pathname: string): boolean {
   return false;
 }
 
+/** Top-level folders under `src/app/(app)`; keep in sync when adding an app section. */
+const APP_SECTIONS = new Set([
+  "audit-logs",
+  "credit-notes",
+  "dashboard",
+  "invoices",
+  "items",
+  "parties",
+  "payments",
+  "profile",
+  "receipts",
+  "reports",
+  "settings",
+  "stock",
+  "tax",
+  "team",
+  "vendors",
+]);
+
+function isAppPath(pathname: string): boolean {
+  return APP_SECTIONS.has(pathname.split("/")[1] ?? "");
+}
+
 /**
  * Early guard for app routes: if neither access nor refresh cookie is present,
  * redirect to login (matches tokens set in `src/api/token.ts`). Client-side
@@ -30,7 +53,8 @@ function isPublicPath(pathname: string): boolean {
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (isPublicPath(pathname)) {
+  // Unknown paths fall through so visitors get the 404 page, not a sign-in prompt.
+  if (isPublicPath(pathname) || !isAppPath(pathname)) {
     return NextResponse.next();
   }
 

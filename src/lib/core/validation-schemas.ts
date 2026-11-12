@@ -9,12 +9,6 @@ export const strongPasswordSchema = z
   .regex(/[a-z]/, "Must contain a lowercase letter")
   .regex(/[0-9]/, "Must contain a digit");
 
-export const signedPriceString = z
-  .string()
-  .regex(/^$|^-?[0-9]+(\.[0-9]{1,2})?$/, "Invalid price/amount")
-  .optional()
-  .or(z.literal(""));
-
 /** Unsigned amount for opening balance (Debit/Credit chosen separately). */
 export const unsignedPriceString = z
   .string()

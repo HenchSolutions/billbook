@@ -33,7 +33,7 @@ export function PartyLedgerEntriesTable({ entries, variant }: PartyLedgerEntries
         <tbody>
           {entries.map((entry, idx) => (
             <tr key={`${entry.entryType}-${idx}`} className="data-table-row">
-              <td className="data-table-td text-muted-foreground">
+              <td className="data-table-td whitespace-nowrap text-muted-foreground">
                 {formatDate(entry.entryDate ?? entry.createdAt)}
               </td>
               <td className="data-table-td">{formatLedgerEntryTypeLabel(entry.entryType)}</td>

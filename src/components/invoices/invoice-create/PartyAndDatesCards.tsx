@@ -274,7 +274,7 @@ export function PartyAndDatesCards({
                   required
                 />
                 <DateField
-                  label="Due Date"
+                  label="Due date"
                   value={dueDate}
                   onChange={onDueDateChange}
                   minDate={todayIso}
@@ -290,7 +290,7 @@ export function PartyAndDatesCards({
                 required
               />
               <DateField
-                label="Due Date"
+                label="Due date"
                 value={dueDate}
                 onChange={onDueDateChange}
                 minDate={todayIso}

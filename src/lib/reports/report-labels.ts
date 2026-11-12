@@ -28,7 +28,8 @@ export const reportDashboard = {
     "Total amount you owe vendors and other parties right now, from their running balances.",
   receivablesMeta: (count: number) =>
     `${count} ${count === 1 ? "party" : "parties"} with a balance`,
-  payablesMeta: (count: number) => `${count} ${count === 1 ? "party" : "parties"} you owe`,
+  payablesMeta: (count: number) =>
+    `${count} ${count === 1 ? "party" : "parties"} you owe, incl. customer advances`,
   viewReportCta: "View report",
 } as const;
 
@@ -98,7 +99,8 @@ export const reportPayablesRegister = {
   pdfFilename: "payables-register.pdf",
   xlsxFilename: "payables-register.xlsx",
   summaryTotalLabel: "Total you owe",
-  summaryParties: (count: number) => `${count} ${count === 1 ? "party" : "parties"} you owe`,
+  summaryParties: (count: number) =>
+    `${count} ${count === 1 ? "party" : "parties"} you owe, incl. customer advances`,
   emptyMessage: "Nothing owed right now.",
 } as const;
 

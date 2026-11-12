@@ -187,3 +187,9 @@ export function formatDateCompact(dateString: string | undefined | null): string
     return "-";
   }
 }
+
+/** Same-site path for post-auth redirects; rejects `//host` and `/\host`, which browsers treat as other sites. */
+export function safeRedirectPath(value: string | null | undefined): string | undefined {
+  if (!value || !value.startsWith("/") || /^\/[/\\]/.test(value)) return undefined;
+  return value;
+}

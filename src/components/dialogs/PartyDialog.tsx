@@ -229,7 +229,9 @@ export default function PartyDialog({
 
   const isPending = createMutation.isPending || updateMutation.isPending;
   const isSaving = isSubmitting || isPending;
-  const formTitle = isEdit ? `Edit ${partyLabelTitle}` : `New ${partyLabelTitle}`;
+  const formTitle = isEdit
+    ? `Edit ${partyLabelTitle.toLowerCase()}`
+    : `New ${partyLabelTitle.toLowerCase()}`;
   const activeStatusId = `${instanceId}-status-active`;
   const inactiveStatusId = `${instanceId}-status-inactive`;
   const formSpacingClass = isInline ? "space-y-3" : "space-y-4";

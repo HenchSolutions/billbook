@@ -9,6 +9,7 @@ import {
   formatSignedCurrency,
   formatStockQuantity,
   humanizeApiEnum,
+  safeRedirectPath,
 } from "@/lib/core/utils";
 
 describe("formatCurrency", () => {
@@ -71,5 +72,24 @@ describe("text helpers", () => {
   test("buildQueryString drops empty values", () => {
     expect(buildQueryString({ a: 1, b: "", c: undefined, d: null, e: "x y" })).toBe("a=1&e=x+y");
     expect(buildQueryString({})).toBe("");
+  });
+});
+
+describe("safeRedirectPath", () => {
+  test("keeps same-site paths", () => {
+    expect(safeRedirectPath("/invoices/12?tab=items")).toBe("/invoices/12?tab=items");
+  });
+  test("rejects other sites and empty values", () => {
+    for (const v of [
+      "//evil.com",
+      "/\\evil.com",
+      "https://evil.com",
+      "evil",
+      "",
+      null,
+      undefined,
+    ]) {
+      expect(safeRedirectPath(v)).toBe(undefined);
+    }
   });
 });

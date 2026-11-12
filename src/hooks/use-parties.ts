@@ -11,8 +11,6 @@ import type {
   PartyBalanceResponse,
   PartyStatementResponse,
   PartyStatementPdfResponse,
-  PartyAdvancePaymentRequest,
-  PartyAdvanceReceiptResult,
   PartyType,
   PartyConsignee,
   PartyConsigneesListResponse,
@@ -228,33 +226,5 @@ export function usePartyStatement(params: {
       return res.data;
     },
     enabled: !!partyId && enabled,
-  });
-}
-
-export function useRecordPartyAdvancePayment(partyId: number) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (data: PartyAdvancePaymentRequest) => {
-      const res = await api.post<PartyAdvanceReceiptResult>(
-        `/parties/${partyId}/payments`,
-        data,
-        generateIdempotencyKey(),
-      );
-      return res.data;
-    },
-    onSuccess: () => {
-      invalidateQueryKeys(qc, [
-        queryKeys.parties.ledger(partyId),
-        queryKeys.parties.balance(partyId),
-        queryKeys.parties.root(),
-        queryKeys.receipts.root(),
-      ]);
-      qc.invalidateQueries({
-        predicate: (query) => {
-          const key = query.queryKey;
-          return key[0] === "party-statement" && key[1] === partyId;
-        },
-      });
-    },
   });
 }

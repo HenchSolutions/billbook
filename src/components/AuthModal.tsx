@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import LoginCard from "@/components/auth/LoginCard";
 import SignupCard from "@/components/auth/SignupCard";
 import ForgotPasswordCard from "@/components/auth/ForgotPasswordCard";
+import { safeRedirectPath } from "@/lib/core/utils";
 
 type AuthMode = "login" | "signup" | "forgot";
 
@@ -14,7 +15,7 @@ export default function AuthModal() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams?.get("from") ?? undefined;
+  const redirectTo = safeRedirectPath(searchParams?.get("from"));
   const safePathname = pathname ?? "/";
 
   const mode = useMemo<AuthMode | null>(() => {

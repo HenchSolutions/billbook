@@ -98,7 +98,7 @@ export default function Vendors() {
   return (
     <div className="page-container animate-fade-in">
       <PageHeader
-        title="Vendor"
+        title="Vendors"
         action={
           <Button onClick={toggleForm} variant={formOpen && !isEditing ? "outline" : "default"}>
             {formOpen && !isEditing ? (
@@ -106,7 +106,7 @@ export default function Vendors() {
             ) : (
               <Plus className="mr-2 h-4 w-4" />
             )}
-            {formOpen ? (isEditing ? "New Vendor" : "Close Form") : "Add Vendor"}
+            {formOpen ? (isEditing ? "New vendor" : "Close form") : "Add vendor"}
           </Button>
         }
       />

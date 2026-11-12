@@ -4,8 +4,8 @@ export default function SalesInvoicesPage() {
   return (
     <InvoicesByTypePage
       invoiceType="SALE_INVOICE"
-      title="Sales Invoices"
-      createLabel="New Sales Invoice"
+      title="Sales invoices"
+      createLabel="New sales invoice"
     />
   );
 }

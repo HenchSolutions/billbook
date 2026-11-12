@@ -286,7 +286,7 @@ export default function Stock() {
             <h2 className="text-lg font-semibold">Overview</h2>
             {canManageStock && (
               <Button asChild>
-                <Link href="/stock?view=add">Add Stock</Link>
+                <Link href="/stock?view=add">Add stock</Link>
               </Button>
             )}
           </div>
@@ -354,7 +354,7 @@ export default function Stock() {
       {canManageStock && showAddStockView && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold">Add Stock</h2>
+            <h2 className="text-lg font-semibold">Add stock</h2>
             <Button variant="outline" asChild>
               <Link href="/stock">Back to Overview</Link>
             </Button>

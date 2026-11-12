@@ -208,7 +208,7 @@ export default function EditStockEntryDialog({
           </Button>
           <Button type="button" onClick={handleSave} disabled={isSaving}>
             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Save Changes
+            Save changes
           </Button>
         </DialogFooter>
       </DialogContent>

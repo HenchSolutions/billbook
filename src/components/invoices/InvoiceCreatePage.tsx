@@ -45,7 +45,7 @@ export function InvoiceCreatePage({
   const backLabel =
     state.isEditMode && editInvoiceId != null
       ? "Back to invoice"
-      : `Back to ${state.pageMeta.label}`;
+      : `Back to ${state.pageMeta.label.toLowerCase()}s`;
   const documentNumberLabel =
     initialType === "SALE_RETURN" || initialType === "PURCHASE_RETURN"
       ? "Return no."
@@ -54,7 +54,11 @@ export function InvoiceCreatePage({
   return (
     <div className="page-container max-w-[96rem] animate-fade-in space-y-4">
       <PageHeader
-        title={state.isEditMode ? `Edit ${state.pageMeta.label}` : `Create ${state.pageMeta.label}`}
+        title={
+          state.isEditMode
+            ? `Edit ${state.pageMeta.label.toLowerCase()}`
+            : `Create ${state.pageMeta.label.toLowerCase()}`
+        }
         backHref={backHref}
         backLabel={backLabel}
       />

@@ -70,7 +70,6 @@ export default function SettingsSkeleton({ variant = "compact" }: SettingsSkelet
         </div>
 
         <div className="w-full space-y-6 sm:space-y-8">
-          {/* ProfileCompletionCard */}
           <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm ring-1 ring-border/40">
             <div className="border-b border-border bg-muted/45 px-4 py-3 sm:px-5">
               <Skeleton className="h-5 w-56 max-w-full" />

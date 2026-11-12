@@ -4,28 +4,12 @@ import { ApiClientError } from "@/api/error";
 import { invalidateQueryKeys } from "@/lib/query/invalidate";
 import { queryKeys } from "@/lib/query/keys";
 import { REFRESH_PERMISSIONS_EVENT } from "@/constants/access-events";
-import type {
-  CreateRoleGroupBody,
-  PermissionCatalogResponse,
-  RoleGroup,
-  UpdateRoleGroupBody,
-} from "@/types/role-group";
+import type { CreateRoleGroupBody, RoleGroup, UpdateRoleGroupBody } from "@/types/role-group";
 
 function notifyRefreshPermissions() {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event(REFRESH_PERMISSIONS_EVENT));
   }
-}
-
-export function usePermissionCatalog(enabled: boolean) {
-  return useQuery({
-    queryKey: queryKeys.business.permissionCatalog(),
-    queryFn: async () => {
-      const res = await api.get<PermissionCatalogResponse>("/business/permissions/catalog");
-      return res.data;
-    },
-    enabled,
-  });
 }
 
 export function useRoleGroupsList(enabled = true) {

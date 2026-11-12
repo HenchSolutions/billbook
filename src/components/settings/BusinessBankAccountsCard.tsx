@@ -31,6 +31,7 @@ import {
   normalizeBankAccountDigits,
   normalizeIfsc,
 } from "@/lib/business/bank-account-validation";
+import { lookupIfscCode } from "@/lib/india/ifsc";
 import { showErrorToast, showSuccessToast } from "@/lib/ui/toast-helpers";
 import type { BusinessBankAccount } from "@/types/bank-account";
 import { cn } from "@/lib/core/utils";
@@ -96,6 +97,12 @@ export function SavedBankAccountsSection({ canView, canEdit }: SavedBankAccounts
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<BusinessBankAccount | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BusinessBankAccount | null>(null);
+  const [ifscStatus, setIfscStatus] = useState<{ loading: boolean; error: string | null }>({
+    loading: false,
+    error: null,
+  });
+  const lastLookedUpIfsc = useRef("");
+  const autoFilled = useRef(false);
 
   const form = useForm<BankAccountFormValues>({
     resolver: zodResolver(bankAccountFormSchema),
@@ -120,7 +127,44 @@ export function SavedBankAccountsSection({ canView, canEdit }: SavedBankAccounts
     });
   }, [accounts, canEdit, updateMut]);
 
+  const ifscValue = normalizeIfsc(form.watch("ifscCode") ?? "");
+
+  useEffect(() => {
+    if (!isValidIfsc(ifscValue) || ifscValue === lastLookedUpIfsc.current) return;
+    const controller = new AbortController();
+    setIfscStatus({ loading: true, error: null });
+    lookupIfscCode(ifscValue, controller.signal)
+      .then((bank) => {
+        lastLookedUpIfsc.current = ifscValue;
+        const fill = { shouldValidate: true, shouldDirty: true } as const;
+        form.setValue("bankName", bank.BANK, fill);
+        form.setValue("branchName", bank.BRANCH, fill);
+        form.setValue("bankCity", bank.CITY, fill);
+        form.setValue("bankState", bank.STATE, fill);
+        autoFilled.current = true;
+        setIfscStatus({ loading: false, error: null });
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        if (autoFilled.current) {
+          for (const name of ["bankName", "branchName", "bankCity", "bankState"] as const) {
+            form.setValue(name, "", { shouldDirty: true });
+          }
+          autoFilled.current = false;
+          lastLookedUpIfsc.current = "";
+        }
+        setIfscStatus({
+          loading: false,
+          error: err instanceof Error ? err.message : "Couldn't fetch bank details.",
+        });
+      });
+    return () => controller.abort();
+  }, [ifscValue, form]);
+
   const openCreate = useCallback(() => {
+    lastLookedUpIfsc.current = "";
+    autoFilled.current = false;
+    setIfscStatus({ loading: false, error: null });
     form.reset(emptyForm);
     setEditing(null);
     setDialogOpen(true);
@@ -128,6 +172,9 @@ export function SavedBankAccountsSection({ canView, canEdit }: SavedBankAccounts
 
   const openEdit = useCallback(
     (acc: BusinessBankAccount) => {
+      lastLookedUpIfsc.current = normalizeIfsc(acc.ifscCode);
+      autoFilled.current = false;
+      setIfscStatus({ loading: false, error: null });
       form.reset({
         accountHolderName: acc.accountHolderName,
         bankAccountNumber: acc.bankAccountNumber,
@@ -229,7 +276,6 @@ export function SavedBankAccountsSection({ canView, canEdit }: SavedBankAccounts
           ) : null}
         </div>
 
-        {/* ── States ─────────────────────────────────────────────── */}
         {error ? (
           <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
             Couldn't load bank accounts. Refresh or try again.
@@ -290,7 +336,6 @@ export function SavedBankAccountsSection({ canView, canEdit }: SavedBankAccounts
                   aria-checked={isPrimary}
                   onClick={canEdit && !isPrimary ? () => void setDefault(acc) : undefined}
                 >
-                  {/* Radio indicator */}
                   <div className="mt-0.5 shrink-0" aria-hidden>
                     <div
                       className={cn(
@@ -304,7 +349,6 @@ export function SavedBankAccountsSection({ canView, canEdit }: SavedBankAccounts
                     </div>
                   </div>
 
-                  {/* Account info */}
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0 space-y-1">
@@ -373,18 +417,15 @@ export function SavedBankAccountsSection({ canView, canEdit }: SavedBankAccounts
         )}
       </div>
 
-      {/* ── Add / Edit dialog ──────────────────────────────────── */}
       <Dialog open={dialogOpen} onOpenChange={handleDialogOpenChange}>
         <DialogContent
           className="flex max-h-[min(90dvh,680px)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg"
           preventClose={createMut.isPending || updateMut.isPending}
         >
-          {/* sticky header */}
           <DialogHeader className="shrink-0 border-b border-border/80 px-6 py-4 text-left">
             <DialogTitle>{editing ? "Edit bank account" : "Add bank account"}</DialogTitle>
           </DialogHeader>
 
-          {/* scrollable form body */}
           <div className="flex-1 overflow-y-auto overscroll-contain">
             <form
               id="bank-account-form"
@@ -441,13 +482,16 @@ export function SavedBankAccountsSection({ canView, canEdit }: SavedBankAccounts
                     <p className="text-xs text-destructive">
                       {form.formState.errors.ifscCode.message}
                     </p>
+                  ) : ifscStatus.loading ? (
+                    <p className="text-xs text-muted-foreground">Fetching bank details…</p>
+                  ) : ifscStatus.error ? (
+                    <p className="text-xs text-destructive">{ifscStatus.error}</p>
                   ) : null}
                 </div>
               </div>
 
               <Separator />
 
-              {/* Bank details grid */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="ba-bank" required>
@@ -477,7 +521,6 @@ export function SavedBankAccountsSection({ canView, canEdit }: SavedBankAccounts
 
               <Separator />
 
-              {/* Primary toggle */}
               <button
                 type="button"
                 role="switch"
@@ -511,7 +554,6 @@ export function SavedBankAccountsSection({ canView, canEdit }: SavedBankAccounts
             </form>
           </div>
 
-          {/* sticky footer */}
           <DialogFooter className="shrink-0 gap-2 border-t border-border/80 bg-muted/20 px-6 py-4 sm:justify-end">
             <Button
               type="button"
@@ -533,7 +575,6 @@ export function SavedBankAccountsSection({ canView, canEdit }: SavedBankAccounts
         </DialogContent>
       </Dialog>
 
-      {/* ── Delete confirmation ────────────────────────────────── */}
       <ConfirmDialog
         open={deleteTarget != null}
         onOpenChange={(o) => !o && setDeleteTarget(null)}

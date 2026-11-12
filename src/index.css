@@ -81,7 +81,6 @@
     --sidebar-muted: 0 0% 72%;
     /** Row hover — slate lift (not page `muted`, which reads as a light gray patch on the rail). */
     --sidebar-hover: 222 40% 22%;
-    --sidebar-active-bar: 217 84% 54%;
 
     /* Charts — main palette + extras mapped into the same family */
     --chart-1: 217 84% 54%;
@@ -102,7 +101,13 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv11", "ss01", "tnum";
+    font-feature-settings: "tnum";
+  }
+
+  /* Brand focus ring for controls without their own (house Button/inputs opt out via outline-none). */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 
   /** Reduce stray horizontal scroll from occasional overflow (nested tables use their own scroll). */
@@ -128,7 +133,7 @@
 
 @layer components {
   /*
-   * Page shell — InApp uses .content.py-10 + .container-fluid: generous vertical padding,
+   * Page shell — InApp uses .content.py-10: generous vertical padding,
    * horizontal padding from the fluid grid, and mb-6 between page title block and first cards.
    */
   .page-container {
@@ -183,37 +188,9 @@
     @apply break-words text-2xl font-bold;
   }
 
-  .page-description {
-    @apply text-sm text-muted-foreground;
-  }
-
-  /**
-   * Marketing / landing-only: hover gradient on KPI-style surfaces.
-   * Avoid in authenticated ledger UI — financial KPI affordance is the number, not motion on the shell.
-   */
-  .stat-card {
-    @apply relative overflow-hidden rounded-lg border bg-card p-6 transition-shadow hover:shadow-md;
-  }
-
-  .stat-card::before {
-    @apply absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 transition-opacity content-[''];
-  }
-
-  .stat-card:hover::before {
-    @apply opacity-100;
-  }
-
   /** Codes & identifiers: GSTIN, PAN, invoice numbers, HSN, IFSC, bank refs — monospace + tabular for scan/copy. */
   .financial-id {
-    @apply font-mono text-sm tabular-nums tracking-tight;
-  }
-
-  .stat-value {
-    @apply text-2xl font-bold tracking-tight;
-  }
-
-  .stat-label {
-    @apply text-sm text-muted-foreground;
+    @apply whitespace-nowrap font-mono text-sm tabular-nums tracking-tight;
   }
 
   .data-table-container {
@@ -250,10 +227,6 @@
     @apply transition-colors hover:bg-muted/60;
   }
 
-  .data-table-row-selected {
-    @apply bg-primary/10;
-  }
-
   .data-table-col-numeric {
     @apply text-right tabular-nums;
   }
@@ -261,10 +234,6 @@
   .data-table-th.data-table-col-numeric,
   .data-table-td.data-table-col-numeric {
     text-align: right;
-  }
-
-  .data-table-bulk-bar {
-    @apply sticky top-0 z-20 flex min-h-11 items-center justify-between gap-2 border-b bg-secondary/70 px-3 py-2 backdrop-blur;
   }
 
   .table-density-compact .data-table-th,
@@ -281,19 +250,6 @@
   .table-density-comfortable .data-table-td {
     @apply h-[52px];
   }
-
-  /* Enhanced card with gradient border effect */
-  .gradient-card {
-    @apply relative overflow-hidden rounded-lg bg-card p-[1px];
-  }
-
-  .gradient-card::before {
-    @apply absolute inset-0 rounded-lg bg-gradient-to-br from-primary/20 via-accent/10 to-transparent content-[''];
-  }
-
-  .gradient-card-content {
-    @apply relative rounded-lg bg-card p-6;
-  }
 }
 
 @layer utilities {
@@ -309,66 +265,12 @@
     }
   }
 
-  @keyframes slide-in-right {
-    from {
-      opacity: 0;
-      transform: translateX(-16px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-
-  @keyframes scale-in {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  @keyframes float-slow {
-    0% {
-      transform: translate3d(0, 0, 0);
-    }
-    50% {
-      transform: translate3d(0, -10px, 0);
-    }
-    100% {
-      transform: translate3d(0, 0, 0);
-    }
-  }
-
   .animate-fade-in {
     animation: fade-in 0.4s ease-out;
   }
 
-  .animate-slide-in-right {
-    animation: slide-in-right 0.4s ease-out;
-  }
-
-  .animate-scale-in {
-    animation: scale-in 0.3s ease-out;
-  }
-
-  .animate-float-slow {
-    animation: float-slow 8s ease-in-out infinite;
-  }
-
-  .animate-float-slower {
-    animation: float-slow 12s ease-in-out infinite;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .animate-fade-in,
-    .animate-slide-in-right,
-    .animate-scale-in,
-    .animate-float-slow,
-    .animate-float-slower {
+    .animate-fade-in {
       animation: none !important;
     }
 
@@ -387,16 +289,6 @@
 
   .animation-delay-400 {
     animation-delay: 0.4s;
-  }
-
-  /* Marketing-only utility */
-  .glass-effect {
-    @apply bg-white/80 backdrop-blur-sm;
-  }
-
-  /* Marketing-only utility */
-  .hover-lift {
-    @apply transition-transform hover:scale-[1.02] hover:shadow-lg;
   }
 }
 
@@ -452,5 +344,178 @@
   .top-loading-bar {
     animation: none;
     width: 100%;
+  }
+}
+
+/* Landing page product demos: a stage fades in, then its rows settle in one after another. */
+.bb-stage {
+  opacity: 0;
+  transition: opacity 360ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.bb-stage[data-on="true"] {
+  opacity: 1;
+}
+
+.bb-stage .bb-row {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 420ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition-delay: calc(var(--i, 0) * 55ms);
+}
+
+.bb-stage[data-on="true"] .bb-row {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-stage,
+  .bb-stage .bb-row {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+::selection {
+  background: hsl(var(--accent) / 0.25);
+}
+
+/* Landing bill pad: perforated original over its carbon copy; saving tears the original away. */
+.bb-perf {
+  background: radial-gradient(circle at 50% 0, hsl(var(--primary)) 4px, transparent 4.5px) 0 0 /
+    16px 24px repeat-x; /* tile taller than the strip so rotation never samples a seam row */
+}
+
+/* Product tour: the window starts tilted back and settles flat as it scrolls in (--tilt set from JS). */
+.bb-tilt {
+  transform: rotateX(var(--tilt, 0deg));
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+/* Product tour: the playing tab fills its dwell bar, then the tour moves on. */
+.bb-dwell {
+  animation: bb-dwell linear both;
+}
+
+@keyframes bb-dwell {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Product tour: callouts arrive after the screen changes. */
+.bb-callout {
+  animation: bb-arrive 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes bb-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Story: a manual job is struck through left to right as the visitor scrolls past it. */
+.bb-strike {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 58%;
+  background-repeat: no-repeat;
+  background-size: 0% 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 520ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.bb-strike[data-off] {
+  background-size: 100% 2px;
+}
+
+/* Roles: the new panel settles in when the tab changes. */
+.bb-swap {
+  animation: bb-arrive 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-dwell,
+  .bb-callout,
+  .bb-swap {
+    animation: none;
+  }
+
+  .bb-strike {
+    transition: none;
+  }
+
+  .bb-tilt {
+    transform: none;
+  }
+}
+
+.bb-perf-light {
+  background-image: radial-gradient(circle at 50% 0, hsl(var(--background)) 4px, transparent 4.5px);
+}
+
+/* The stub that stays bound to the pad: the other half of each perforation hole. */
+.bb-stub {
+  background:
+    radial-gradient(circle at 50% 100%, hsl(var(--primary)) 4px, transparent 4.5px) 0 0 / 16px 100%
+      repeat-x,
+    hsl(var(--card));
+}
+
+/* Tearing: the original pivots off the stub at its top-left corner, then falls away. */
+.bb-sheet {
+  transform-origin: 0 0;
+  transition:
+    rotate 420ms cubic-bezier(0.23, 1, 0.32, 1),
+    translate 520ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.bb-sheet[data-torn] {
+  opacity: 0;
+  rotate: 11deg;
+  translate: 6% 110%;
+  transition:
+    rotate 260ms cubic-bezier(0.55, 0, 0.75, 0.25),
+    translate 520ms cubic-bezier(0.55, 0, 0.75, 0.25) 140ms,
+    opacity 260ms ease-in 420ms;
+}
+
+.bb-copy {
+  translate: 5px 10px;
+  rotate: 1deg;
+  transition:
+    rotate 520ms cubic-bezier(0.23, 1, 0.32, 1),
+    translate 520ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (min-width: 1024px) {
+  .bb-copy {
+    translate: 30px 26px;
+    rotate: 3.5deg;
+  }
+}
+
+/* At rest the copy is a blank sheet sized by the original; its record only takes space once revealed. */
+.bb-copy[aria-hidden="true"] > :not(.bb-perf) {
+  display: none;
+}
+
+.bb-copy:not([aria-hidden="true"]) {
+  translate: 0 0;
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bb-sheet,
+  .bb-sheet[data-torn],
+  .bb-copy {
+    transition: none;
   }
 }

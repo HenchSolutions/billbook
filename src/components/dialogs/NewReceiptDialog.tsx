@@ -144,7 +144,7 @@ export function NewReceiptDialog({ open, onOpenChange }: NewReceiptDialogProps) 
           }}
         >
           <DialogHeader>
-            <DialogTitle>Create Receipt</DialogTitle>
+            <DialogTitle>Create receipt</DialogTitle>
             <DialogDescription>
               Capture a payment received from a customer. You can allocate the amount to invoices
               after creating the receipt.

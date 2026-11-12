@@ -1,5 +1,4 @@
 export type ItemType = "STOCK" | "SERVICE";
-export type ApiItemType = ItemType | "STOCK_ITEM" | "SERVICE_ITEM";
 
 export function normalizeItemType(type: string | null | undefined): ItemType {
   if (type === "SERVICE" || type === "SERVICE_ITEM") return "SERVICE";

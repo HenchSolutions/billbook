@@ -11,11 +11,6 @@ export type PermissionCatalogNode =
       label: string;
     };
 
-export interface PermissionCatalogResponse {
-  keys: string[];
-  catalog: PermissionCatalogNode[];
-}
-
 export interface RoleGroup {
   id: number;
   businessId: number;

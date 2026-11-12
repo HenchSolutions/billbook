@@ -45,7 +45,7 @@ import {
   normalizeInvoiceLineForAdd,
   pickInvoiceTaxRate,
 } from "@/lib/invoice/invoice-create-mapping";
-import { addCalendarDaysToIsoDate } from "@/lib/core/date";
+import { addCalendarDaysToIsoDate, toISODateString } from "@/lib/core/date";
 import { computeInvoiceCreateBillSummary } from "@/lib/invoice/invoice-create-bill-summary";
 import { validatePurchaseVendorBillFields } from "@/lib/invoice/invoice-create-vendor-validation";
 import {
@@ -88,7 +88,7 @@ export function useInvoiceCreateState(
 
   const [party, setParty] = useState<Party | null>(null);
   const [selectedConsigneeId, setSelectedConsigneeId] = useState<number | null>(null);
-  const [invoiceDate, setInvoiceDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [invoiceDate, setInvoiceDate] = useState(() => toISODateString(new Date()));
   const [dueDate, setDueDate] = useState("");
   const [sellingPriceMarginPercent, setSellingPriceMarginPercent] = useState("");
   const [submitFieldErrors, setSubmitFieldErrors] = useState<{

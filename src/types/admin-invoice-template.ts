@@ -66,12 +66,6 @@ export interface AssignTemplateData {
   scope: "BUSINESS" | "PLATFORM";
 }
 
-export interface PreviewTemplateData {
-  templateId: number;
-  versionId: number;
-  previewUrl: string;
-}
-
 export interface CompareTemplateData {
   templateId: number;
   versionId: number;

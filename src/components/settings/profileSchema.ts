@@ -45,4 +45,3 @@ export const profileSchema = z
   });
 
 export type ProfileForm = z.infer<typeof profileSchema>;
-export type ExtraDetailForm = z.infer<typeof extraDetailSchema>;

@@ -197,7 +197,7 @@ export function InvoiceHeaderActions({
           }
         >
           <CreditCard className="mr-2 h-3.5 w-3.5" />
-          Record Payment
+          Record payment
         </Button>
       )}
 

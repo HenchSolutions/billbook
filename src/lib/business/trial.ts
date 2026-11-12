@@ -11,14 +11,6 @@ export function isValidityPeriodEnded(validityEndIso: string | null | undefined)
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
-/** Active trial: has an end date and it is still in the future. */
-export function isTrialActive(validityEndIso: string | null | undefined): boolean {
-  if (validityEndIso == null || validityEndIso === "") return false;
-  const end = Date.parse(validityEndIso);
-  if (!Number.isFinite(end)) return false;
-  return end >= Date.now();
-}
-
 /**
  * Show the trial reminder banner only in the last `daysBefore` days before validity ends
  * (trial still active, but end date is soon).

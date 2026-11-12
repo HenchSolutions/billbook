@@ -1,16 +1,14 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "../index.css";
 import Providers from "./providers";
 import { siteConfig } from "@/lib/site/site-config";
 import { defaultOgImages, defaultTwitterImageUrl } from "@/lib/site/seo-metadata";
 import { env } from "@/lib/core/env";
 
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-});
+const sans = Geist({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
+const mono = Geist_Mono({ subsets: ["latin"], display: "swap", variable: "--font-mono" });
 
 const apiOrigin = new URL(env.NEXT_PUBLIC_API_BASE_URL).origin;
 
@@ -77,7 +75,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="preconnect" href={apiOrigin} crossOrigin="anonymous" />
         <link rel="dns-prefetch" href={apiOrigin} />
       </head>
-      <body className={inter.className}>
+      <body className={`${sans.variable} ${mono.variable} font-sans`}>
         <Providers>{children}</Providers>
       </body>
     </html>

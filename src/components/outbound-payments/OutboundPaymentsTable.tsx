@@ -157,7 +157,7 @@ export function OutboundPaymentsTable({
                         {OUTBOUND_CATEGORY_LABELS[p.category] ?? p.category}
                       </Badge>
                     </td>
-                    <td className="data-table-td hidden px-4 text-muted-foreground sm:table-cell">
+                    <td className="data-table-td hidden whitespace-nowrap px-4 text-muted-foreground sm:table-cell">
                       {formatDate(p.createdAt)}
                     </td>
                     <td className="data-table-td hidden max-w-[200px] px-4 sm:table-cell">

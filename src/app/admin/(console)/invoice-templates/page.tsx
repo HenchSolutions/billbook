@@ -77,8 +77,6 @@ const AI_PROCESS_STEPS = [
   "Rendering visual preview from sample data",
 ];
 
-// ─── Sub-components ──────────────────────────────────────────────────────────
-
 function QualityBadge({ score }: { score: number | undefined | null }) {
   if (score === undefined || score === null) return null;
   const isGreen = score >= 80;
@@ -93,7 +91,7 @@ function QualityBadge({ score }: { score: number | undefined | null }) {
       <TooltipTrigger asChild>
         <span
           className={cn(
-            "inline-flex cursor-default items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold",
+            "inline-flex cursor-default items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-semibold",
             isGreen && "border-status-paid/30 bg-status-paid-bg text-status-paid",
             isYellow && "border-status-pending/30 bg-status-pending-bg text-status-pending-fg",
             !isGreen &&
@@ -349,8 +347,6 @@ function VersionDiagnostics({ version }: { version: TemplateVersion }) {
   );
 }
 
-// ─── Main page ───────────────────────────────────────────────────────────────
-
 function templateVersionsSorted(template: InvoiceTemplate): TemplateVersion[] {
   return [...template.versions].sort((a, b) => b.version - a.version);
 }
@@ -377,7 +373,6 @@ export default function AdminInvoiceTemplatesPage() {
   const assignMutation = useAssignInvoiceTemplate();
   const compareMutation = useInvoiceTemplateCompare();
 
-  // Upload form
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState("");
   const [scope, setScope] = useState<TemplateScope>("PLATFORM");
@@ -399,11 +394,9 @@ export default function AdminInvoiceTemplatesPage() {
   const [loadingPreviewVersionId, setLoadingPreviewVersionId] = useState<number | null>(null);
   const [loadingOriginalVersionId, setLoadingOriginalVersionId] = useState<number | null>(null);
 
-  // Assign
   const [setAsPlatformDefault, setSetAsPlatformDefault] = useState(true);
   const [assignBusinessId, setAssignBusinessId] = useState<string>("");
 
-  // Delete dialog
   const [templateToDelete, setTemplateToDelete] = useState<InvoiceTemplate | null>(null);
 
   const templates = useMemo(() => templatesQuery.data ?? [], [templatesQuery.data]);
@@ -669,7 +662,6 @@ export default function AdminInvoiceTemplatesPage() {
       <div className="relative animate-fade-in space-y-6">
         <PageHeader title="Invoice template library" />
 
-        {/* ── Upload card ─────────────────────────────────────────── */}
         <Card className="border-border/60 shadow-sm">
           <CardHeader className="border-b border-border/60 bg-muted/20">
             <CardTitle className="flex items-center gap-2 text-lg">
@@ -954,7 +946,6 @@ export default function AdminInvoiceTemplatesPage() {
           </CardContent>
         </Card>
 
-        {/* ── Template library ─────────────────────────────────────── */}
         <Card className="border-border/60 shadow-sm">
           <CardHeader className="border-b border-border/60 bg-muted/20">
             <CardTitle className="text-lg font-semibold">Template library</CardTitle>
@@ -1047,7 +1038,6 @@ export default function AdminInvoiceTemplatesPage() {
                               isActive && "border-primary/40 bg-primary/5",
                             )}
                           >
-                            {/* Version header row */}
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex flex-wrap items-center gap-2">
                                 <Badge variant="secondary">v{version.version}</Badge>
@@ -1069,7 +1059,6 @@ export default function AdminInvoiceTemplatesPage() {
                                 )}
                               </div>
 
-                              {/* Action buttons */}
                               <div className="flex flex-wrap gap-2">
                                 <Button
                                   variant={isActive ? "default" : "outline"}
@@ -1140,13 +1129,10 @@ export default function AdminInvoiceTemplatesPage() {
                               </div>
                             </div>
 
-                            {/* AI Diagnostics */}
                             <VersionDiagnostics version={version} />
 
-                            {/* Preview area */}
                             {isActive && (
                               <div className="mt-4 space-y-4 border-t border-border/60 pt-4">
-                                {/* Preview tab bar */}
                                 <div className="flex items-center gap-1 rounded-lg border border-border/60 bg-muted/30 p-1">
                                   {(["converted", "original", "compare"] as const).map((view) => (
                                     <button
@@ -1173,7 +1159,6 @@ export default function AdminInvoiceTemplatesPage() {
                                   ))}
                                 </div>
 
-                                {/* Preview frame */}
                                 {previewView === "compare" ? (
                                   <div className="grid gap-3 lg:grid-cols-2">
                                     <div>
@@ -1254,7 +1239,6 @@ export default function AdminInvoiceTemplatesPage() {
                                   </p>
                                 )}
 
-                                {/* Assign section */}
                                 <div className="rounded-lg border border-border/60 bg-muted/10 p-4">
                                   <div className="mb-3 flex items-center gap-2">
                                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -1334,7 +1318,6 @@ export default function AdminInvoiceTemplatesPage() {
           </CardContent>
         </Card>
 
-        {/* ── Delete confirmation dialog ───────────────────────────── */}
         <AlertDialog
           open={templateToDelete !== null}
           onOpenChange={(open) => {

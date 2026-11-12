@@ -40,17 +40,17 @@ export default function CreditNotes() {
   return (
     <div className="page-container animate-fade-in">
       <PageHeader
-        title="Credit Notes"
+        title="Credit notes"
         action={
           allowNewCreditNote ? (
             <Button onClick={() => setDialogOpen(true)}>
               <Plus className="mr-2 h-4 w-4" />
-              New Credit Note
+              New credit note
             </Button>
           ) : (
             <Button type="button" disabled>
               <Plus className="mr-2 h-4 w-4" />
-              New Credit Note
+              New credit note
             </Button>
           )
         }
@@ -79,7 +79,7 @@ export default function CreditNotes() {
             allowNewCreditNote ? (
               <Button size="sm" onClick={() => setDialogOpen(true)}>
                 <Plus className="mr-2 h-4 w-4" />
-                New Credit Note
+                New credit note
               </Button>
             ) : undefined
           }

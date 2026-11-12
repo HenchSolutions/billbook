@@ -269,12 +269,10 @@ export default function PurchaseRegisterPage() {
         />
       </ReportRegisterSearchCard>
 
-      {/* ── Results ── */}
       {isPending ? (
         <ReportTabSkeleton layout="register-with-toolbar" />
       ) : data ? (
         <div className="space-y-2">
-          {/* Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               {isFiltered && (

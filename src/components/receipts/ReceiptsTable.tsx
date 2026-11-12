@@ -131,7 +131,7 @@ export function ReceiptsTable({
                     <td className="data-table-td hidden max-w-[180px] truncate px-4 text-muted-foreground sm:table-cell">
                       {r.partyName ?? "-"}
                     </td>
-                    <td className="data-table-td hidden px-4 text-muted-foreground sm:table-cell">
+                    <td className="data-table-td hidden whitespace-nowrap px-4 text-muted-foreground sm:table-cell">
                       {formatDate(r.receivedAt || r.createdAt)}
                     </td>
                     <td className="data-table-td hidden px-4 sm:table-cell">

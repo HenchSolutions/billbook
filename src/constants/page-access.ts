@@ -91,36 +91,6 @@ export const INVOICE_TYPE_TO_PAGE: Record<InvoiceType, PageAccessKey> = {
   PURCHASE_RETURN: PAGE.invoices_purchase_return,
 };
 
-/** All `page.*` keys — stable order for APIs and tests. */
-export const ALL_PAGE_ACCESS_KEYS: PageAccessKey[] = [
-  PAGE.items,
-  PAGE.stock,
-  PAGE.stock_overview,
-  PAGE.stock_ledger,
-  PAGE.parties,
-  PAGE.parties_ledger,
-  PAGE.vendors,
-  PAGE.vendors_ledger,
-  ...INVOICE_PAGE_ACCESS_KEYS,
-  PAGE.receipts,
-  PAGE.credit_notes,
-  PAGE.payments_outbound,
-  PAGE.reports,
-  PAGE.reports_sales_register,
-  PAGE.reports_purchase_register,
-  PAGE.reports_receipt_register,
-  PAGE.reports_debt_register,
-  PAGE.reports_payables_register,
-  PAGE.reports_item_register,
-  PAGE.profile,
-  PAGE.settings,
-  PAGE.team,
-  PAGE.role_groups,
-  PAGE.role_groups_manage,
-  PAGE.tax,
-  PAGE.audit_logs,
-];
-
 const INVOICE_LEGACY_CAPS: readonly string[] = [
   P.invoice.view,
   P.invoice.create,
@@ -330,7 +300,7 @@ export function buildPageAccessCatalog(): PermissionCatalogNode[] {
       id: "pages-more",
       label: "More",
       children: [
-        { type: "permission", key: PAGE.tax, label: "Tax / GST" },
+        { type: "permission", key: PAGE.tax, label: "GST / Tax" },
         { type: "permission", key: PAGE.audit_logs, label: "Audit logs" },
       ],
     },

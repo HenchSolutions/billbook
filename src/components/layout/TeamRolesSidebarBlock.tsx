@@ -33,7 +33,7 @@ export function TeamRolesSidebarBlock({
 
   const p = (safePathname.split("?")[0] ?? "").replace(/\/$/, "") || "/";
   const inTeam = p === TEAM_ROUTE_PATH;
-  const inRoles = safePathname.startsWith(ROLE_GROUPS_ROUTE_PATH);
+  const inRoles = p === ROLE_GROUPS_ROUTE_PATH || p.startsWith(`${ROLE_GROUPS_ROUTE_PATH}/`);
   const inTeamOrRoles = inTeam || inRoles;
 
   const linkClass = (active: boolean) =>
@@ -73,7 +73,11 @@ export function TeamRolesSidebarBlock({
 
     return (
       <div className="space-y-0.5">
-        <Link href={parentHref} onClick={onNavigate} className={linkClass(inTeamOrRoles)}>
+        <Link
+          href={parentHref}
+          onClick={onNavigate}
+          className={cn(linkClass(false), inTeamOrRoles && "font-medium text-sidebar-foreground")}
+        >
           <UserCog className="h-4 w-4 shrink-0" />
           <span>Team & roles</span>
           <ChevronDown

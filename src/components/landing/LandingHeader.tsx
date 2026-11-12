@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import Logo from "@/components/Logo";
+import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/core/utils";
 
 /**
@@ -88,6 +89,8 @@ function AwaySectionLink({
 
 export function LandingHeader() {
   const pathname = usePathname();
+  const { isAuthenticated, isLoading, user } = useAuth();
+  const signedIn = !isLoading && isAuthenticated;
   const isHome = pathname === "/";
   const [homeSection, setHomeSection] = useState<HomeSection | null>(null);
   const navLockUntilRef = useRef<number>(0);
@@ -138,7 +141,7 @@ export function LandingHeader() {
   const contactActive = pathname === "/contact";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/50 bg-background/95 pt-[env(safe-area-inset-top,0px)] backdrop-blur supports-[backdrop-filter]:bg-background/85">
+    <header className="sticky top-0 z-40 border-b border-border/50 bg-background pt-[env(safe-area-inset-top,0px)]">
       <div className="marketing-container flex h-14 items-center justify-between gap-2 sm:gap-4">
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4 lg:gap-8">
           <Link
@@ -181,9 +184,11 @@ export function LandingHeader() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-            <Link href="/?auth=login">Sign in</Link>
-          </Button>
+          {!signedIn && (
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/?auth=login">Sign in</Link>
+            </Button>
+          )}
           <Button
             asChild
             size="sm"
@@ -197,7 +202,11 @@ export function LandingHeader() {
             <Link href="/contact">Contact</Link>
           </Button>
           <Button asChild size="sm">
-            <Link href="/?auth=signup">Start free</Link>
+            {signedIn ? (
+              <Link href={user?.role === "ADMIN" ? "/admin" : "/dashboard"}>Dashboard</Link>
+            ) : (
+              <Link href="/?auth=signup">Start free</Link>
+            )}
           </Button>
         </div>
       </div>

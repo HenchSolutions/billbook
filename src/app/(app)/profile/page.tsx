@@ -215,7 +215,7 @@ function ProfileEditor({
   return (
     <>
       <PageHeader
-        title="My Profile"
+        title="Profile"
         action={
           canEditProfile ? (
             <div className="flex flex-wrap items-center justify-end gap-2">
@@ -228,7 +228,7 @@ function ProfileEditor({
                 form="profile-form"
                 disabled={!hasUserChanges || isSubmitting || updateProfile.isPending}
               >
-                Save Changes
+                Save changes
               </Button>
             </div>
           ) : undefined
@@ -306,7 +306,7 @@ export default function Profile() {
           canEditBankAccounts={can(P.business.profile.update)}
         />
       ) : (
-        <PageHeader title="My Profile" />
+        <PageHeader title="Profile" />
       )}
     </div>
   );

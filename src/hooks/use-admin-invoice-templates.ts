@@ -10,7 +10,6 @@ import type {
   CompareTemplateData,
   DeleteTemplateData,
   InvoiceTemplate,
-  PreviewTemplateData,
   PublishTemplateData,
   TemplateScope,
   UnassignTemplateData,
@@ -115,17 +114,6 @@ export function useAssignInvoiceTemplate() {
         "/admin/invoice-templates/assign",
         input,
         generateIdempotencyKey(),
-      );
-      return res.data;
-    },
-  });
-}
-
-export function useInvoiceTemplatePreview() {
-  return useMutation({
-    mutationFn: async ({ templateId, versionId }: { templateId: number; versionId: number }) => {
-      const res = await api.get<PreviewTemplateData>(
-        `/admin/invoice-templates/${templateId}/versions/${versionId}/preview`,
       );
       return res.data;
     },

@@ -1,117 +1,67 @@
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
+import { Plus } from "lucide-react";
+
+const FAQS = [
+  {
+    q: "Is this built for small teams?",
+    a: "Yes, it's designed for owners and small teams who need reliable invoicing and reporting without complex setup.",
+  },
+  {
+    q: "Can I create GST invoices and see tax totals?",
+    a: "Yes, invoices and reports are structured to keep taxable value and GST totals clear for review and reconciliation.",
+  },
+  {
+    q: "Do you support credit notes and adjustments?",
+    a: "Yes, issue credit notes and keep your records aligned when invoices need corrections or returns.",
+  },
+  {
+    q: "Can multiple team members use the same business account?",
+    a: "Yes, you can collaborate as a team and keep workflows consistent across users.",
+  },
+  {
+    q: "Can I export data for my accountant?",
+    a: "Yes, download report CSVs and GST / Tax HTML exports, and keep invoice documents ready to share for reconciliation.",
+  },
+  {
+    q: "Does BillBook send WhatsApp messages?",
+    a: "Yes, from a finalised invoice you can send the invoice summary and document to the party's WhatsApp number (once per day). Balance reminders can also be emailed from the same screen.",
+  },
+];
 
 export function LandingFaq() {
   return (
-    <section id="faq" className="scroll-mt-24">
-      <div className="marketing-container py-14">
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-foreground">
-            Frequently asked questions
+    <section id="faq" className="scroll-mt-20">
+      <div className="marketing-container grid gap-12 py-24 lg:grid-cols-12 lg:gap-16 lg:py-32">
+        <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+          <h2 className="text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl">
+            Questions, answered.
           </h2>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Clear answers to common questions from business owners.
+          <p className="mt-4 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
+            Something missing? Write to us and we will get back to you.
           </p>
+          <Link
+            href="/contact"
+            className="mt-5 inline-flex min-h-11 items-center text-sm font-medium text-foreground underline underline-offset-4"
+          >
+            Contact the team
+          </Link>
         </div>
 
-        <div className="mx-auto mt-10 grid max-w-5xl gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <Card className="sticky top-24">
-              <CardHeader>
-                <CardTitle className="text-base">Need help deciding?</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm text-muted-foreground">
-                <p>
-                  We can walk you through a simple setup: business details → parties → products →
-                  invoicing.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary">Owners</Badge>
-                  <Badge variant="secondary">Teams</Badge>
-                  <Badge variant="secondary">Accountants</Badge>
-                </div>
-                <div className="grid gap-2 pt-2">
-                  <Button asChild size="sm">
-                    <Link href="/?auth=signup">Start free</Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="lg:col-span-8">
-            <div className="space-y-3">
-              {[
-                {
-                  q: "Is this built for small teams?",
-                  a: "Yes, it's designed for owners and small teams who need reliable invoicing and reporting without complex setup.",
-                },
-                {
-                  q: "Can I create GST invoices and see tax totals?",
-                  a: "Yes, invoices and reports are structured to keep taxable value and GST totals clear for review and reconciliation.",
-                },
-                {
-                  q: "Can I manage parties (customers) and products in one place?",
-                  a: "Yes, keep parties, GSTIN/contact details, products, and tax slabs organized so invoicing stays consistent.",
-                },
-                {
-                  q: "Do you support credit notes and adjustments?",
-                  a: "Yes, issue credit notes and keep your records aligned when invoices need corrections or returns.",
-                },
-                {
-                  q: "Can multiple team members use the same business account?",
-                  a: "Yes, you can collaborate as a team and keep workflows consistent across users.",
-                },
-                {
-                  q: "Can I export data for my accountant?",
-                  a: "Yes, download report CSVs and GST / Tax HTML exports, and keep invoice documents ready to share for reconciliation.",
-                },
-                {
-                  q: "Does BillBook send WhatsApp messages?",
-                  a: "Yes, from a finalized invoice you can send the invoice summary and document to the party's WhatsApp number (once per day). Balance reminders can also be emailed from the same screen.",
-                },
-                {
-                  q: "Does it support audit logs?",
-                  a: "Yes, audit logs help track changes in key areas so you can review activity and reduce ambiguity.",
-                },
-                {
-                  q: "Is my data secure and private?",
-                  a: "Passwords are stored hashed, sign-up is verified by an email OTP, team members only see what their role allows, requests are rate-limited, and changes are recorded in audit logs.",
-                },
-                {
-                  q: "Can I download my data anytime?",
-                  a: "Yes, exports are designed for portability, reconciliation, and keeping your own records.",
-                },
-                {
-                  q: "Will it work on mobile?",
-                  a: "Yes, the UI is responsive so you can review invoices and reports comfortably on smaller screens.",
-                },
-                {
-                  q: "How do I get started?",
-                  a: "Create an account, add business details, then add parties/products and start invoicing. You can refine templates and reports later.",
-                },
-              ].map((faq) => (
-                <details key={faq.q} className="group rounded-lg border bg-card px-4 py-4">
-                  <summary className="cursor-pointer list-none">
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-sm font-medium text-foreground">{faq.q}</p>
-                      </div>
-                      <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-md border bg-background text-muted-foreground transition-transform group-open:rotate-180">
-                        <ChevronDown className="h-4 w-4" />
-                      </div>
-                    </div>
-                  </summary>
-                  <Separator className="my-3" />
-                  <p className="text-sm text-muted-foreground">{faq.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
+        <div className="border-b border-border lg:col-span-8">
+          {FAQS.map((faq) => (
+            <details key={faq.q} className="group border-t border-border">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 [&::-webkit-details-marker]:hidden">
+                <span className="text-base font-medium text-foreground">{faq.q}</span>
+                <Plus
+                  className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-45"
+                  aria-hidden
+                />
+              </summary>
+              <p className="max-w-[62ch] pb-6 text-sm leading-relaxed text-muted-foreground">
+                {faq.a}
+              </p>
+            </details>
+          ))}
         </div>
       </div>
     </section>

@@ -89,7 +89,7 @@ export default function Tax() {
             ) : (
               <Download className="mr-2 h-3.5 w-3.5" />
             )}
-            Export for Filing
+            Export for filing
           </Button>
         }
       />
@@ -106,7 +106,7 @@ export default function Tax() {
 
       <Tabs defaultValue="summary" className="mt-4">
         <TabsList className="mb-4 w-full justify-start overflow-x-auto whitespace-nowrap sm:w-auto">
-          <TabsTrigger value="summary">Monthly Summary</TabsTrigger>
+          <TabsTrigger value="summary">Monthly summary</TabsTrigger>
           <TabsTrigger value="itemized">Itemized</TabsTrigger>
         </TabsList>
 

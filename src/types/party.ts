@@ -1,5 +1,3 @@
-import type { ReceiptSummary } from "./receipt";
-
 export type PartyType = "CUSTOMER" | "SUPPLIER";
 
 /** Extra delivery location for a party (GET list endpoints omit this array). */
@@ -138,26 +136,6 @@ export interface PartyStatementPdfResponse {
   openingBalance: string;
   closingBalance: string;
   totals: { debit: string; credit: string };
-}
-
-export interface PartyAdvancePaymentRequest {
-  amount: string;
-  paymentMethod: string;
-  referenceNumber?: string;
-  notes?: string;
-}
-
-/** POST /parties/:id/payments — receipt created (full or partial shape). */
-export interface PartyAdvanceReceiptResult {
-  receipt?: ReceiptSummary;
-  receiptId?: number;
-  receiptNumber?: string;
-  totalAmount?: string;
-  allocatedAmount?: string;
-  unallocatedAmount?: string;
-  openingBalanceSettlementAmount?: string;
-  paymentMethod?: string;
-  partyId?: number;
 }
 
 export interface PartyListResponse {

@@ -123,7 +123,7 @@ export function ReceivablesAgingSection({
             type="button"
             onClick={() => onBucketFilterChange(c.id)}
             className={cn(
-              "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+              "whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
               bucketFilter === c.id
                 ? "border-primary bg-primary/10 text-foreground"
                 : "border-border bg-background text-muted-foreground hover:bg-muted/50",

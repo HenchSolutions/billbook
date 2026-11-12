@@ -58,7 +58,7 @@ export default function AppSidebar({ collapsed, onNavigate }: AppSidebarProps) {
   );
 
   const isInvoiceTypeActive = (path: string) => {
-    if (safePathname.startsWith(path)) return true;
+    if (normalizedPathname === path || normalizedPathname.startsWith(`${path}/`)) return true;
     if (safePathname !== "/invoices/new") return false;
 
     const type = searchParams.get("type");
@@ -71,6 +71,8 @@ export default function AppSidebar({ collapsed, onNavigate }: AppSidebarProps) {
 
     return typeToPath[type ?? ""] === path;
   };
+
+  const invoiceChildActive = INVOICE_SUB_NAV_ITEMS.some((i) => isInvoiceTypeActive(i.path));
 
   const invoicesExpanded =
     normalizedPathname === "/invoices" || normalizedPathname.startsWith("/invoices/");
@@ -205,9 +207,11 @@ export default function AppSidebar({ collapsed, onNavigate }: AppSidebarProps) {
                         onClick={onNavigate}
                         className={cn(
                           "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
-                          isPathActive(item.path, item.activeMatch)
-                            ? SIDEBAR_NAV_ACTIVE
-                            : "text-sidebar-foreground/90 hover:bg-sidebar-hover hover:text-sidebar-foreground",
+                          invoiceChildActive
+                            ? "font-medium text-sidebar-foreground hover:bg-sidebar-hover"
+                            : isPathActive(item.path, item.activeMatch)
+                              ? SIDEBAR_NAV_ACTIVE
+                              : "text-sidebar-foreground/90 hover:bg-sidebar-hover hover:text-sidebar-foreground",
                         )}
                       >
                         <item.icon className="h-4 w-4 shrink-0" />
@@ -269,9 +273,13 @@ export default function AppSidebar({ collapsed, onNavigate }: AppSidebarProps) {
         <>
           <Separator className="bg-sidebar-border" />
           <div className="flex w-full shrink-0 flex-nowrap items-center justify-start gap-2 px-4 py-3">
-            <span className="shrink-0 text-xs font-semibold tracking-wide text-sidebar-foreground/55 sm:text-sm">
-              Billbook
-            </span>
+            <Link
+              href="/"
+              title="Open the BillBook home page"
+              className="shrink-0 rounded-sm text-xs font-semibold tracking-wide text-sidebar-foreground/55 transition-colors hover:text-sidebar-foreground sm:text-sm"
+            >
+              BillBook
+            </Link>
             <img
               src="/hench-logo-sm.png"
               alt="Hench Solutions"

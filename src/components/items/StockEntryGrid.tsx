@@ -20,7 +20,7 @@ import EditStockEntryDialog from "@/components/dialogs/EditStockEntryDialog";
 import { usePermissions } from "@/hooks/use-permissions";
 import { P } from "@/constants/permissions";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => toISODateString(new Date());
 
 export interface StockEntryRow {
   id: string;

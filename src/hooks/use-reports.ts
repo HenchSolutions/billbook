@@ -7,7 +7,6 @@ import type {
   ReportsDashboardQuery,
   ReceiptRegisterData,
   InvoiceRegisterData,
-  DebtRegisterData,
   PayablesRegisterData,
   ReceivablesAgingData,
   CreditNoteRegisterData,
@@ -60,17 +59,6 @@ export function useInvoiceRegister(
       return res.data;
     },
     enabled: !!startDate && !!endDate,
-  });
-}
-
-export function useDebtRegister(limit: number) {
-  return useQuery({
-    queryKey: queryKeys.reports.debtRegister(limit),
-    queryFn: async () => {
-      const qs = buildQueryString({ limit });
-      const res = await api.get<DebtRegisterData>(`/reports/debt-register?${qs}`);
-      return res.data;
-    },
   });
 }
 

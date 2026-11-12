@@ -31,26 +31,26 @@ export const INVOICE_TYPE_OPTIONS: Array<{
   {
     type: "SALE_INVOICE",
     path: "/invoices/sales",
-    label: "Sales Invoice",
+    label: "Sales invoice",
     shortLabel: "Sales",
   },
   {
     type: "PURCHASE_INVOICE",
     path: "/invoices/purchases",
-    label: "Purchase Invoice",
+    label: "Purchase invoice",
     shortLabel: "Purchase",
   },
   {
     type: "SALE_RETURN",
     path: "/invoices/sales-return",
-    label: "Sales Return",
-    shortLabel: "Sales Return",
+    label: "Sales return",
+    shortLabel: "Sales return",
   },
   {
     type: "PURCHASE_RETURN",
     path: "/invoices/purchase-return",
-    label: "Purchase Return",
-    shortLabel: "Purchase Return",
+    label: "Purchase return",
+    shortLabel: "Purchase return",
   },
 ];
 

@@ -30,3 +30,18 @@ dist-ssr
 *.sln
 *.sw?
 ARCHITECTURE.md
+
+# AI tooling: assistant config, skills and design-agent context stay local
+.claude/
+.agents/
+.cursor/
+.codex/
+.impeccable/
+.mcp.json
+skills-lock.json
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+GEMINI.md
+DESIGN.md
+PRODUCT.md
