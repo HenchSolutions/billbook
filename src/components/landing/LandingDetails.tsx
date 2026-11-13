@@ -1,4 +1,3 @@
-import { DayMark } from "@/components/landing/DayMark";
 import { StatesScene } from "@/components/landing/StoryScenes";
 
 /** A type-only band of the Indian billing details BillBook handles, set as a ruled specimen list. */
@@ -19,7 +18,6 @@ export function LandingDetails() {
     <section className="relative overflow-hidden bg-[hsl(222_47%_12%)] py-20 text-primary-foreground lg:py-28">
       <div className="marketing-container relative grid gap-12 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-20">
         <div>
-          <DayMark onDark hour="evening" time="6:30 pm" label="Orders from other states" />
           <h2 className="max-w-[14ch] text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-primary-foreground sm:text-5xl">
             Made for the way India bills.
           </h2>

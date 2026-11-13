@@ -4,8 +4,10 @@ import {
   Boxes,
   FileText,
   Home,
+  Lock,
   Receipt,
   ScrollText,
+  Search,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -40,13 +42,29 @@ export function AppWindow({
     <div
       aria-hidden
       className={cn(
-        "overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-[0_32px_64px_-32px_hsl(var(--primary)/0.4)]",
+        "overflow-hidden rounded-xl border border-border bg-background text-foreground",
         className,
       )}
     >
-      <div className="flex min-h-[22rem]">
+      {/* Window bar: makes the demo read as the real app in a browser. */}
+      <div className="flex items-center gap-3 border-b border-border bg-muted/70 px-4 py-2.5">
+        <div className="flex gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-[hsl(0_80%_68%)]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[hsl(40_90%_62%)]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[hsl(140_50%_55%)]" />
+        </div>
+        <div className="mx-auto flex h-6 w-full max-w-xs items-center justify-center gap-1.5 rounded-md border border-border bg-background px-3 text-[11px] text-muted-foreground">
+          <Lock className="h-3 w-3" />
+          BillBook · {title}
+        </div>
+        <span className="w-12" />
+      </div>
+      <div className="flex min-h-[20rem]">
         <aside className="hidden w-44 shrink-0 bg-sidebar p-3 text-sidebar-foreground sm:block">
-          <div className="mb-4 flex items-center gap-2 px-2 pt-1 text-sm font-semibold">
+          <div className="mb-4 flex items-center gap-2 whitespace-nowrap px-1 pt-1 text-sm font-semibold">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent text-[11px] font-bold text-accent-foreground">
+              ST
+            </span>
             Sharma Traders
           </div>
           <ul className="space-y-0.5">
@@ -67,9 +85,23 @@ export function AppWindow({
           </ul>
         </aside>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between border-b border-border px-3 py-3.5 sm:px-5">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-3 py-3 sm:px-5">
             <p className="text-lg font-bold tracking-tight">{title}</p>
-            <p className="text-xs text-muted-foreground">Sample data</p>
+            <div className="flex items-center gap-2">
+              <span className="hidden h-8 items-center gap-2 rounded-md border border-border px-2.5 text-xs text-muted-foreground md:flex">
+                <Search className="h-3.5 w-3.5" />
+                Search actions
+                <kbd className="rounded border border-border bg-muted px-1 font-sans text-[10px]">
+                  ⌘K
+                </kbd>
+              </span>
+              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+                Sample data
+              </span>
+              <span className="hidden h-7 w-7 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground sm:flex">
+                RS
+              </span>
+            </div>
           </div>
           <div className="p-3 sm:p-5">{children}</div>
         </div>

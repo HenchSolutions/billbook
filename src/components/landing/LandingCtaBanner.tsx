@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DayMark } from "@/components/landing/DayMark";
 import { NightShopScene } from "@/components/landing/StoryScenes";
 
 export function LandingCtaBanner() {
@@ -22,7 +21,6 @@ export function LandingCtaBanner() {
             <div className="mx-auto mb-8 max-w-sm">
               <NightShopScene />
             </div>
-            <DayMark onDark hour="night" time="9:00 pm" label="Shutter down, books balanced" />
             <h2 className="mx-auto max-w-[18ch] text-balance text-4xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-6xl">
               <span className="bg-gradient-to-b from-white to-white/70 bg-clip-text text-transparent">
                 Your next bill, done properly.

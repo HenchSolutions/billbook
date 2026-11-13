@@ -10,7 +10,6 @@ import {
   ReceiptIndianRupee,
 } from "lucide-react";
 import { cn } from "@/lib/core/utils";
-import { DayMark } from "@/components/landing/DayMark";
 
 /** A card whose border and surface light up under the pointer. */
 function Card({
@@ -327,7 +326,6 @@ export function LandingBento() {
     <section ref={root} className="border-b border-border bg-muted/40 py-20 lg:py-28">
       <div className="marketing-container">
         <div className="max-w-3xl">
-          <DayMark hour="noon" time="11:30 am" label="The first bill of the day" />
           <h2 className="text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl">
             Everything one bill touches.
           </h2>

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/core/utils";
-import { DayMark } from "@/components/landing/DayMark";
 
 const JOBS = [
   {
@@ -205,7 +204,6 @@ export function LandingStory() {
           ) : null}
 
           <div className="relative">
-            <DayMark hour="morning" time="9:00 am" label="Sharma Traders opens" />
             <h2 className="max-w-[16ch] text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl">
               Five jobs. One entry.
             </h2>

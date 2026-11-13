@@ -9,9 +9,9 @@ const PROOF = ["CGST, SGST and IGST on every bill", "Batch-wise stock", "30-day 
 export function LandingHeroSection() {
   return (
     // Deep navy stage; the product window rises out of it and the page turns white below.
-    <section className="relative overflow-hidden bg-[linear-gradient(to_bottom,hsl(222_47%_10%)_0,hsl(var(--primary))_70%,hsl(var(--background))_calc(100%-12rem))] text-primary-foreground">
+    <section className="relative overflow-hidden bg-[linear-gradient(to_bottom,hsl(222_47%_10%)_0,hsl(var(--primary))_calc(100%-13rem),hsl(var(--background))_calc(100%-13rem))] text-primary-foreground">
       <HeroBackdrop />
-      <div className="marketing-container relative pb-16 pt-14 sm:pt-20 lg:pb-20 lg:pt-24">
+      <div className="marketing-container relative pb-16 pt-14 sm:pt-20 lg:pb-28 lg:pt-24">
         <div className="mx-auto max-w-4xl text-center">
           <a
             href="#try"

@@ -250,16 +250,19 @@ export function ProductTour() {
         id={`${id}-panel`}
         role="tabpanel"
         aria-labelledby={`${id}-tab-${active}`}
-        className="relative mx-auto mt-6 flex max-w-[64rem] flex-col [perspective:1800px] 2xl:block"
+        className="relative mx-auto mt-6 flex max-w-[72rem] flex-col [perspective:1800px] lg:block"
       >
         <p className="sr-only">
           {stop.tab}: {stop.callouts.map((c) => `${c.label}, ${c.value}`).join("; ")}. Sample data.
         </p>
         <div ref={stage} className="bb-tilt">
-          <div key={active} className="bb-stage" data-on="true">
-            <AppWindow title={stop.title} active={stop.active}>
-              {stop.screen}
-            </AppWindow>
+          {/* Glass bezel and a blue glow, so the window has an edge against the navy. */}
+          <div className="relative rounded-2xl border border-primary-foreground/15 bg-primary-foreground/[0.06] p-1.5 shadow-[0_40px_120px_-30px_hsl(217_84%_45%/0.65)] backdrop-blur sm:p-2">
+            <div key={active} className="bb-stage" data-on="true">
+              <AppWindow title={stop.title} active={stop.active}>
+                {stop.screen}
+              </AppWindow>
+            </div>
           </div>
         </div>
 
@@ -267,20 +270,20 @@ export function ProductTour() {
         <div
           key={`c-${active}`}
           aria-hidden
-          className="order-first mx-auto mb-5 grid w-full max-w-2xl grid-cols-2 gap-3 2xl:pointer-events-none 2xl:absolute 2xl:inset-0 2xl:mb-0 2xl:block 2xl:max-w-none"
+          className="order-first mx-auto mb-5 grid w-full max-w-2xl grid-cols-2 gap-3 lg:pointer-events-none lg:absolute lg:inset-0 lg:z-10 lg:mb-0 lg:block lg:max-w-none"
         >
           {stop.callouts.map((c, i) => (
             <div
               key={c.label}
               className={cn(
-                "bb-callout rounded-lg bg-card px-4 py-3 text-foreground shadow-[0_18px_40px_-20px_hsl(222_47%_6%/0.55)] 2xl:absolute 2xl:w-52",
-                // In the gutters only, so a callout never covers the window.
-                i === 0 ? "2xl:-left-56 2xl:top-24" : "2xl:-right-56 2xl:top-[55%]",
+                "bb-callout rounded-xl border border-border bg-card px-4 py-3 text-foreground shadow-[0_24px_50px_-20px_hsl(222_47%_6%/0.6)] lg:absolute lg:w-64",
+                // Hanging off the window's bottom corners, so no row or menu item is covered.
+                i === 0 ? "lg:-bottom-14 lg:-left-10" : "lg:-bottom-16 lg:-right-10",
               )}
               style={{ animationDelay: `${180 + i * 140}ms` }}
             >
               <p className="text-xs text-muted-foreground sm:text-sm">{c.label}</p>
-              <p className="mt-0.5 break-words text-sm font-medium tabular-nums sm:text-base 2xl:truncate">
+              <p className="mt-0.5 break-words text-sm font-medium tabular-nums sm:text-base">
                 <Figures text={c.value} />
               </p>
             </div>

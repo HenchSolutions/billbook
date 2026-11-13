@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { RoleScene } from "@/components/landing/RoleScenes";
 import { cn } from "@/lib/core/utils";
-import { DayMark } from "@/components/landing/DayMark";
 
 const ROLES: { tab: string; title: string; points: string[] }[] = [
   {
@@ -74,7 +73,6 @@ export function LandingRoles() {
     <section ref={section} className="border-b border-border py-20 lg:py-28">
       <div className="marketing-container grid gap-12 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-20">
         <div>
-          <DayMark hour="afternoon" time="4:00 pm" label="The whole team, one set of books" />
           <h2 className="max-w-[14ch] text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl">
             One business. Three people. One set of books.
           </h2>
