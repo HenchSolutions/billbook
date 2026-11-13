@@ -152,7 +152,7 @@ export function LandingHeader() {
             <Logo className="h-9 w-9" />
           </Link>
 
-          <nav className="flex shrink-0 items-center gap-0 sm:gap-0.5" aria-label="Marketing">
+          <nav className="hidden shrink-0 items-center gap-0.5 sm:flex" aria-label="Marketing">
             {isHome ? (
               <>
                 <HomeSectionLink
@@ -210,6 +210,13 @@ export function LandingHeader() {
           </Button>
         </div>
       </div>
+      {/* Reading progress: grows with page scroll in browsers that support scroll timelines. */}
+      <span
+        aria-hidden
+        className="bb-scroll-progress absolute inset-x-0 -bottom-px h-0.5 bg-accent"
+      />
+      {/* The day passing: a sun rides the line down the page and sets into a moon. */}
+      <span aria-hidden className="bb-scroll-sun absolute -bottom-[5px] h-3 w-3 rounded-full" />
     </header>
   );
 }

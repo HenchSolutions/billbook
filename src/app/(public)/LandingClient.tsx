@@ -7,6 +7,8 @@ import AuthModal from "@/components/AuthModal";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { LandingHeroSection } from "@/components/landing/LandingHeroSection";
 import { LandingStory } from "@/components/landing/LandingStory";
+import { LandingTicker } from "@/components/landing/LandingTicker";
+import { LandingBento } from "@/components/landing/LandingBento";
 import { LandingTrySection } from "@/components/landing/LandingTrySection";
 import { LandingRoles } from "@/components/landing/LandingRoles";
 import { LandingDetails } from "@/components/landing/LandingDetails";
@@ -72,7 +74,9 @@ export default function LandingClient() {
       <LandingHeader />
       <main id="main-content" tabIndex={-1} className="outline-none">
         <LandingHeroSection />
+        <LandingTicker />
         <LandingStory />
+        <LandingBento />
         <LandingTrySection />
         <LandingRoles />
         <LandingDetails />

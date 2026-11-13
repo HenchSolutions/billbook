@@ -1,44 +1,81 @@
 import Link from "next/link";
+import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
 import { ProductTour } from "@/components/landing/ProductTour";
+
+const PROOF = ["CGST, SGST and IGST on every bill", "Batch-wise stock", "30-day trial"];
 
 export function LandingHeroSection() {
   return (
-    // The navy ends behind the product window, so the window straddles the hero and the page.
-    <section className="relative overflow-hidden bg-[linear-gradient(to_bottom,hsl(var(--primary))_0,hsl(var(--primary))_calc(100%-14rem),hsl(var(--background))_calc(100%-14rem))] text-primary-foreground">
-      {/* A soft lift of light behind the headline, in the navy's own hue. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[38rem] bg-[radial-gradient(ellipse_55%_60%_at_50%_0%,hsl(222_47%_34%/0.9),transparent)]"
-      />
-      <div className="marketing-container relative pb-16 pt-12 sm:pt-16 lg:pb-20 lg:pt-14">
+    // Deep navy stage; the product window rises out of it and the page turns white below.
+    <section className="relative overflow-hidden bg-[linear-gradient(to_bottom,hsl(222_47%_10%)_0,hsl(var(--primary))_70%,hsl(var(--background))_calc(100%-12rem))] text-primary-foreground">
+      <HeroBackdrop />
+      <div className="marketing-container relative pb-16 pt-14 sm:pt-20 lg:pb-20 lg:pt-24">
         <div className="mx-auto max-w-4xl text-center">
-          <h1 className="mx-auto max-w-[14ch] text-balance text-[clamp(2.75rem,6.2vw,5.25rem)] font-semibold leading-[0.95] tracking-[-0.035em] text-primary-foreground">
-            Billing without the paperwork.
+          <a
+            href="#try"
+            className="bb-shine group relative inline-flex min-h-9 items-center gap-2 overflow-hidden rounded-full border border-primary-foreground/15 bg-primary-foreground/[0.06] px-4 text-sm text-primary-foreground/85 backdrop-blur transition-colors hover:border-primary-foreground/30 hover:text-primary-foreground"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_hsl(var(--accent))]" />
+            Try a GST bill right on this page
+            <ArrowRight
+              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+              aria-hidden
+            />
+          </a>
+
+          <h1 className="mx-auto mt-7 max-w-[14ch] text-balance text-[clamp(2.9rem,7vw,6rem)] font-semibold leading-[0.92] tracking-[-0.045em]">
+            <span className="bg-gradient-to-b from-white to-white/75 bg-clip-text text-transparent">
+              Billing without
+            </span>{" "}
+            <span className="bg-gradient-to-r from-[hsl(210_100%_88%)] via-white to-[hsl(217_84%_72%)] bg-clip-text text-transparent">
+              the paperwork.
+            </span>
           </h1>
-          <p className="mx-auto mt-5 max-w-[44ch] text-lg leading-relaxed text-primary-foreground/80 sm:text-xl">
+          <p className="mx-auto mt-6 max-w-[44ch] text-lg leading-relaxed text-primary-foreground/75 sm:text-xl">
             GST invoices, receipts, stock, ledgers and registers in one place. One bill updates
             every book, so nothing is typed twice.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Button
               asChild
               size="lg"
-              className="bg-accent text-accent-foreground hover:bg-accent/90"
+              className="h-12 rounded-full bg-accent px-7 text-base text-accent-foreground shadow-[0_0_0_1px_hsl(217_84%_70%/0.5),0_10px_40px_-8px_hsl(var(--accent)/0.8)] hover:bg-accent/90"
             >
               <Link href="/?auth=signup">Start free</Link>
             </Button>
-            <a
-              href="#how"
-              className="inline-flex min-h-11 items-center text-sm font-medium text-primary-foreground underline decoration-primary-foreground/40 underline-offset-4 hover:decoration-primary-foreground"
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="group h-12 rounded-full border-primary-foreground/20 bg-primary-foreground/[0.04] px-6 text-base text-primary-foreground backdrop-blur hover:bg-primary-foreground/10 hover:text-primary-foreground"
             >
-              See how it works
-            </a>
+              <a href="#how">
+                See how it works
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden
+                />
+              </a>
+            </Button>
           </div>
-          <p className="mt-4 text-sm text-primary-foreground/70">30-day trial.</p>
+          <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-primary-foreground/65">
+            {PROOF.map((p) => (
+              <li key={p} className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-accent" strokeWidth={2.5} aria-hidden />
+                {p}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="mt-12 lg:mt-10">
+        <div className="relative mt-16 lg:mt-20">
+          {/* A blue horizon line the product window rises from. */}
+          <div
+            aria-hidden
+            className="absolute inset-x-[10%] top-24 h-px bg-gradient-to-r from-transparent via-accent to-transparent opacity-70 blur-[1px]"
+          />
           <ProductTour />
         </div>
       </div>

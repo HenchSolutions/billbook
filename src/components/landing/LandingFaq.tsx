@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { DayMark } from "@/components/landing/DayMark";
+import { HelpScene } from "@/components/landing/StoryScenes";
 
 const FAQS = [
   {
@@ -33,6 +35,7 @@ export function LandingFaq() {
     <section id="faq" className="scroll-mt-20">
       <div className="marketing-container grid gap-12 py-24 lg:grid-cols-12 lg:gap-16 lg:py-32">
         <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+          <DayMark hour="evening" time="7:30 pm" label="A few questions" />
           <h2 className="text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl">
             Questions, answered.
           </h2>
@@ -45,6 +48,9 @@ export function LandingFaq() {
           >
             Contact the team
           </Link>
+          <div className="mt-10 max-w-[17rem]">
+            <HelpScene />
+          </div>
         </div>
 
         <div className="border-b border-border lg:col-span-8">

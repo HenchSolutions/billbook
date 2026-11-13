@@ -10,24 +10,24 @@ import type { DashboardData } from "@/types/dashboard";
 type PulseKind = "low" | "out" | "dead" | "fast";
 
 const SHELL: Record<PulseKind, string> = {
-  low: "border border-border/90 bg-card shadow-sm",
-  out: "border border-border/90 bg-card shadow-sm",
-  dead: "border border-border/90 bg-card shadow-sm",
-  fast: "border border-border/90 bg-card shadow-sm",
+  low: "border border-border/90 bg-card shadow-sm ring-1 ring-black/[0.03] border-t-[3px] border-t-status-pending",
+  out: "border border-border/90 bg-card shadow-sm ring-1 ring-black/[0.03] border-t-[3px] border-t-destructive",
+  dead: "border border-border/90 bg-card shadow-sm ring-1 ring-black/[0.03]",
+  fast: "border border-border/90 bg-card shadow-sm ring-1 ring-black/[0.03] border-t-[3px] border-t-status-paid",
 };
 
 const ICON_TILE: Record<PulseKind, string> = {
-  low: "bg-muted ring-1 ring-border",
-  out: "bg-muted ring-1 ring-border",
-  dead: "bg-muted ring-1 ring-border",
-  fast: "bg-muted ring-1 ring-border",
+  low: "bg-chart-3 shadow-md ring-1 ring-chart-3/30",
+  out: "bg-destructive shadow-md ring-1 ring-destructive/30",
+  dead: "bg-muted-foreground shadow-md ring-1 ring-muted-foreground/25",
+  fast: "bg-status-paid shadow-md ring-1 ring-status-paid/35",
 };
 
 const VALUE_CLASS: Record<PulseKind, string> = {
   low: "text-foreground",
   out: "text-destructive",
   dead: "text-foreground",
-  fast: "text-foreground",
+  fast: "text-status-paid",
 };
 
 const ICON: Record<PulseKind, LucideIcon> = {
@@ -67,7 +67,7 @@ function StatCard({
             )}
             aria-hidden
           >
-            <Icon className="h-[22px] w-[22px] text-muted-foreground" strokeWidth={1.85} />
+            <Icon className="h-[22px] w-[22px] text-white" strokeWidth={1.85} />
           </div>
           <div className="min-w-0 flex-1">
             <p className="mb-3 text-base font-medium leading-snug text-muted-foreground">{label}</p>

@@ -50,3 +50,18 @@ export function marketingContactEmail(): string {
   const v = env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
   return v && v.length > 0 ? v : MARKETING_CONTACT_FALLBACK;
 }
+
+/**
+ * Operator details shown on /terms and /privacy.
+ * shortcut: bracketed values are placeholders; fill them in (and have the pages reviewed) before launch.
+ */
+export const legalConfig = {
+  operator: "Hench Solutions",
+  legalName: "[Registered legal name of Hench Solutions]",
+  registeredAddress: "[Registered office address]",
+  grievanceOfficer: "[Name of grievance officer]",
+  courtsCity: "[City]",
+  /** How long data is kept after an account is closed; confirm this matches real practice. */
+  deletionAfterClosure: "90 days",
+  lastUpdated: "13 November 2026",
+};

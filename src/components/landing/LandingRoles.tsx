@@ -1,7 +1,9 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { RoleScene } from "@/components/landing/RoleScenes";
 import { cn } from "@/lib/core/utils";
+import { DayMark } from "@/components/landing/DayMark";
 
 const ROLES: { tab: string; title: string; points: string[] }[] = [
   {
@@ -38,7 +40,26 @@ export function LandingRoles() {
   const id = useId();
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const section = useRef<HTMLElement>(null);
+  // Rules draw in once the section is on screen, then again on every tab change.
+  const [seen, setSeen] = useState(false);
   const role = ROLES[active]!;
+
+  useEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e?.isIntersecting) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const onKey = (e: KeyboardEvent) => {
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -50,11 +71,18 @@ export function LandingRoles() {
   };
 
   return (
-    <section className="border-b border-border py-20 lg:py-28">
+    <section ref={section} className="border-b border-border py-20 lg:py-28">
       <div className="marketing-container grid gap-12 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:gap-20">
-        <h2 className="max-w-[14ch] text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl">
-          One business. Three people. One set of books.
-        </h2>
+        <div>
+          <DayMark hour="afternoon" time="4:00 pm" label="The whole team, one set of books" />
+          <h2 className="max-w-[14ch] text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-5xl">
+            One business. Three people. One set of books.
+          </h2>
+          {/* The active person's day, drawn; swaps with the tab. */}
+          <div key={active} className="bb-swap mt-8 max-w-[16rem] sm:mt-10 sm:max-w-none">
+            <RoleScene index={active} />
+          </div>
+        </div>
 
         <div>
           {/* The switch sits on top of the text it changes, like the app's own segmented filters. */}
@@ -100,11 +128,24 @@ export function LandingRoles() {
               {role.title}
             </h3>
             <ul className="mt-10 grid gap-x-10 gap-y-6 sm:grid-cols-3">
-              {role.points.map((p) => (
-                <li
-                  key={p}
-                  className="border-t-2 border-primary pt-4 leading-relaxed text-foreground"
-                >
+              {role.points.map((p, i) => (
+                <li key={p} className="relative pt-4 leading-relaxed text-foreground">
+                  {/* Grey track, navy rule drawn over it, and a blue dot running ahead. */}
+                  <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 bg-border" />
+                  {seen ? (
+                    <>
+                      <span
+                        aria-hidden
+                        className="bb-rule absolute inset-x-0 top-0 h-0.5 bg-primary"
+                        style={{ animationDelay: `${i * 140}ms` }}
+                      />
+                      <span
+                        aria-hidden
+                        className="bb-rule-dot absolute -top-[3px] h-2 w-2 rounded-full bg-accent shadow-[0_0_10px_hsl(var(--accent))]"
+                        style={{ animationDelay: `${i * 140}ms` }}
+                      />
+                    </>
+                  ) : null}
                   {p}
                 </li>
               ))}
