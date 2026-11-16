@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/lib/site/site-config";
 
-const OG_IMAGE_PATH = "/opengraph-image";
+const OG_IMAGE_PATH = "/og-image.png";
 const OG_SIZE = { width: 1200, height: 630 } as const;
 
 export function absoluteUrl(path: string): string {
@@ -10,7 +10,7 @@ export function absoluteUrl(path: string): string {
   return `${base}${p}`;
 }
 
-/** Default OG/Twitter image (matches `src/app/opengraph-image.tsx`). */
+/** Default OG/Twitter image: a screenshot of the landing page (`public/og-image.png`, 1200x630). Re-capture after big landing changes. */
 export function defaultOgImages(): NonNullable<Metadata["openGraph"]>["images"] {
   return [
     {
