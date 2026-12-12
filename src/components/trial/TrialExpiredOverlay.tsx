@@ -1,6 +1,9 @@
 "use client";
 
-import { Lock } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Lock, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
 import { isValidityPeriodEnded } from "@/lib/business/trial";
 
 type TrialExpiredOverlayProps = {
@@ -12,6 +15,9 @@ type TrialExpiredOverlayProps = {
  * Mutations may still return TRIAL_EXPIRED. handle those with toasts as well.
  */
 export function TrialExpiredOverlay({ validityEnd }: TrialExpiredOverlayProps) {
+  const { logout } = useAuth();
+  const router = useRouter();
+
   if (!isValidityPeriodEnded(validityEnd)) return null;
 
   return (
@@ -42,6 +48,19 @@ export function TrialExpiredOverlay({ validityEnd }: TrialExpiredOverlayProps) {
             })}
           </p>
         ) : null}
+        {/* The overlay covers the top bar, so this is the only way out of the account. */}
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-6"
+          onClick={async () => {
+            router.replace("/?loggedOut=1");
+            await logout();
+          }}
+        >
+          <LogOut className="mr-2 h-4 w-4" aria-hidden />
+          Log out
+        </Button>
       </div>
     </div>
   );

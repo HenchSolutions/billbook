@@ -101,10 +101,6 @@ export default function AdminBusinessesPage() {
       return;
     }
     const r = remarks.trim();
-    if (!r) {
-      setFormError("Remarks are required.");
-      return;
-    }
     setFormError(null);
     try {
       await extendMutation.mutateAsync({
@@ -277,13 +273,11 @@ export default function AdminBusinessesPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="remarks" required>
-                Remarks
-              </Label>
+              <Label htmlFor="remarks">Remarks (optional)</Label>
               <Textarea
                 id="remarks"
                 rows={3}
-                placeholder="Reason for extension (required)"
+                placeholder="Reason for extension"
                 value={remarks}
                 onChange={(e) => setRemarks(e.target.value)}
               />
