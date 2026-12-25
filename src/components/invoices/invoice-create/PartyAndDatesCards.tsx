@@ -90,7 +90,7 @@ export function PartyAndDatesCards({
   selectedConsigneeId,
   onConsigneeChange,
   isConsigneesLoading = false,
-  addressRoleLabel = "Delivery Address",
+  addressRoleLabel = "Delivery address",
   partiesQueryType,
   onAddParty,
   invoiceDate,
@@ -120,12 +120,13 @@ export function PartyAndDatesCards({
     onOriginalBillDateChange &&
     paymentTermsDays !== undefined &&
     onPaymentTermsDaysChange;
-  const invoiceDateLabel = "Invoice date";
+  const isReturn = invoiceType === "SALE_RETURN" || invoiceType === "PURCHASE_RETURN";
+  const invoiceDateLabel = isReturn ? "Return date" : "Invoice date";
   const showSellingPriceMargin =
     invoiceType === "PURCHASE_INVOICE" &&
     sellingPriceMarginPercent !== undefined &&
     onSellingPriceMarginChange;
-  const primaryAddressOptionLabel = "Primary Address";
+  const primaryAddressOptionLabel = "Primary address";
   const primaryAddressLine = formatPartyAddressInline(party) || "No address";
   /** Keeps Radix Select controlled before party loads (`undefined` would flip uncontrolled → controlled). */
   const NO_PARTY_VALUE = "__NO_PARTY__";
@@ -173,14 +174,19 @@ export function PartyAndDatesCards({
               }}
               disabled={!party || isConsigneesLoading}
             >
-              <SelectTrigger className="min-h-[3.75rem] items-start rounded-lg border-border/70 px-3 py-2.5 text-left [&>span]:line-clamp-none">
+              <SelectTrigger
+                aria-label={addressRoleLabel}
+                className="min-h-[3.75rem] items-start rounded-lg border-border/70 px-3 py-2.5 text-left [&>span]:line-clamp-none"
+              >
                 <div className="flex min-w-0 flex-1 flex-col text-left">
                   <span className="truncate text-sm font-medium leading-5 text-foreground">
                     {party ? selectedTitle : `Select ${copy.partyLabel.toLowerCase()} first`}
                   </span>
-                  <span className="mt-0.5 truncate text-xs leading-4 text-muted-foreground">
-                    {party ? selectedAddressLine || "No address saved" : "Choose party first"}
-                  </span>
+                  {party ? (
+                    <span className="mt-0.5 truncate text-xs leading-4 text-muted-foreground">
+                      {selectedAddressLine || "No address saved"}
+                    </span>
+                  ) : null}
                 </div>
               </SelectTrigger>
               <SelectContent>
@@ -273,12 +279,14 @@ export function PartyAndDatesCards({
                   onChange={onInvoiceDateChange}
                   required
                 />
-                <DateField
-                  label="Due date"
-                  value={dueDate}
-                  onChange={onDueDateChange}
-                  minDate={todayIso}
-                />
+                {isReturn ? null : (
+                  <DateField
+                    label="Due date"
+                    value={dueDate}
+                    onChange={onDueDateChange}
+                    minDate={invoiceDate || todayIso}
+                  />
+                )}
               </div>
             </div>
           ) : (
@@ -289,12 +297,14 @@ export function PartyAndDatesCards({
                 onChange={onInvoiceDateChange}
                 required
               />
-              <DateField
-                label="Due date"
-                value={dueDate}
-                onChange={onDueDateChange}
-                minDate={todayIso}
-              />
+              {isReturn ? null : (
+                <DateField
+                  label="Due date"
+                  value={dueDate}
+                  onChange={onDueDateChange}
+                  minDate={invoiceDate || todayIso}
+                />
+              )}
             </div>
           )}
           {showVendorBillFields && showSellingPriceMargin ? (

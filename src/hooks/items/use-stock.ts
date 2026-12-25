@@ -65,17 +65,6 @@ export function useStockEntries(
   });
 }
 
-export function useStockEntry(entryId: number | undefined) {
-  return useQuery({
-    queryKey: queryKeys.items.stockEntry(entryId),
-    queryFn: async () => {
-      const res = await api.get<StockEntry>(`${ITEMS_API_BASE}/stock-entries/${entryId}`);
-      return normalizeStockEntry(res.data);
-    },
-    enabled: !!entryId,
-  });
-}
-
 export function useStockEntriesByIds(entryIds: number[]) {
   const uniqueEntryIds = Array.from(
     new Set(entryIds.filter((entryId) => Number.isFinite(entryId))),

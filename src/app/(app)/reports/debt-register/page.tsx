@@ -402,7 +402,7 @@ export default function DebtRegisterPage() {
                     return (
                       <tr key={`${line.invoiceId}-${idx}`} className={rr.tr}>
                         <td className={rr.tdMuted}>{idx + 1}</td>
-                        <td className={rr.td}>
+                        <td className={rr.tdName} title={line.partyName}>
                           {line.partyId ? (
                             <Link href={`/parties/${line.partyId}/ledger`} className={rr.link}>
                               {line.partyName}

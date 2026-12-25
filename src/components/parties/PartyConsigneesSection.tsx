@@ -60,7 +60,7 @@ function consigneeUiLabels(partyType: PartyType) {
     emptyList: "No extra delivery addresses yet.",
     addDialogTitle: "Add delivery address",
     editDialogTitle: "Edit delivery address",
-    contactFieldLabel: "Contact Person",
+    contactFieldLabel: "Contact person",
     labelPlaceholder: "e.g. Home, Office",
     defaultCheckbox: "Default delivery address",
     itemAriaPrefix: "delivery address",
@@ -147,7 +147,7 @@ function ConsigneeEditorDialog({
     setError,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<ConsigneeFormData>({
+  } = useForm<z.input<typeof consigneeSchema>, unknown, ConsigneeFormData>({
     resolver: zodResolver(consigneeSchema),
     defaultValues: { isDefault: false, phone: "", email: "" },
   });

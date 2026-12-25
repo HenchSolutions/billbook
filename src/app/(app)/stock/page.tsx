@@ -360,8 +360,8 @@ export default function Stock() {
             </Button>
           </div>
           <p className="text-sm text-muted-foreground">
-            Enter item details, then click &quot;Add row&quot; to save that stock entry and open a
-            fresh row. Added entries are shown in the session grid below.
+            Fill in one row and save it. The entry goes into your stock straight away and shows
+            below.
           </p>
           <ErrorBanner
             error={itemsError}

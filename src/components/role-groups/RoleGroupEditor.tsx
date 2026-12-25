@@ -174,6 +174,7 @@ export function RoleGroupEditor({ roleGroupId }: RoleGroupEditorProps) {
                     <p className="text-sm font-medium">Active</p>
                   </div>
                   <Switch
+                    aria-label="Role group active"
                     checked={isActive}
                     onCheckedChange={setIsActive}
                     disabled={readOnly}

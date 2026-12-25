@@ -33,7 +33,7 @@ export function ReceiptsTable({
     <Card>
       <CardContent className="p-0">
         <DataTableRoot density="default" className="overflow-x-auto border-0 shadow-none">
-          <table className="data-table min-w-[280px]">
+          <table className="data-table table-fixed sm:table-auto">
             <thead className="data-table-head-sticky hidden sm:table-header-group">
               <tr>
                 <th className="data-table-th px-4">Receipt</th>

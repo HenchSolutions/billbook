@@ -196,6 +196,21 @@ export function usePartyLedger(partyId: number | undefined) {
   });
 }
 
+/** Current balance by party id, for one list page. */
+export function usePartyBalances(ids: number[]) {
+  return useQuery({
+    queryKey: queryKeys.parties.balances(ids),
+    queryFn: async () => {
+      const res = await api.get<{ balances: { partyId: number; currentBalance: string }[] }>(
+        `/parties/balances?ids=${ids.join(",")}`,
+      );
+      return new Map(res.data.balances.map((b) => [b.partyId, b.currentBalance]));
+    },
+    enabled: ids.length > 0,
+    staleTime: 60_000,
+  });
+}
+
 export function usePartyBalance(partyId: number | undefined) {
   return useQuery({
     queryKey: queryKeys.parties.balance(partyId),

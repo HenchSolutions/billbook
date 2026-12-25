@@ -1,7 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { createLine, formatQty, getLineAmounts } from "@/lib/invoice/invoice-create";
 import { computeInvoiceCreateBillSummary } from "@/lib/invoice/invoice-create-bill-summary";
-import { moneyToPaise, paiseToMoney } from "@/lib/invoice/invoice-create-mapping";
+import {
+  moneyToPaise,
+  paiseToMoney,
+  returnDiscountShare,
+} from "@/lib/invoice/invoice-create-mapping";
 import type { InvoiceLineDraft } from "@/types/invoice-create";
 
 function line(over: Partial<InvoiceLineDraft>): InvoiceLineDraft {
@@ -98,6 +102,18 @@ describe("computeInvoiceCreateBillSummary", () => {
     expect(s.taxableTotal).toBe(0);
     expect(s.grandTotal).toBe(0);
   });
+  test("matches the paise the server saves", () => {
+    const bill = (l: InvoiceLineDraft[], amt = "", pct = "", interState = false) =>
+      computeInvoiceCreateBillSummary(l, amt, pct, "", false, interState).grandTotal;
+    const odd = line({ unitPrice: "100.03", ...intra18 });
+    // CGST 9.00 + SGST 9.00, each rounded down.
+    expect(bill([odd])).toBe(118.03);
+    // One IGST of 18.01 for another state's buyer.
+    expect(bill([odd], "", "", true)).toBe(118.04);
+    // Flat discount shared 3.33 / 3.33 / 3.34 over the lines.
+    const third = line({ unitPrice: "10.00", ...intra18 });
+    expect(bill([third, third, third], "10")).toBe(23.6);
+  });
   test("no lines gives zero everywhere", () => {
     const s = computeInvoiceCreateBillSummary([], "", "", "", true);
     expect(s.grandTotal).toBe(0);
@@ -117,4 +133,11 @@ describe("money helpers", () => {
     expect(formatQty(2.5)).toBe("2.5");
     expect(formatQty(0.1 + 0.2)).toBe("0.3");
   });
+});
+
+test("a return takes its share of the original bill's discount", () => {
+  const bill = { subTotal: "900.00", items: [{ lineTotal: "600.00" }, { lineTotal: "400.00" }] };
+  expect(returnDiscountShare(bill, 100000)).toBe("100.00");
+  expect(returnDiscountShare(bill, 30000)).toBe("30.00");
+  expect(returnDiscountShare({ ...bill, subTotal: "1000.00" }, 30000)).toBe("");
 });

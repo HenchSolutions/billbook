@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/query/keys";
 import {
   createLine,
   formatQty,
@@ -23,6 +25,7 @@ import {
   useNextInvoiceNumber,
   useUpdateInvoiceById,
 } from "@/hooks/use-invoices";
+import { useBusinessProfile } from "@/hooks/use-business";
 import { useBusinessSettings } from "@/hooks/use-business-settings";
 import { useBusinessBankAccounts } from "@/hooks/use-bank-accounts";
 import { ApiClientError } from "@/api/error";
@@ -38,7 +41,8 @@ import { useParties, usePartyConsignees } from "@/hooks/use-parties";
 import {
   buildInvoiceItemInput,
   canMergeInvoiceLineDrafts,
-  computeBasePaiseFromAddedLines,
+  computeBillPaise,
+  returnDiscountShare,
   effectiveLineItemName,
   mergeInvoiceLineDraftQuantities,
   mergeItemFromInvoiceLine,
@@ -75,6 +79,7 @@ export function useInvoiceCreateState(
   const editInvoiceId = options?.editInvoiceId;
   const sourceInvoiceId = editInvoiceId ? undefined : options?.sourceInvoiceId;
   const router = useRouter();
+  const queryClient = useQueryClient();
   const createInvoice = useCreateInvoice();
   const updateDraftInvoice = useUpdateInvoiceById();
   const invoiceType = initialType;
@@ -179,6 +184,7 @@ export function useInvoiceCreateState(
       : undefined;
   const { data: sourceInvoice } = useInvoice(returnCapSourceId);
   const { data: businessSettings } = useBusinessSettings();
+  const { data: businessProfile } = useBusinessProfile();
   const { data: bankAccountsResponse, isPending: isBankAccountsLoading } = useBusinessBankAccounts({
     enabled: invoiceType === "SALE_INVOICE",
   });
@@ -192,12 +198,12 @@ export function useInvoiceCreateState(
     enabled: !editInvoiceId,
   });
   useEffect(() => {
-    if (invoiceType !== "SALE_INVOICE" || editInvoiceId) return;
+    if (invoiceType !== "SALE_INVOICE" || editInvoiceId || !bankAccountsResponse) return;
     setSaleBankSelectValue((current) => {
       if (current !== "__auto__") return current;
       return defaultSaleBankAccountId != null ? String(defaultSaleBankAccountId) : "__none__";
     });
-  }, [defaultSaleBankAccountId, editInvoiceId, invoiceType]);
+  }, [bankAccountsResponse, defaultSaleBankAccountId, editInvoiceId, invoiceType]);
   const stockAnchorInvoice = editInvoiceId ? editingDraftInvoice : sourceInvoice;
   const sourceEntryIds = useMemo(
     () =>
@@ -386,6 +392,10 @@ export function useInvoiceCreateState(
     return filteredPurchaseCatalogItems.length === 0;
   }, [invoiceType, stockSearchText, items, filteredPurchaseCatalogItems]);
 
+  const sellerState = businessProfile?.state?.trim();
+  const buyerState = party?.state?.trim();
+  const interState = Boolean(sellerState && buyerState && sellerState !== buyerState);
+
   const summary = useMemo(
     () =>
       computeInvoiceCreateBillSummary(
@@ -394,8 +404,16 @@ export function useInvoiceCreateState(
         discountPercent,
         roundOffAmount,
         autoRoundOff,
+        interState,
       ),
-    [linesForBillSummary, discountAmount, discountPercent, roundOffAmount, autoRoundOff],
+    [
+      linesForBillSummary,
+      discountAmount,
+      discountPercent,
+      roundOffAmount,
+      autoRoundOff,
+      interState,
+    ],
   );
 
   const isLineValid = useCallback(
@@ -808,6 +826,19 @@ export function useInvoiceCreateState(
     notes,
   ]);
 
+  // A return takes its share of the original bill's discount, or the customer gets back more than
+  // they paid. The share follows the ticked lines and quantities.
+  const linesTaxablePaise = computeBillPaise(linesForBillSummary, "", "", false).linesTaxable;
+  useEffect(() => {
+    if (!linkedReturnLayout || !sourceInvoice) return;
+    // A plain percentage carries over as it is, so a full return matches the bill to the paisa.
+    const percentOnly =
+      toNum(sourceInvoice.discountPercent ?? "") > 0 &&
+      toNum(sourceInvoice.discountAmount ?? "") === 0;
+    setDiscountPercent(percentOnly ? (sourceInvoice.discountPercent ?? "") : "");
+    setDiscountAmount(percentOnly ? "" : returnDiscountShare(sourceInvoice, linesTaxablePaise));
+  }, [linkedReturnLayout, sourceInvoice, linesTaxablePaise]);
+
   useEffect(() => {
     if (!editInvoiceId || !editingDraftInvoice) return;
     if (editingDraftInvoice.status !== "DRAFT") return;
@@ -959,7 +990,8 @@ export function useInvoiceCreateState(
       const dp = editingDraftInvoice.discountPercent ?? "";
       const basePaise =
         purchaseEditPrefill.length > 0
-          ? computeBasePaiseFromAddedLines(purchaseEditPrefill, da, dp)
+          ? computeBillPaise(purchaseEditPrefill, da, dp, toNum(editingDraftInvoice.igstAmount) > 0)
+              .base
           : 0;
       const autoRoundPaise = Math.round(basePaise / 100) * 100 - basePaise;
       const apiRoundPaise = Math.round(
@@ -1097,7 +1129,9 @@ export function useInvoiceCreateState(
     const da = editingDraftInvoice.discountAmount ?? "";
     const dp = editingDraftInvoice.discountPercent ?? "";
     const basePaise =
-      prefilledLines.length > 0 ? computeBasePaiseFromAddedLines(prefilledLines, da, dp) : 0;
+      prefilledLines.length > 0
+        ? computeBillPaise(prefilledLines, da, dp, toNum(editingDraftInvoice.igstAmount) > 0).base
+        : 0;
     const autoRoundPaise = Math.round(basePaise / 100) * 100 - basePaise;
     const apiRoundPaise = Math.round(
       parseFloat((editingDraftInvoice.roundOffAmount ?? "0").replace(/,/g, "")) * 100,
@@ -1336,9 +1370,15 @@ export function useInvoiceCreateState(
   const handleAddStockForItem = useCallback(
     (item: Item) => {
       const params = new URLSearchParams({ addItemId: String(item.id) });
-      router.push(`/stock?${params.toString()}`);
+      // A new tab keeps the half-written bill; coming back to it loads the stock just added.
+      window.open(`/stock?${params.toString()}`, "_blank");
+      window.addEventListener(
+        "focus",
+        () => void queryClient.invalidateQueries({ queryKey: queryKeys.items.root() }),
+        { once: true },
+      );
     },
-    [router],
+    [queryClient],
   );
 
   const handleLineDiscountChange = useCallback(
@@ -1414,7 +1454,11 @@ export function useInvoiceCreateState(
       const safeAmount = Math.min(gross, parsed);
 
       if (safeAmount > maxForCost) {
-        updateLine(lineId, { discountAmount: maxForCost.toFixed(2), discountPercent: "" });
+        updateLine(lineId, {
+          discountAmount: maxForCost.toFixed(2),
+          // Rounded down so the saved % never goes below cost.
+          discountPercent: (Math.floor((maxForCost / gross) * 10000) / 100).toFixed(2),
+        });
         showErrorToast(
           null,
           "Discount cannot reduce selling price below cost price for this stock batch",
@@ -2165,9 +2209,10 @@ export function useInvoiceCreateState(
     createCopy: getInvoiceTypeCreateCopy(invoiceType),
     addressRoleLabel:
       editingDraftInvoice?.addressRoleLabel ??
-      (partyType === "CUSTOMER" ? "Delivery Address" : "Vendor Address"),
+      (partyType === "CUSTOMER" ? "Delivery address" : "Vendor address"),
     stockEntriesError,
     createInvoice,
+    interState,
     isEditMode: Boolean(editInvoiceId),
     editingInvoiceNumber: editingDraftInvoice?.invoiceNumber ?? null,
     isEditingInvoiceLoading: Boolean(editInvoiceId) && !editingDraftInvoice,

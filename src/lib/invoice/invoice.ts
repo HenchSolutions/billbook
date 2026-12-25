@@ -54,6 +54,10 @@ export const INVOICE_TYPE_OPTIONS: Array<{
   },
 ];
 
+export function invoiceTypeLabel(type: InvoiceType): string {
+  return INVOICE_TYPE_OPTIONS.find((o) => o.type === type)?.label ?? type;
+}
+
 /** Summary strip on `/invoices/...` list pages — headings match document economics (AR vs AP vs returns). */
 export interface InvoiceListStatsLabels {
   countHeading: string;

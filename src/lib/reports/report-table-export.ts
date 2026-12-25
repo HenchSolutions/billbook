@@ -1,3 +1,5 @@
+import { csvSafeText } from "@/lib/data/records-csv";
+
 /**
  * jsPDF standard 14 fonts are Latin-1 / WinAnsi — no ₹ (U+20B9) or Unicode minus.
  * Normalize table and header text so amounts and titles render correctly.
@@ -32,7 +34,7 @@ function normalizeBody(
 }
 
 function escapeCsvCell(value: string): string {
-  const s = String(value);
+  const s = csvSafeText(String(value));
   if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }

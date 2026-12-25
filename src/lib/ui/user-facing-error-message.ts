@@ -34,6 +34,11 @@ export function normalizeUserFacingErrorMessage(message: string, _status?: numbe
     return "Something went wrong. Please try again.";
   }
 
+  // What Chrome, Safari and Firefox say when the request never reached the server.
+  if (/^(Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.?)$/.test(m)) {
+    return "Could not connect. Check your internet and try again.";
+  }
+
   if (m === "Unexpected API response") {
     return "We couldn’t read the server response. Please try again.";
   }

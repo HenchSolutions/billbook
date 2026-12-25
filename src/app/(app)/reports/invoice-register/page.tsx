@@ -320,7 +320,7 @@ export default function InvoiceRegisterPage() {
                 {rows.length === 0 ? (
                   <ReportRegisterEmptyRow
                     colSpan={8}
-                    message="No posted sales invoices in this range. Adjust filters or dates. drafts stay in workflow until finalized."
+                    message="No posted sales invoices in this range. Adjust filters or dates. Drafts stay in workflow until finalized."
                   />
                 ) : (
                   rows.map((inv) => {
@@ -342,7 +342,9 @@ export default function InvoiceRegisterPage() {
                           </Link>
                         </td>
                         <td className={rr.tdMuted}>{invoiceTypeRegisterLabel(inv.invoiceType)}</td>
-                        <td className={rr.td}>{inv.partyName ?? "-"}</td>
+                        <td className={rr.tdName} title={inv.partyName ?? undefined}>
+                          {inv.partyName ?? "-"}
+                        </td>
                         <td
                           className={cn(
                             rr.tdRight,

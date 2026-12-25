@@ -111,29 +111,31 @@ export function StockEntryGrid({
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   }, []);
 
-  const isRowComplete = useCallback((r: StockEntryRow) => {
-    if (!r.item) return false;
-    const selling = parseFloat(String(r.sellingPrice ?? "").trim());
-    if (!Number.isFinite(selling) || selling <= 0) return false;
-    if (isServiceType(r.item.type)) {
-      return true;
-    }
-
-    if (!r.quantity.trim()) return false;
+  /** First thing the row still needs, or null when it can be saved. */
+  const missingInRow = useCallback((r: StockEntryRow): string | null => {
+    if (!r.item) return "Choose an item.";
+    const isService = isServiceType(r.item.type);
+    if (!isService && r.supplierId == null) return "Choose a vendor.";
+    if (!isService && !r.purchaseDate) return "Choose a purchase date.";
     const q = parseFloat(r.quantity.trim());
-    if (!Number.isFinite(q) || q <= 0) return false;
-
-    if (!r.purchaseDate || r.supplierId == null) return false;
+    if (!isService && !(Number.isFinite(q) && q > 0)) return "Enter a quantity above 0.";
+    const selling = parseFloat(String(r.sellingPrice ?? "").trim());
+    if (!Number.isFinite(selling) || selling <= 0) return "Enter a selling price above 0.";
     const purchase = parseFloat(String(r.purchasePrice ?? "").trim());
-    return Number.isFinite(purchase) && purchase >= 0;
+    if (!isService && !(Number.isFinite(purchase) && purchase >= 0)) {
+      return "Enter the purchase price.";
+    }
+    return null;
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const currentRow = rows[0];
-    if (!currentRow || !isRowComplete(currentRow)) {
-      showErrorToast(new Error("Please fill all required fields"), "Cannot add row");
+    if (!currentRow) return;
+    const missing = missingInRow(currentRow);
+    if (missing) {
+      showErrorToast(new Error(missing), "Stock not saved");
       return;
     }
 
@@ -275,7 +277,7 @@ export function StockEntryGrid({
                 Vendor *
               </th>
               <th className="min-w-[100px] px-2 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:min-w-[130px] sm:px-3">
-                Purchase Date *
+                Purchase date *
               </th>
               <th className="min-w-[72px] px-2 py-3 text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:min-w-[100px] sm:px-3">
                 Qty *
@@ -369,7 +371,7 @@ export function StockEntryGrid({
                               setPurchaseDatePopoverRowId(null);
                             }
                           }}
-                          initialFocus
+                          autoFocus
                           defaultMonth={parseISODateString(row.purchaseDate) ?? new Date()}
                         />
                       </PopoverContent>
@@ -463,7 +465,7 @@ export function StockEntryGrid({
         <Button type="submit" variant="outline" size="sm" disabled={!!isSubmitting}>
           {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {!isSubmitting && <Plus className="mr-2 h-4 w-4" />}
-          Add row
+          Save and add another
         </Button>
       </div>
 
@@ -493,7 +495,7 @@ export function StockEntryGrid({
                     Vendor
                   </th>
                   <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Purchase Date
+                    Purchase date
                   </th>
                   <th className="px-3 py-3 text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Qty

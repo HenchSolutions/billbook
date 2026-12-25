@@ -36,7 +36,7 @@ export function ReportsDashboardSection({ data }: ReportsDashboardSectionProps) 
           <KpiSplitCard
             label={reportDashboard.kpiInvoices}
             count={invoices.count}
-            totalAmount={invoices.totalAmount}
+            totalLine={`Sales ${formatCurrency(invoices.salesAmount)} · Purchase bills ${formatCurrency(invoices.purchaseAmount)}`}
             icon={FileText}
             primaryHref="/reports/invoice-register"
             primaryLabel={reportDashboard.kpiInvoicesSalesCta}
@@ -124,7 +124,7 @@ function KpiLinkCard({
 function KpiSplitCard({
   label,
   count,
-  totalAmount,
+  totalLine,
   icon: Icon,
   primaryHref,
   primaryLabel,
@@ -133,7 +133,7 @@ function KpiSplitCard({
 }: {
   label: string;
   count: number;
-  totalAmount: string;
+  totalLine: string;
   icon: React.ComponentType<{ className?: string }>;
   primaryHref: string;
   primaryLabel: string;
@@ -154,7 +154,7 @@ function KpiSplitCard({
             {label}
           </p>
           <p className={cn(fluidReportsCountClass, "text-foreground")}>{count}</p>
-          <p className={fluidReportsTotalLineClass}>Total {formatCurrency(totalAmount)}</p>
+          <p className={fluidReportsTotalLineClass}>{totalLine}</p>
         </div>
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/40 text-muted-foreground">
           <Icon className="h-5 w-5" aria-hidden />

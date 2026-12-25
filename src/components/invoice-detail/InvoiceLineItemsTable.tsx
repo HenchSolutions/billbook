@@ -46,8 +46,8 @@ export function InvoiceLineItemsTable({
               <thead>
                 <tr>
                   <th className="data-table-th">Item</th>
-                  <th className="data-table-th">HSN Code</th>
-                  <th className="data-table-th">Purchase Date</th>
+                  <th className="data-table-th">HSN code</th>
+                  <th className="data-table-th">Purchase date</th>
                   <th className="data-table-th data-table-col-numeric">Qty</th>
                   <th className="data-table-th data-table-col-numeric">
                     {isPurchaseBill ? "Purchase ₹" : "Unit price"}

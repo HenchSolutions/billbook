@@ -123,8 +123,9 @@ async function request<T>(
     try {
       await refreshAccessToken();
       return request<T>(method, path, { body, headers, shouldRetry: false, includeAuth: true });
-    } catch {
-      // refreshAccessToken already clears tokens and dispatches AUTH_EXPIRED_EVENT on failure
+    } catch (err) {
+      if (!isSessionOver(err)) throw err;
+      // refreshAccessToken has already cleared the tokens and dispatched AUTH_EXPIRED_EVENT
       throw new ApiClientError("Session expired. Please log in again.", 401);
     }
   }
@@ -173,31 +174,39 @@ async function request<T>(
   return payload as ApiResponse<T>;
 }
 
+/** The server refused the refresh token. A lost connection or a server fault doesn't end the session. */
+function isSessionOver(err: unknown): boolean {
+  return err instanceof ApiClientError && (err.status === 400 || err.status === 401);
+}
+
+/** Tabs share one refresh token that works once, so only one tab may swap it at a time. */
+function oneTabAtATime<T>(run: () => Promise<T>): Promise<T> {
+  const locks = globalThis.navigator?.locks;
+  return locks ? locks.request("billbook_refresh", run) : run();
+}
+
 async function refreshAccessToken(): Promise<string> {
   if (refreshPromise) return refreshPromise;
 
-  const currentRefreshToken = getRefreshToken();
-
-  refreshPromise = request<{ tokens: AuthTokens }>("POST", REFRESH_PATH, {
-    body: currentRefreshToken ? { refreshToken: currentRefreshToken } : {},
-    shouldRetry: false,
-    includeAuth: false,
-  })
-    .then((res) => {
+  refreshPromise = oneTabAtATime(async () => {
+    const currentRefreshToken = getRefreshToken();
+    try {
+      const res = await request<{ tokens: AuthTokens }>("POST", REFRESH_PATH, {
+        body: currentRefreshToken ? { refreshToken: currentRefreshToken } : {},
+        shouldRetry: false,
+        includeAuth: false,
+      });
       const { accessToken, refreshToken } = res.data.tokens;
       setAccessToken(accessToken);
       setRefreshToken(refreshToken);
       return accessToken;
-    })
-    .catch((err) => {
-      setAccessToken(null);
-      setRefreshToken(null);
-      notifyAuthExpired();
+    } catch (err) {
+      if (isSessionOver(err)) clearSessionAndNotify();
       throw err;
-    })
-    .finally(() => {
-      refreshPromise = null;
-    });
+    }
+  }).finally(() => {
+    refreshPromise = null;
+  });
 
   return refreshPromise;
 }
@@ -237,7 +246,8 @@ async function requestBlob(
         credentials: "include",
         headers: buildAuthorizedHeaders("text/csv, */*"),
       });
-    } catch {
+    } catch (err) {
+      if (!isSessionOver(err)) throw err;
       throw new ApiClientError("Session expired. Please log in again.", 401);
     }
   }
@@ -275,16 +285,54 @@ async function requestBlob(
   };
 }
 
+const KEEP_UNANSWERED_KEY_MS = 10 * 60 * 1000;
+const postsInFlight = new Map<string, Promise<unknown>>();
+const unansweredKeys = new Map<string, { key: string; at: number }>();
+
+/**
+ * Keeps one save from becoming two: a second click while the first is still running gets the same
+ * answer, and trying again after a lost connection reuses the first key, so the server can tell.
+ */
+function postOnce<T>(
+  path: string,
+  body?: unknown,
+  idempotencyKey?: string,
+): Promise<ApiResponse<T>> {
+  const id = `${path} ${JSON.stringify(body)}`;
+  const running = postsInFlight.get(id);
+  if (running) return running as Promise<ApiResponse<T>>;
+
+  const earlier = unansweredKeys.get(id);
+  const key =
+    idempotencyKey && earlier && Date.now() - earlier.at < KEEP_UNANSWERED_KEY_MS
+      ? earlier.key
+      : idempotencyKey;
+
+  const post = request<T>("POST", path, {
+    body,
+    headers: key ? { "Idempotency-Key": key } : undefined,
+  })
+    .then((res) => {
+      unansweredKeys.delete(id);
+      return res;
+    })
+    .catch((err) => {
+      const answered = err instanceof ApiClientError && err.status < 500;
+      if (key && !answered) unansweredKeys.set(id, { key, at: Date.now() });
+      else unansweredKeys.delete(id);
+      throw err;
+    })
+    .finally(() => postsInFlight.delete(id));
+  postsInFlight.set(id, post);
+  return post;
+}
+
 export const api = {
   get: <T>(path: string) => request<T>("GET", path),
 
   getBlob: (path: string) => requestBlob(path),
 
-  post: <T>(path: string, body?: unknown, idempotencyKey?: string) =>
-    request<T>("POST", path, {
-      body,
-      headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
-    }),
+  post: postOnce,
 
   put: <T>(path: string, body?: unknown) => request<T>("PUT", path, { body }),
 

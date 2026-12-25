@@ -14,14 +14,9 @@ import TableSkeleton from "@/components/skeletons/TableSkeleton";
 import { InvoiceFilters, InvoicesTable } from "@/components/invoices/InvoiceSections";
 import { useInvoices } from "@/hooks/use-invoices";
 import { useInvoicesListFilters } from "@/hooks/invoices";
-import { useParties } from "@/hooks/use-parties";
 import { useCanCreateInvoice } from "@/hooks/use-can-create-invoice";
 import { BusinessProfileGateAlert } from "@/components/business/BusinessProfileGateAlert";
-import {
-  getInvoiceBalanceDue,
-  getInvoiceListStatsLabels,
-  isSalesFamily,
-} from "@/lib/invoice/invoice";
+import { getInvoiceListStatsLabels, isSalesFamily } from "@/lib/invoice/invoice";
 import { formatCurrency } from "@/lib/core/utils";
 import type { InvoiceType } from "@/types/invoice";
 
@@ -56,12 +51,7 @@ export function InvoicesByTypePage({ invoiceType, title, createLabel }: Invoices
   } = useInvoicesListFilters();
 
   const partyType = isSalesFamily(invoiceType) ? "CUSTOMER" : "SUPPLIER";
-  const { data: partiesData } = useParties({
-    type: partyType,
-    includeInactive: false,
-  });
   const { canCreateInvoice, businessProfile } = useCanCreateInvoice();
-  const parties = (partiesData?.parties ?? []).filter((p) => p.isActive);
   const allowCreate = canCreateInvoice === true;
 
   const { data, isPending, error, refetch, isRefetching } = useInvoices({
@@ -85,24 +75,7 @@ export function InvoicesByTypePage({ invoiceType, title, createLabel }: Invoices
 
   const statLabels = useMemo(() => getInvoiceListStatsLabels(invoiceType), [invoiceType]);
 
-  const stats = useMemo(() => {
-    const totalValue = invoices.reduce(
-      (sum, inv) => sum + (parseFloat(inv.totalAmount ?? "0") || 0),
-      0,
-    );
-    const collected = invoices.reduce(
-      (sum, inv) => sum + (parseFloat(inv.paidAmount ?? "0") || 0),
-      0,
-    );
-    const outstanding = invoices.reduce(
-      (sum, inv) => sum + (inv.status === "CANCELLED" ? 0 : getInvoiceBalanceDue(inv)),
-      0,
-    );
-    const overdueCount = invoices.filter(
-      (inv) => inv.isOverdue && inv.status !== "CANCELLED",
-    ).length;
-    return { totalValue, collected, outstanding, overdueCount };
-  }, [invoices]);
+  const stats = data?.totals;
 
   return (
     <div className="page-container max-w-[96rem] animate-fade-in">
@@ -139,7 +112,7 @@ export function InvoicesByTypePage({ invoiceType, title, createLabel }: Invoices
         </TabsList>
       </Tabs>
 
-      {!isPending && invoices.length > 0 && (
+      {stats && invoices.length > 0 && (
         <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Card>
             <CardContent className="pt-4">
@@ -151,7 +124,7 @@ export function InvoicesByTypePage({ invoiceType, title, createLabel }: Invoices
             <CardContent className="pt-4">
               <p className="text-xs text-muted-foreground">{statLabels.valueHeading}</p>
               <p className="mt-1 text-xl font-semibold tabular-nums">
-                {formatCurrency(stats.totalValue)}
+                {formatCurrency(stats.billed)}
               </p>
             </CardContent>
           </Card>
@@ -186,7 +159,7 @@ export function InvoicesByTypePage({ invoiceType, title, createLabel }: Invoices
       <InvoiceFilters
         search={search}
         onSearchChange={setSearch}
-        parties={parties}
+        partiesQueryType={partyType}
         partyId={draftPartyId}
         onPartyChange={handlePartyChange}
         startDate={startDate}

@@ -145,14 +145,6 @@ export function buildReceiptAllocationState(
 }
 
 /**
- * Only invoices with due > 0. Allocations to fully-paid (0 due) invoices stay on the server
- * and are merged on save — they are not shown as rows.
- */
-export function buildReceiptAllocationRows(receipt: ReceiptDetail): ReceiptAllocationRowState[] {
-  return buildReceiptAllocationState(receipt).rows;
-}
-
-/**
  * Stable key for inputs to {@link buildReceiptAllocationRows}. When unchanged, a new `receipt`
  * object reference alone should not reset editor state. Includes party opening so a change in
  * the party profile (e.g. `openingBalance` loaded after initial render) triggers reinit.

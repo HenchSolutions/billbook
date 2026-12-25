@@ -216,7 +216,7 @@ export default function TopBar({
             )}
           </Button>
         )}
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-col items-start sm:flex-row sm:items-center sm:gap-2">
           {desktopSidebarExpanded ? (
             organizationCode ? (
               <Badge variant="secondary" shape="tag" className="px-2 py-0.5 text-xs">
@@ -243,7 +243,11 @@ export default function TopBar({
                 </Badge>
               ) : null}
               {organizationCode && businessName ? (
-                <Badge variant="secondary" shape="tag" className="shrink-0 px-2 py-0.5 text-xs">
+                <Badge
+                  variant="secondary"
+                  shape="tag"
+                  className="shrink-0 px-1.5 py-0 text-xs leading-4 sm:px-2 sm:py-0.5"
+                >
                   {organizationCode}
                 </Badge>
               ) : null}
@@ -440,7 +444,7 @@ export default function TopBar({
       <Dialog open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Keyboard Shortcuts</DialogTitle>
+            <DialogTitle>Keyboard shortcuts</DialogTitle>
           </DialogHeader>
           <div className="space-y-2 text-sm">
             <div className="flex items-center justify-between rounded-md border px-3 py-2">

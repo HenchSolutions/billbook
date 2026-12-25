@@ -119,8 +119,9 @@ export const queryKeys = {
     detail: (id: number | undefined) => ["party", id] as const,
     consignees: (partyId: number | undefined) => ["party-consignees", partyId] as const,
     ledger: (partyId: number | undefined) => ["party-ledger", partyId] as const,
-    /** Full GET /parties/:id/balance payload — must match `usePartyBalance` / list prefetch shape. */
+    /** Full GET /parties/:id/balance payload. */
     balance: (partyId: number | undefined) => ["party-balance", "detail", partyId] as const,
+    balances: (ids: number[]) => ["party-balance", "list", ids] as const,
     statement: (
       partyId: number | undefined,
       format: string,

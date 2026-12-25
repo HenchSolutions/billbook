@@ -17,7 +17,7 @@ export function stockEntrySourceFullLabel(
   entrySource: StockEntrySource | null | undefined,
 ): string {
   if (entrySource === "PURCHASE_INVOICE")
-    return "Created from a finalized purchase invoice (batch linked to that bill).";
+    return "Created from a finalised purchase invoice (batch linked to that bill).";
   if (entrySource === "ADD_STOCK") return "Added manually (Add Stock or adjustment).";
   return "Added manually (Add Stock or adjustment).";
 }

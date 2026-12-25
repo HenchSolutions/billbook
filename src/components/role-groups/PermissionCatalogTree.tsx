@@ -75,6 +75,7 @@ function FolderSection({
           className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted/80"
           onClick={() => onToggleExpanded(node.id)}
           aria-expanded={expanded.has(node.id)}
+          aria-label={`Show or hide ${node.label}`}
         >
           <ChevronRight
             className={cn("h-4 w-4 transition-transform", expanded.has(node.id) && "rotate-90")}

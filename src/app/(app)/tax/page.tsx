@@ -13,7 +13,6 @@ import { TaxItemizedTable, TaxSummaryTable } from "@/components/tax/TaxSections"
 import { useGSTSummary, useGSTItemized, useGSTExport } from "@/hooks/use-tax";
 import { useDateRange } from "@/hooks/use-date-range";
 import { generateGSTReportHTML, downloadHTML } from "@/lib/reports/report-html";
-import { formatNumber } from "@/lib/core/utils";
 
 export default function Tax() {
   const {
@@ -57,17 +56,16 @@ export default function Tax() {
     setExportRequested(true);
   };
 
-  const monthlyRows = gstSummary?.monthlyBreakdown ?? [];
-  const parseAmount = (value: unknown): number => {
-    if (typeof value === "number") return Number.isFinite(value) ? value : 0;
-    if (typeof value !== "string") return 0;
-    const cleaned = value.replace(/,/g, "").trim();
-    const n = parseFloat(cleaned);
-    return Number.isFinite(n) ? n : 0;
-  };
-  const totalTaxAllMonths = monthlyRows.reduce((sum, r) => sum + parseAmount(r.totalTax), 0);
-  const totalAmountAllMonths = monthlyRows.reduce((sum, r) => sum + parseAmount(r.totalAmount), 0);
-  const invoiceCountAllMonths = monthlyRows.reduce((sum, r) => sum + (r.invoiceCount ?? 0), 0);
+  const summarySides = gstSummary
+    ? [
+        { title: "Tax on sales", hint: "Sales less sales returns", data: gstSummary },
+        {
+          title: "Tax on purchases",
+          hint: "Purchases less purchase returns",
+          data: gstSummary.input,
+        },
+      ].filter((side) => side.data.monthlyBreakdown.length > 0)
+    : [];
 
   return (
     <div className="page-container animate-fade-in">
@@ -113,16 +111,16 @@ export default function Tax() {
         <TabsContent value="summary">
           {summaryPending ? (
             <ReportTabSkeleton layout="simple" height="h-60" />
-          ) : gstSummary && (gstSummary.monthlyBreakdown ?? []).length > 0 ? (
-            <TaxSummaryTable
-              rows={gstSummary.monthlyBreakdown ?? []}
-              totalCgst={gstSummary.totalCgst ?? "0"}
-              totalSgst={gstSummary.totalSgst ?? "0"}
-              totalIgst={gstSummary.totalIgst ?? "0"}
-              totalTax={formatNumber(totalTaxAllMonths)}
-              totalAmount={formatNumber(totalAmountAllMonths)}
-              invoiceCount={invoiceCountAllMonths}
-            />
+          ) : summarySides.length > 0 ? (
+            <div className="space-y-8">
+              {summarySides.map((side) => (
+                <section key={side.title}>
+                  <h2 className="text-lg font-semibold tracking-tight">{side.title}</h2>
+                  <p className="mb-3 text-sm text-muted-foreground">{side.hint}</p>
+                  <TaxSummaryTable {...side.data} />
+                </section>
+              ))}
+            </div>
           ) : (
             <EmptyState
               icon={<FileSpreadsheet className="h-5 w-5" />}
@@ -134,8 +132,8 @@ export default function Tax() {
         <TabsContent value="itemized">
           {itemizedPending ? (
             <ReportTabSkeleton layout="simple" height="h-60" />
-          ) : gstItemized && (gstItemized.data ?? []).length > 0 ? (
-            <TaxItemizedTable rows={gstItemized.data ?? []} />
+          ) : gstItemized && gstItemized.invoices.length > 0 ? (
+            <TaxItemizedTable rows={gstItemized.invoices} />
           ) : (
             <EmptyState
               icon={<FileSpreadsheet className="h-5 w-5" />}

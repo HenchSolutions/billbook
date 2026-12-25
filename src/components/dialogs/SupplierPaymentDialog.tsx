@@ -175,18 +175,26 @@ export default function SupplierPaymentDialog({
             </DialogHeader>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-2">
-                <Label required>Amount</Label>
-                <Input placeholder="0.00" {...register("amount")} aria-invalid={!!errors.amount} />
+                <Label htmlFor="supplier-payment-amount" required>
+                  Amount
+                </Label>
+                <Input
+                  placeholder="0.00"
+                  id="supplier-payment-amount"
+                  inputMode="decimal"
+                  {...register("amount")}
+                  aria-invalid={!!errors.amount}
+                />
                 {errors.amount && <FieldError>{errors.amount.message}</FieldError>}
               </div>
 
               <div className="space-y-2">
-                <Label>Payment Method</Label>
+                <Label htmlFor="supplier-payment-method">Payment method</Label>
                 <Select
                   value={watch("paymentMethod")}
                   onValueChange={(v) => setValue("paymentMethod", v as PaymentMethod)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="supplier-payment-method">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -200,13 +208,17 @@ export default function SupplierPaymentDialog({
               </div>
 
               <div className="space-y-2">
-                <Label>Reference Number</Label>
-                <Input placeholder="e.g. UPI / bank ref" {...register("referenceNumber")} />
+                <Label htmlFor="supplier-payment-reference">Reference number</Label>
+                <Input
+                  placeholder="e.g. UPI / bank ref"
+                  id="supplier-payment-reference"
+                  {...register("referenceNumber")}
+                />
               </div>
 
               <div className="space-y-2">
-                <Label>Notes</Label>
-                <Textarea rows={2} {...register("notes")} />
+                <Label htmlFor="supplier-payment-notes">Notes</Label>
+                <Textarea rows={2} id="supplier-payment-notes" {...register("notes")} />
               </div>
 
               <DialogFooter>

@@ -19,6 +19,7 @@ import {
   invoiceTypeSupportsSaleReturnRefund,
   invoiceTypeSupportsSupplierPayment,
 } from "@/lib/invoice/invoice";
+import { invoiceWhatsAppUrl } from "@/lib/invoice/whatsapp";
 import { formatCurrency } from "@/lib/core/utils";
 import type { InvoiceDetail } from "@/types/invoice";
 
@@ -31,7 +32,7 @@ const FINALIZE_INVENTORY_HELP: ReactNode = (
       not change stock twice.
     </p>
     <p className="border-t border-border/60 pt-2 text-muted-foreground">
-      <span className="font-medium text-foreground">Payments:</span> Finalizing does{" "}
+      <span className="font-medium text-foreground">Payments:</span> Finalising does{" "}
       <span className="font-medium text-foreground">not</span> take opening balances or customer
       advances off the bill. For <strong>sales</strong>, use{" "}
       <span className="text-foreground">Record payment</span> or allocate receipts (including
@@ -47,9 +48,8 @@ const NOTIFY_WHATSAPP_HELP = (
   <>
     <p className="font-medium">Payment reminder on WhatsApp</p>
     <p className="mt-1.5 text-muted-foreground">
-      Sends a reminder with outstanding balance and attaches the invoice PDF. Only available when
-      this invoice is unpaid or partially paid. Needs a phone on the party or consignee. At most
-      once per day.
+      Opens a WhatsApp chat with the bill number, total and balance already typed. You press send.
+      To share the bill itself, download the PDF and attach it in the chat.
     </p>
   </>
 );
@@ -85,7 +85,7 @@ interface InvoiceHeaderActionsProps {
   isInvoicePdfPending?: boolean;
   isFinalizePending: boolean;
   isCancelPending: boolean;
-  isMarkSentPending: boolean;
+  businessName?: string | null;
   isMarkReminderPending: boolean;
   onEdit: () => void;
   onCancel: () => void;
@@ -96,7 +96,7 @@ interface InvoiceHeaderActionsProps {
   /** Sales return: open credit note dialog for this return (refund generation). */
   onOpenRefundCreditNote?: () => void;
   onOpenPdf?: () => void;
-  onMarkSent: () => void;
+  onWhatsAppOpened: () => void;
   onMarkReminder: () => void;
 }
 
@@ -119,7 +119,7 @@ export function InvoiceHeaderActions({
   isInvoicePdfPending,
   isFinalizePending,
   isCancelPending,
-  isMarkSentPending,
+  businessName,
   isMarkReminderPending,
   onEdit,
   onCancel,
@@ -128,7 +128,7 @@ export function InvoiceHeaderActions({
   onOpenRefund,
   onOpenRefundCreditNote,
   onOpenPdf,
-  onMarkSent,
+  onWhatsAppOpened,
   onMarkReminder,
 }: InvoiceHeaderActionsProps) {
   const showRecordPayment =
@@ -146,8 +146,10 @@ export function InvoiceHeaderActions({
     balanceDueValue > 0 &&
     invoiceTypeSupportsBalanceReminderEmail(invoice.invoiceType);
 
+  const whatsAppUrl = invoiceWhatsAppUrl(invoice, businessName);
+
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       {invoice.status === "DRAFT" && (
         <>
           {canEditDraft && (
@@ -158,7 +160,7 @@ export function InvoiceHeaderActions({
           )}
           {canCancelDraft && (
             <Button variant="outline" size="sm" onClick={onCancel} disabled={isCancelPending}>
-              Cancel Invoice
+              Cancel invoice
             </Button>
           )}
           {canFinalizeDraft && (
@@ -167,7 +169,7 @@ export function InvoiceHeaderActions({
                 <span className="inline-flex">
                   <Button size="sm" onClick={onFinalize} disabled={isFinalizePending}>
                     {isFinalizePending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Finalize
+                    Finalise
                   </Button>
                 </span>
               </TooltipTrigger>
@@ -223,10 +225,15 @@ export function InvoiceHeaderActions({
               variant="outline"
               size="sm"
               onClick={onOpenRefundCreditNote}
-              title="Create a credit note for this return. Apply it to the customer’s account from Credit notes when ready."
+              disabled={balanceDueValue <= 0}
+              title={
+                balanceDueValue <= 0
+                  ? "Return is fully settled. Nothing left to credit."
+                  : "Create a credit note for this return. Apply it to the customer’s account from Credit notes when ready."
+              }
             >
               <FileMinus className="mr-2 h-3.5 w-3.5" />
-              Refund generation
+              Create credit note
             </Button>
           )}
         </>
@@ -238,26 +245,32 @@ export function InvoiceHeaderActions({
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className="flex flex-col">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={onMarkSent}
-                    disabled={isMarkSentPending || sentToday}
-                    aria-label={
-                      sentToday
-                        ? "Payment reminder already sent on WhatsApp today"
-                        : "Send payment reminder on WhatsApp"
-                    }
-                  >
-                    {isMarkSentPending ? (
-                      <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
-                    ) : (
+                  {whatsAppUrl ? (
+                    <Button variant="outline" size="sm" asChild>
+                      <a
+                        href={whatsAppUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={onWhatsAppOpened}
+                        aria-label="Open WhatsApp with a payment reminder"
+                      >
+                        <MessageCircle className="mr-2 h-3.5 w-3.5" />
+                        WhatsApp
+                      </a>
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled
+                      aria-label="WhatsApp: add a phone number to this party first"
+                    >
                       <MessageCircle className="mr-2 h-3.5 w-3.5" />
-                    )}
-                    WhatsApp
-                  </Button>
+                      WhatsApp
+                    </Button>
+                  )}
                   {sentToday && (
-                    <span className="mt-1 text-xs text-muted-foreground">Sent today</span>
+                    <span className="mt-1 text-xs text-muted-foreground">Opened today</span>
                   )}
                 </div>
               </TooltipTrigger>

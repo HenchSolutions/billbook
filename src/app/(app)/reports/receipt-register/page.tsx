@@ -498,7 +498,9 @@ export default function ReceiptRegisterPage() {
                             {r.receiptNumber}
                           </button>
                         </td>
-                        <td className={rr.td}>{r.partyName ?? "-"}</td>
+                        <td className={rr.tdName} title={r.partyName ?? undefined}>
+                          {r.partyName ?? "-"}
+                        </td>
                         <td className={cn(rr.td, "max-w-[13rem]")}>
                           <ReceiptRegisterRefInvoicesCell
                             row={r}

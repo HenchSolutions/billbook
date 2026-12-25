@@ -34,7 +34,7 @@ export default function Vendors() {
     apply: applySearch,
     reset: resetSearch,
     patchDraft,
-  } = useAppliedFilters({ search: "", includeInactive: true });
+  } = useAppliedFilters({ search: "", includeInactive: false });
   const [formOpen, setFormOpen] = useState(false);
   const [selectedParty, setSelectedParty] = useState<Party | undefined>();
   const formSectionRef = useRef<HTMLDivElement | null>(null);
@@ -53,7 +53,7 @@ export default function Vendors() {
   const totalParties = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalParties / pageSize));
   const isEditing = !!selectedParty;
-  const partyFiltersActive = !!searchApplied.search || !searchApplied.includeInactive;
+  const partyFiltersActive = !!searchApplied.search || searchApplied.includeInactive;
 
   useEffect(() => {
     if (formOpen) {
@@ -155,7 +155,7 @@ export default function Vendors() {
             resetSearch();
             resetPage();
           }}
-          clearDisabled={!searchApplied.search && searchApplied.includeInactive}
+          clearDisabled={!searchApplied.search && !searchApplied.includeInactive}
         />
       </PageSearchCard>
 

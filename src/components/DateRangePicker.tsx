@@ -99,7 +99,7 @@ export default function DateRangePicker({
             onSelect(toISODateString(date));
             setOpen(false);
           }}
-          {...(autoFocusCalendar ? { initialFocus: true } : { initialFocus: false })}
+          autoFocus={autoFocusCalendar}
         />
       </PopoverContent>
     </Popover>

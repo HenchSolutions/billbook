@@ -3,6 +3,7 @@ import {
   formatQty,
   getLineAmounts,
   isDraftLineServiceItem,
+  lineTaxPaise,
   toNum,
 } from "@/lib/invoice/invoice-create";
 import { isSalesFamily } from "@/lib/invoice/invoice";
@@ -19,21 +20,49 @@ export function paiseToMoney(pa: number): number {
   return pa / 100;
 }
 
-/** Same base as bill summary (net taxable after the invoice discount + GST on it), in paise. */
-export function computeBasePaiseFromAddedLines(
+/** The part of a bill's discount (₹) that belongs to the goods coming back. */
+export function returnDiscountShare(
+  source: { subTotal: string; items: { lineTotal: string }[] },
+  returnedPaise: number,
+): string {
+  const billedPaise = source.items.reduce((sum, i) => sum + moneyToPaise(toNum(i.lineTotal)), 0);
+  const discountPaise = billedPaise - moneyToPaise(toNum(source.subTotal));
+  if (billedPaise <= 0 || discountPaise <= 0) return "";
+  return paiseToMoney(Math.round((discountPaise * returnedPaise) / billedPaise)).toFixed(2);
+}
+
+/**
+ * Bill totals in paise before round-off. Same order as the server: item discounts, then the invoice
+ * discount (percent, then flat ₹) spread over the lines, then GST per line on what is left.
+ */
+export function computeBillPaise(
   lineDrafts: InvoiceLineDraft[],
   discountAmountStr: string,
   discountPercentStr: string,
-): number {
-  const lineBreakup = lineDrafts.map((l) => getLineAmounts(l));
-  const linesTaxable = lineBreakup.reduce((s, x) => s + x.taxable, 0);
-  const linesTax = lineBreakup.reduce((s, x) => s + x.tax, 0);
-  const rawDiscount =
-    (linesTaxable * Math.min(100, Math.max(0, toNum(discountPercentStr)))) / 100 +
-    Math.max(0, toNum(discountAmountStr));
-  const taxableTotal = linesTaxable - Math.min(linesTaxable, rawDiscount);
-  const taxTotal = linesTaxable > 0 ? (linesTax * taxableTotal) / linesTaxable : 0;
-  return moneyToPaise(Math.max(0, taxableTotal + taxTotal));
+  interState = false,
+) {
+  const lineTotals = lineDrafts.map((l) => moneyToPaise(getLineAmounts(l, interState).taxable));
+  const linesTaxable = lineTotals.reduce((sum, x) => sum + x, 0);
+  const percent = Math.min(100, Math.max(0, toNum(discountPercentStr)));
+  const afterPercent = lineTotals.map((t) => t - Math.round((t * percent) / 100));
+  const afterPercentTotal = afterPercent.reduce((sum, x) => sum + x, 0);
+  const flat = Math.min(afterPercentTotal, moneyToPaise(Math.max(0, toNum(discountAmountStr))));
+
+  let allocated = 0;
+  let tax = 0;
+  afterPercent.forEach((base, i) => {
+    // The last line takes the rounding remainder.
+    const share =
+      i === afterPercent.length - 1
+        ? flat - allocated
+        : afterPercentTotal > 0
+          ? Math.round(flat * (base / afterPercentTotal))
+          : 0;
+    allocated += share;
+    tax += lineTaxPaise(lineDrafts[i]!, base - share, interState);
+  });
+  const taxable = afterPercentTotal - flat;
+  return { linesTaxable, taxable, tax, base: taxable + tax };
 }
 
 /**

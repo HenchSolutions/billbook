@@ -36,7 +36,14 @@ export function PartyLedgerEntriesTable({ entries, variant }: PartyLedgerEntries
               <td className="data-table-td whitespace-nowrap text-muted-foreground">
                 {formatDate(entry.entryDate ?? entry.createdAt)}
               </td>
-              <td className="data-table-td">{formatLedgerEntryTypeLabel(entry.entryType)}</td>
+              <td className="data-table-td">
+                {formatLedgerEntryTypeLabel(entry.entryType)}
+                {entry.documentNumber ? (
+                  <span className="financial-id block text-xs text-muted-foreground">
+                    {entry.documentNumber}
+                  </span>
+                ) : null}
+              </td>
               <td
                 className={cn(
                   "data-table-td data-table-col-numeric",

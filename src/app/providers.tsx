@@ -20,6 +20,8 @@ function createQueryClient() {
       },
       mutations: {
         retry: false,
+        // Offline, say so at once; by default a save waits silently and is sent much later.
+        networkMode: "always",
       },
     },
   });

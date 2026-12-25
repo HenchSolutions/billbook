@@ -89,6 +89,14 @@ export function formatCurrency(value: string | number): string {
 const MONEY_DISPLAY_EPS = 1e-6;
 
 /** Prefix +/− for small adjustments (e.g. round-off) using Unicode minus for clarity. */
+/** Chart axis amounts the way Indian shops say them: ₹500, ₹40K, ₹26L, ₹1.5Cr. */
+export function formatCompactRupees(value: number): string {
+  const abs = Math.abs(value);
+  const [divisor, unit] =
+    abs >= 1e7 ? [1e7, "Cr"] : abs >= 1e5 ? [1e5, "L"] : abs >= 1e3 ? [1e3, "K"] : [1, ""];
+  return `₹${Number((value / divisor).toFixed(1))}${unit}`;
+}
+
 export function formatSignedCurrency(amount: number): string {
   if (Math.abs(amount) < MONEY_DISPLAY_EPS) return formatCurrency(0);
   if (amount < 0) return `−${formatCurrency(Math.abs(amount))}`;

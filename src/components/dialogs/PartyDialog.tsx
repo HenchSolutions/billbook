@@ -96,12 +96,12 @@ export default function PartyDialog({
     setValue,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<FormData>({
+  } = useForm<z.input<typeof schema>, unknown, FormData>({
     resolver: zodResolver(schema),
     defaultValues: { type: defaultType, openingBalanceNature: "DEBIT" },
   });
 
-  const partyType = watch("type");
+  const partyType = watch("type") ?? defaultType;
   const isPartyActive = watch("isActive");
   const partyMeta =
     partyType === "SUPPLIER"
@@ -281,13 +281,23 @@ export default function PartyDialog({
           }
         >
           <div className={fieldSpacingClass}>
-            <Label required>Name</Label>
-            <Input autoFocus={!isEdit} {...register("name")} aria-invalid={!!errors.name} />
+            <Label htmlFor={`${instanceId}-name`} required>
+              Name
+            </Label>
+            <Input
+              id={`${instanceId}-name`}
+              autoFocus={!isEdit}
+              {...register("name")}
+              aria-invalid={!!errors.name}
+            />
             {errors.name && <FieldError>{errors.name.message}</FieldError>}
           </div>
           <div className={fieldSpacingClass}>
-            <Label required>Phone</Label>
+            <Label htmlFor={`${instanceId}-phone`} required>
+              Phone
+            </Label>
             <Input
+              id={`${instanceId}-phone`}
               aria-invalid={!!errors.phone}
               {...register("phone", {
                 onChange: (e) => {
@@ -304,8 +314,8 @@ export default function PartyDialog({
             {errors.phone && <FieldError>{errors.phone.message}</FieldError>}
           </div>
           <div className={fieldSpacingClass}>
-            <Label>Email</Label>
-            <Input type="email" {...register("email")} />
+            <Label htmlFor={`${instanceId}-email`}>Email</Label>
+            <Input id={`${instanceId}-email`} type="email" {...register("email")} />
             {errors.email && <FieldError>{errors.email.message}</FieldError>}
           </div>
           {!typeLocked && (
@@ -336,8 +346,9 @@ export default function PartyDialog({
         >
           <div className={groupSpacingClass}>
             <div className={fieldSpacingClass}>
-              <Label>GSTIN</Label>
+              <Label htmlFor={`${instanceId}-gstin`}>GSTIN</Label>
               <Input
+                id={`${instanceId}-gstin`}
                 className="financial-id"
                 placeholder="22AAAAA0000A1Z5"
                 aria-invalid={!!errors.gstin || gstinFormatInvalid}
@@ -352,21 +363,28 @@ export default function PartyDialog({
               />
               {errors.gstin && <FieldError>{errors.gstin.message}</FieldError>}
               {!errors.gstin && gstinFormatInvalid ? (
-                <FieldError>GSTIN must be 15 characters (e.g. 22AAAAA0000A1Z5).</FieldError>
+                <FieldError>
+                  Check the GSTIN. It has 15 characters, like 22AAAAA0000A1Z5.
+                </FieldError>
               ) : null}
             </div>
 
             <div className={fieldSpacingClass}>
-              <Label>Address</Label>
-              <Input {...register("address")} placeholder="Area / locality" />
+              <Label htmlFor={`${instanceId}-address`}>Address</Label>
+              <Input
+                id={`${instanceId}-address`}
+                {...register("address")}
+                placeholder="Area / locality"
+              />
             </div>
 
             <div
               className={`grid grid-cols-1 ${gridGapClass} sm:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1fr)]`}
             >
               <div className={fieldSpacingClass}>
-                <Label>Postal Code</Label>
+                <Label htmlFor={`${instanceId}-postalCode`}>Postal code</Label>
                 <Input
+                  id={`${instanceId}-postalCode`}
                   {...register("postalCode")}
                   placeholder="560034"
                   maxLength={10}
@@ -378,12 +396,12 @@ export default function PartyDialog({
                 ) : null}
               </div>
               <div className={fieldSpacingClass}>
-                <Label>City</Label>
-                <Input {...register("city")} />
+                <Label htmlFor={`${instanceId}-city`}>City</Label>
+                <Input id={`${instanceId}-city`} {...register("city")} />
               </div>
               <div className={fieldSpacingClass}>
-                <Label>State</Label>
-                <Input {...register("state")} />
+                <Label htmlFor={`${instanceId}-state`}>State</Label>
+                <Input id={`${instanceId}-state`} {...register("state")} />
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -498,9 +516,9 @@ export default function PartyDialog({
         <LoadingButton
           type="submit"
           loading={isSaving}
-          loadingLabel={isEdit ? "Saving..." : `Creating ${partyLabelTitle}...`}
+          loadingLabel={isEdit ? "Saving..." : `Creating ${partyLabelTitle.toLowerCase()}...`}
         >
-          {isEdit ? "Save" : `Create ${partyLabelTitle}`}
+          {isEdit ? "Save" : `Create ${partyLabelTitle.toLowerCase()}`}
         </LoadingButton>
       </div>
     </form>
@@ -544,9 +562,9 @@ export default function PartyDialog({
         onOpenChange={setDeactivateConfirmOpen}
         onConfirm={handleConfirmDeactivate}
         title={`Deactivate this ${partyLabel}?`}
-        description={`This will mark the ${partyLabel} as inactive and hide it by default in ${partyLabel} lists and selections.`}
+        description={`You won't be able to pick this ${partyLabel} on new bills. Past bills stay as they are, and you can make them active again any time.`}
         confirmText="Yes, Deactivate"
-        cancelText="Keep Active"
+        cancelText="Keep active"
         variant="destructive"
       />
     </>

@@ -53,6 +53,8 @@ export default function PaymentDialog({ open, onOpenChange, invoiceId, balanceDu
   const mutation = useRecordPayment(invoiceId);
   const [successReceipt, setSuccessReceipt] = useState<RecordInvoicePaymentData | null>(null);
   const wasOpenRef = useRef(false);
+  /** Amount above the balance the user has already been warned about. */
+  const [confirmedAmount, setConfirmedAmount] = useState<string | null>(null);
 
   const {
     register,
@@ -78,6 +80,7 @@ export default function PaymentDialog({ open, onOpenChange, invoiceId, balanceDu
     wasOpenRef.current = open;
     if (justOpened) {
       setSuccessReceipt(null);
+      setConfirmedAmount(null);
       reset({
         amount: balanceDue ?? "",
         paymentMethod: "CASH",
@@ -92,7 +95,16 @@ export default function PaymentDialog({ open, onOpenChange, invoiceId, balanceDu
     onOpenChange(next);
   };
 
+  const amount = watch("amount");
+  const extra = balanceDue != null ? (Number(amount) || 0) - Number(balanceDue) : 0;
+  const isOverBalance = extra > 0.001;
+  const needsConfirm = isOverBalance && confirmedAmount !== amount;
+
   const onSubmit = async (data: FormData) => {
+    if (needsConfirm) {
+      setConfirmedAmount(data.amount);
+      return;
+    }
     try {
       const result = await mutation.mutateAsync({
         amount: data.amount,
@@ -165,18 +177,36 @@ export default function PaymentDialog({ open, onOpenChange, invoiceId, balanceDu
             </DialogHeader>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-2">
-                <Label required>Amount</Label>
-                <Input placeholder="0.00" {...register("amount")} aria-invalid={!!errors.amount} />
+                <Label htmlFor="payment-amount" required>
+                  Amount
+                </Label>
+                <Input
+                  id="payment-amount"
+                  placeholder="0.00"
+                  inputMode="decimal"
+                  {...register("amount")}
+                  aria-invalid={!!errors.amount}
+                />
                 {errors.amount && <FieldError>{errors.amount.message}</FieldError>}
+                {isOverBalance && !errors.amount ? (
+                  <p
+                    role="alert"
+                    className="rounded-md border border-status-pending/30 bg-status-pending-bg p-3 text-sm text-foreground"
+                  >
+                    This is {formatCurrency(extra)} more than the{" "}
+                    {formatCurrency(balanceDue ?? "0")} due. The extra is kept as an advance from
+                    this customer. A recorded payment cannot be undone, so check the amount.
+                  </p>
+                ) : null}
               </div>
 
               <div className="space-y-2">
-                <Label>Payment Method</Label>
+                <Label htmlFor="payment-method">Payment method</Label>
                 <Select
                   value={watch("paymentMethod")}
                   onValueChange={(v) => setValue("paymentMethod", v as PaymentMethod)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="payment-method">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -190,13 +220,17 @@ export default function PaymentDialog({ open, onOpenChange, invoiceId, balanceDu
               </div>
 
               <div className="space-y-2">
-                <Label>Reference Number</Label>
-                <Input placeholder="e.g. cheque / UPI ref" {...register("referenceNumber")} />
+                <Label htmlFor="payment-reference">Reference number</Label>
+                <Input
+                  id="payment-reference"
+                  placeholder="e.g. cheque / UPI ref"
+                  {...register("referenceNumber")}
+                />
               </div>
 
               <div className="space-y-2">
-                <Label>Notes</Label>
-                <Textarea rows={2} {...register("notes")} />
+                <Label htmlFor="payment-notes">Notes</Label>
+                <Textarea id="payment-notes" rows={2} {...register("notes")} />
               </div>
 
               <DialogFooter>
@@ -214,7 +248,9 @@ export default function PaymentDialog({ open, onOpenChange, invoiceId, balanceDu
                   loadingLabel="Recording..."
                   disabled={isSubmitting}
                 >
-                  Record payment
+                  {isOverBalance && !needsConfirm
+                    ? `Yes, record ${formatCurrency(amount)}`
+                    : "Record payment"}
                 </LoadingButton>
               </DialogFooter>
             </form>

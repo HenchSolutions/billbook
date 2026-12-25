@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { ReturnSourceInvoicePicker } from "@/components/invoices/ReturnSourceInvoicePicker";
 import { BusinessProfileGateAlert } from "@/components/business/BusinessProfileGateAlert";
+import ErrorBanner from "@/components/ErrorBanner";
 import PageHeader from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { useCanCreateInvoice } from "@/hooks/use-can-create-invoice";
@@ -30,7 +31,8 @@ interface NewInvoiceGateProps {
 }
 
 export function NewInvoiceGate({ initialType, initialSourceInvoiceId }: NewInvoiceGateProps) {
-  const { canCreateInvoice, businessProfile, isPending } = useCanCreateInvoice();
+  const { canCreateInvoice, businessProfile, isPending, error, refetch, isFetching } =
+    useCanCreateInvoice();
 
   const needsReturnSourcePicker =
     (initialType === "SALE_RETURN" || initialType === "PURCHASE_RETURN") &&
@@ -41,6 +43,20 @@ export function NewInvoiceGate({ initialType, initialSourceInvoiceId }: NewInvoi
       <div className="page-container flex min-h-[40vh] flex-col items-center justify-center gap-3">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden />
         <p className="text-sm text-muted-foreground">Checking business profile…</p>
+      </div>
+    );
+  }
+
+  if (error && !businessProfile) {
+    return (
+      <div className="page-container animate-fade-in pb-10">
+        <PageHeader title="Create invoice" />
+        <ErrorBanner
+          error={error}
+          fallbackMessage="Your business details did not load."
+          onRetry={() => void refetch()}
+          retrying={isFetching}
+        />
       </div>
     );
   }

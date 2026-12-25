@@ -3,7 +3,7 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { useResolvedCssHsl } from "@/hooks/use-resolved-css-hsl";
-import { formatCurrency } from "@/lib/core/utils";
+import { formatCompactRupees, formatCurrency } from "@/lib/core/utils";
 
 export type ReceivablesAgingChartRow = { name: string; amount: number };
 
@@ -18,7 +18,7 @@ export function ReceivablesAgingBarChart({ chartRows }: { chartRows: Receivables
         <XAxis dataKey="name" tickLine={false} className="text-xs" />
         <YAxis
           tickLine={false}
-          tickFormatter={(v) => `₹${(Number(v) / 1000).toFixed(0)}k`}
+          tickFormatter={(v) => formatCompactRupees(Number(v))}
           className="text-xs"
         />
         <ChartTooltip

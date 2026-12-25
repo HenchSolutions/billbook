@@ -1,7 +1,10 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import ErrorBanner from "@/components/ErrorBanner";
 import PageHeader from "@/components/PageHeader";
+import ConfirmDialog from "@/components/dialogs/ConfirmDialog";
 import ItemDialog from "@/components/dialogs/ItemDialog";
 import PartyDialog from "@/components/dialogs/PartyDialog";
 import { useInvoiceCreateState } from "@/hooks/invoices";
@@ -12,6 +15,7 @@ import { ResizableNotesSummaryRow } from "@/components/invoices/invoice-create/R
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { usePermissions } from "@/hooks/use-permissions";
+import { useUnsavedGuard } from "@/hooks/use-unsaved-guard";
 import { P } from "@/constants/permissions";
 import { isPurchaseVendorBillMetaType } from "@/lib/invoice/invoice";
 import type { InvoiceType } from "@/types/invoice";
@@ -32,6 +36,12 @@ export function InvoiceCreatePage({
     sourceInvoiceId: initialSourceInvoiceId,
     editInvoiceId,
   });
+  const router = useRouter();
+  const [touched, setTouched] = useState(false);
+  const isNewBill = editInvoiceId == null && initialSourceInvoiceId == null;
+  const { pendingHref, clearPendingHref } = useUnsavedGuard(
+    touched || (isNewBill && (state.party != null || state.addedLines.length > 0)),
+  );
   const copy = state.createCopy;
   const { can } = usePermissions();
   const showNumberRow =
@@ -52,7 +62,10 @@ export function InvoiceCreatePage({
       : "Invoice no.";
 
   return (
-    <div className="page-container max-w-[96rem] animate-fade-in space-y-4">
+    <div
+      className="page-container max-w-[96rem] animate-fade-in space-y-4"
+      onInput={() => setTouched(true)}
+    >
       <PageHeader
         title={
           state.isEditMode
@@ -136,6 +149,7 @@ export function InvoiceCreatePage({
       <LineEditorSection
         returnValidationWarning={state.returnQtyBlockReason}
         invoiceType={initialType}
+        interState={state.interState}
         draftLine={state.draftLine}
         addedLines={state.addedLines}
         stockSearchOpen={state.stockSearchOpen}
@@ -220,8 +234,10 @@ export function InvoiceCreatePage({
             }
             isPending={state.saveInvoice.isPending}
             onCreate={state.handleCreate}
-            shortLabel={state.pageMeta.shortLabel}
-            submitLabel={state.isEditMode ? `Save ${state.pageMeta.shortLabel}` : undefined}
+            shortLabel={state.pageMeta.label.toLowerCase()}
+            submitLabel={
+              state.isEditMode ? `Save ${state.pageMeta.label.toLowerCase()}` : undefined
+            }
           />
         }
       />
@@ -247,6 +263,22 @@ export function InvoiceCreatePage({
         initialName={state.pendingItemName}
         canManageUnits={can(P.item.unit.manage)}
         onSuccess={state.handleItemCreated}
+      />
+
+      <ConfirmDialog
+        open={pendingHref != null}
+        onOpenChange={(open) => {
+          if (!open) clearPendingHref();
+        }}
+        onConfirm={() => {
+          if (pendingHref) router.push(pendingHref);
+          clearPendingHref();
+        }}
+        title="Leave without saving?"
+        description="What you entered here has not been saved and will be lost."
+        confirmText="Leave"
+        cancelText="Keep editing"
+        variant="destructive"
       />
     </div>
   );

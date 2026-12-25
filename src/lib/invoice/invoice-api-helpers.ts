@@ -60,7 +60,12 @@ export function normalizeCommunicationsSummary(
   };
 }
 
-const DELIVERY_OUTCOMES = new Set(["sent", "already_recorded_today", "failed"]);
+const DELIVERY_OUTCOMES = new Set([
+  "sent",
+  "already_recorded_today",
+  "failed",
+  "skipped_integration_pending",
+]);
 
 export function parseInvoiceMarkCommunicationResponse(
   data: unknown,
@@ -94,22 +99,5 @@ export function markReminderFeedbackMessage(res: InvoiceMarkCommunicationRespons
       return "Already sent today";
     default:
       return "Reminder updated";
-  }
-}
-
-/** User-facing success copy after mark-sent (WhatsApp). */
-export function markSentFeedbackMessage(res: InvoiceMarkCommunicationResponse): string {
-  const msg = typeof res.delivery.message === "string" ? res.delivery.message.trim() : "";
-  if (msg) return msg;
-
-  switch (res.delivery.outcome) {
-    case "sent":
-      return "Payment reminder sent on WhatsApp";
-    case "already_recorded_today":
-      return "Payment reminder already sent on WhatsApp today";
-    case "failed":
-      return "Could not send payment reminder on WhatsApp";
-    default:
-      return "Payment reminder sent on WhatsApp";
   }
 }

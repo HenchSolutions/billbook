@@ -1,9 +1,9 @@
 "use client";
 
 import { Suspense, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SkipLink } from "@/components/SkipLink";
-import AuthModal from "@/components/AuthModal";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { LandingHeroSection } from "@/components/landing/LandingHeroSection";
 import { LandingStory } from "@/components/landing/LandingStory";
@@ -17,6 +17,9 @@ import { LandingCtaBanner } from "@/components/landing/LandingCtaBanner";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { useAuth } from "@/contexts/AuthContext";
 import { safeRedirectPath } from "@/lib/core/utils";
+
+// Form code most visitors never use: loaded after the page itself.
+const AuthModal = dynamic(() => import("@/components/AuthModal"), { ssr: false });
 
 const SECTION_HASH_IDS = new Set(["how", "try", "features", "faq"]);
 

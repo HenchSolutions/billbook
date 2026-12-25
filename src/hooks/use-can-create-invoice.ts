@@ -7,7 +7,14 @@ import { isDocumentCreationAllowed } from "@/lib/business/business-document-gate
  * `undefined` while loading (keep CTAs off); `false` on error with no data.
  */
 export function useCanCreateInvoice() {
-  const { data: businessProfile, isPending, isError } = useBusinessProfile();
+  const {
+    data: businessProfile,
+    isPending,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useBusinessProfile();
 
   const canCreateInvoice: boolean | undefined = (() => {
     if (isPending && !businessProfile) return undefined;
@@ -20,5 +27,8 @@ export function useCanCreateInvoice() {
     businessProfile,
     canCreateInvoice,
     isPending,
+    error,
+    refetch,
+    isFetching,
   };
 }

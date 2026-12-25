@@ -1,27 +1,25 @@
-import { formatDate, formatTime } from "@/lib/core/utils";
+import { formatCurrency, formatDate, formatTime } from "@/lib/core/utils";
+import { invoiceTypeLabel } from "@/lib/invoice/invoice";
+import type { GSTExportData, GSTTotals } from "@/types/tax";
+
+function totalsSection(title: string, totals: GSTTotals): string {
+  const boxes = [
+    ["CGST", totals.totalCgst],
+    ["SGST", totals.totalSgst],
+    ["IGST", totals.totalIgst],
+  ]
+    .map(
+      ([label, amount]) =>
+        `<div class="summary-box"><h3>${label}</h3><p>${formatCurrency(amount ?? "0")}</p></div>`,
+    )
+    .join("");
+  return `<h2 style="font-size: 18px; font-weight: 600;">${title}</h2><div class="summary">${boxes}</div>`;
+}
 
 /**
  * Generate a human-readable HTML GST report from export data.
  */
-export function generateGSTReportHTML(exportData: {
-  period: { startDate: string; endDate: string };
-  summary: {
-    totalCgst: string;
-    totalSgst: string;
-    totalIgst: string;
-  };
-  invoices: Array<{
-    invoiceNumber: string;
-    invoiceDate: string;
-    cgstAmount: string;
-    sgstAmount: string;
-    igstAmount: string;
-    totalTax: string;
-    totalAmount: string;
-  }>;
-  invoiceCount: number;
-  exportedAt: string;
-}): string {
+export function generateGSTReportHTML(exportData: GSTExportData): string {
   const startDate = formatDate(exportData.period.startDate);
   const endDate = formatDate(exportData.period.endDate);
   const exportedDate = formatDate(exportData.exportedAt);
@@ -32,10 +30,11 @@ export function generateGSTReportHTML(exportData: {
     <tr>
       <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: left;">${inv.invoiceNumber}</td>
       <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: left;">${formatDate(inv.invoiceDate)}</td>
-      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: right;">₹${inv.cgstAmount}</td>
-      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: right;">₹${inv.sgstAmount}</td>
-      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: right;">₹${inv.igstAmount}</td>
-      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: right;">₹${inv.totalTax}</td>
+      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: left;">${invoiceTypeLabel(inv.invoiceType)}</td>
+      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: right;">${formatCurrency(inv.cgstAmount)}</td>
+      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: right;">${formatCurrency(inv.sgstAmount)}</td>
+      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: right;">${formatCurrency(inv.igstAmount)}</td>
+      <td style="padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: right;">${formatCurrency(inv.totalTax)}</td>
     </tr>
   `,
     )
@@ -144,31 +143,17 @@ export function generateGSTReportHTML(exportData: {
       <p><strong>Generated:</strong> ${exportedDate}, ${formatTime(exportData.exportedAt)}</p>
     </div>
 
-    <div class="summary">
-      <div class="summary-box">
-        <h3>Total CGST</h3>
-        <p>₹${exportData.summary.totalCgst}</p>
-      </div>
-      <div class="summary-box">
-        <h3>Total SGST</h3>
-        <p>₹${exportData.summary.totalSgst}</p>
-      </div>
-      <div class="summary-box">
-        <h3>Total IGST</h3>
-        <p>₹${exportData.summary.totalIgst}</p>
-      </div>
-      <div class="summary-box">
-        <h3>Total Invoices</h3>
-        <p>${exportData.invoiceCount}</p>
-      </div>
-    </div>
+    ${totalsSection("Tax on sales (less sales returns)", exportData.summary)}
+    ${totalsSection("Tax on purchases (less purchase returns)", exportData.input)}
 
-    <h2 style="margin-top: 30px; margin-bottom: 15px; font-size: 18px; font-weight: 600;">Tax Breakdown by Invoice</h2>
+    <h2 style="margin-top: 30px; margin-bottom: 15px; font-size: 18px; font-weight: 600;">Tax breakdown by document (${exportData.invoiceCount})</h2>
+    <p style="font-size: 13px; color: #666;">Returns are shown as negative amounts.</p>
     <table>
       <thead>
         <tr>
           <th>Invoice #</th>
           <th>Date</th>
+          <th>Type</th>
           <th style="text-align: right;">CGST</th>
           <th style="text-align: right;">SGST</th>
           <th style="text-align: right;">IGST</th>

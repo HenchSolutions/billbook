@@ -1,25 +1,16 @@
 import { DataTableRoot } from "@/components/ui/data-table";
-import { formatDate } from "@/lib/core/utils";
+import { formatCurrency, formatDate } from "@/lib/core/utils";
+import { invoiceTypeLabel } from "@/lib/invoice/invoice";
+import type { GSTItemizedRow } from "@/types/tax";
 
-interface ItemizedTaxRow {
-  invoiceId: number;
-  invoiceNumber: string;
-  partyName: string;
-  invoiceDate: string;
-  taxableAmount: string;
-  cgst: string;
-  sgst: string;
-  igst: string;
-  totalTax: string;
-}
-
-export function TaxItemizedTable({ rows }: { rows: ItemizedTaxRow[] }) {
+export function TaxItemizedTable({ rows }: { rows: GSTItemizedRow[] }) {
   return (
     <DataTableRoot density="default">
       <table className="data-table">
         <thead className="data-table-head-sticky">
           <tr>
             <th className="data-table-th px-4 sm:px-6">Invoice</th>
+            <th className="data-table-th">Type</th>
             <th className="data-table-th">Party</th>
             <th className="data-table-th hidden md:table-cell">Date</th>
             <th className="data-table-th data-table-col-numeric">Taxable</th>
@@ -35,22 +26,25 @@ export function TaxItemizedTable({ rows }: { rows: ItemizedTaxRow[] }) {
               <td className="data-table-td px-4 font-medium text-primary sm:px-6">
                 <span className="financial-id">{row.invoiceNumber}</span>
               </td>
-              <td className="data-table-td">{row.partyName}</td>
+              <td className="data-table-td">{invoiceTypeLabel(row.invoiceType)}</td>
+              <td className="data-table-td">{row.partyName ?? "-"}</td>
               <td className="data-table-td hidden text-muted-foreground md:table-cell">
                 {formatDate(row.invoiceDate)}
               </td>
-              <td className="data-table-td data-table-col-numeric">₹{row.taxableAmount}</td>
-              <td className="data-table-td data-table-col-numeric hidden lg:table-cell">
-                ₹{row.cgst}
+              <td className="data-table-td data-table-col-numeric">
+                {formatCurrency(row.taxableAmount)}
               </td>
               <td className="data-table-td data-table-col-numeric hidden lg:table-cell">
-                ₹{row.sgst}
+                {formatCurrency(row.cgstAmount)}
               </td>
               <td className="data-table-td data-table-col-numeric hidden lg:table-cell">
-                ₹{row.igst}
+                {formatCurrency(row.sgstAmount)}
+              </td>
+              <td className="data-table-td data-table-col-numeric hidden lg:table-cell">
+                {formatCurrency(row.igstAmount)}
               </td>
               <td className="data-table-td data-table-col-numeric font-medium sm:px-6">
-                ₹{row.totalTax}
+                {formatCurrency(row.totalTax)}
               </td>
             </tr>
           ))}

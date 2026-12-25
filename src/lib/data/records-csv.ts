@@ -1,9 +1,14 @@
+/** A name like "=HYPERLINK(...)" must open in Excel as text; "-120.00" stays a number. */
+export function csvSafeText(s: string): string {
+  return /^[=+\-@\t\r]/.test(s) && !/^[+-]?[\d.,]+$/.test(s) ? `'${s}` : s;
+}
+
 /**
  * Build RFC 4180–style CSV in the browser (no server `format=csv` for admin APIs).
  */
 function escapeCsvField(value: unknown): string {
   if (value === null || value === undefined) return "";
-  const s = typeof value === "object" ? JSON.stringify(value) : String(value);
+  const s = csvSafeText(typeof value === "object" ? JSON.stringify(value) : String(value));
   if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }

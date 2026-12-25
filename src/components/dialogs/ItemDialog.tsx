@@ -86,7 +86,7 @@ const schema = z
   .superRefine((data, ctx) => {
     if (data.type === "STOCK" && !(data.minStockThreshold ?? "").trim()) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["minStockThreshold"],
         message: "Min stock alert is required for stock items",
       });
@@ -96,7 +96,7 @@ const schema = z
       const threshold = (data.minStockThreshold ?? "").trim();
       if (!/^\d+$/.test(threshold)) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: ["minStockThreshold"],
           message: "Min stock alert must be a whole number",
         });
@@ -106,7 +106,7 @@ const schema = z
     if (data.isTaxable) {
       if (!data.taxType) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: ["taxType"],
           message: "Tax type is required when item is taxable",
         });
@@ -119,21 +119,21 @@ const schema = z
 
         if (!cgst) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             path: ["cgstRate"],
             message: "CGST rate is required",
           });
         }
         if (!sgst) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             path: ["sgstRate"],
             message: "SGST rate is required",
           });
         }
         if (!igst) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             path: ["igstRate"],
             message: "IGST rate is required",
           });
@@ -153,7 +153,7 @@ const schema = z
           const delta = Math.abs(cgstNum + sgstNum - igstNum);
           if (delta > 0.01) {
             ctx.addIssue({
-              code: z.ZodIssueCode.custom,
+              code: "custom",
               path: ["igstRate"],
               message: "IGST must be equal to CGST + SGST",
             });
@@ -162,14 +162,14 @@ const schema = z
       } else if (data.taxType === "OTHER") {
         if (!data.otherTaxName) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             path: ["otherTaxName"],
             message: "Tax name is required",
           });
         }
         if (!data.otherTaxRate) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             path: ["otherTaxRate"],
             message: "Tax rate is required",
           });
@@ -681,7 +681,7 @@ export default function ItemDialog({
               <h3 className="text-sm font-medium text-muted-foreground">Classification</h3>
               <div className={`grid grid-cols-1 ${gridGapClass} sm:grid-cols-2`}>
                 <div className={fieldSpacingClass}>
-                  <Label>HSN Code</Label>
+                  <Label>HSN code</Label>
                   <Input
                     className="financial-id placeholder:opacity-80"
                     maxLength={8}
@@ -700,7 +700,7 @@ export default function ItemDialog({
                   ) : null}
                 </div>
                 <div className={fieldSpacingClass}>
-                  <Label>SAC Code</Label>
+                  <Label>SAC code</Label>
                   <Input
                     className="financial-id placeholder:opacity-80"
                     maxLength={6}
@@ -753,6 +753,13 @@ export default function ItemDialog({
                           {...register("cgstRate", {
                             onChange: () => {
                               syncFromIntraRates();
+                            },
+                            onBlur: (event) => {
+                              // SGST always equals CGST, so typing one of them is enough.
+                              if (event.target.value.trim() && !getValues("sgstRate")?.trim()) {
+                                setValue("sgstRate", event.target.value, { shouldDirty: true });
+                                syncFromIntraRates();
+                              }
                             },
                           })}
                         />
@@ -912,7 +919,7 @@ export default function ItemDialog({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="border-t px-5 py-4">
-            <AlertDialogCancel>Keep Active</AlertDialogCancel>
+            <AlertDialogCancel>Keep active</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmDeactivate}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"

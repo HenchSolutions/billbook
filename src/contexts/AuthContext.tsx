@@ -313,6 +313,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error instanceof TypeError) {
           throw new Error(
             "We couldn't confirm the OTP was sent. If the email already arrived, choose “I already have an OTP” below. Otherwise try again.",
+            { cause: error },
           );
         }
         throw toAuthError(error, "Failed to send OTP. Please try again.");

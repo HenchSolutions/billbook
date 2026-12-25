@@ -37,6 +37,8 @@ const thCenter =
 
 interface LineEditorSectionProps {
   invoiceType: InvoiceType;
+  /** Buyer and seller are in different states: one IGST instead of CGST + SGST. */
+  interState: boolean;
   draftLine: InvoiceLineDraft;
   addedLines: InvoiceLineDraft[];
   stockSearchOpen: boolean;
@@ -78,6 +80,7 @@ interface LineEditorSectionProps {
 
 export function LineEditorSection({
   invoiceType,
+  interState,
   draftLine,
   addedLines,
   stockSearchOpen,
@@ -143,7 +146,7 @@ export function LineEditorSection({
   const addedLinesTotals = useMemo(() => {
     return addedLines.reduce(
       (acc, line) => {
-        const t = getLineAmounts(line);
+        const t = getLineAmounts(line, interState);
         acc.lineDiscount += t.lineDiscount;
         acc.taxable += t.taxable;
         acc.tax += t.tax;
@@ -152,7 +155,7 @@ export function LineEditorSection({
       },
       { lineDiscount: 0, taxable: 0, tax: 0, net: 0 },
     );
-  }, [addedLines]);
+  }, [addedLines, interState]);
 
   const triggerLabel = isPurchaseInvoiceUi ? (
     draftLine.item?.name ? (
@@ -230,7 +233,7 @@ export function LineEditorSection({
           ) : (
             <div className="overflow-x-auto rounded-lg border bg-card">
               <table
-                className="w-full min-w-[800px] text-sm"
+                className="w-full text-sm sm:min-w-[800px]"
                 aria-label={
                   invoiceType === "PURCHASE_RETURN" ? "Purchase return lines" : "Sales return lines"
                 }
@@ -243,16 +246,16 @@ export function LineEditorSection({
                     <th scope="col" className={cn(thLeft, "pl-2")}>
                       Item
                     </th>
-                    <th scope="col" className={thLeft}>
+                    <th scope="col" className={cn(thLeft, "hidden sm:table-cell")}>
                       HSN/SAC
                     </th>
-                    <th scope="col" className={thLeft}>
+                    <th scope="col" className={cn(thLeft, "hidden sm:table-cell")}>
                       Batch
                     </th>
                     <th scope="col" className={thRight}>
                       Remaining
                     </th>
-                    <th scope="col" className={thRight}>
+                    <th scope="col" className={cn(thRight, "hidden sm:table-cell")}>
                       Unit price
                     </th>
                     <th scope="col" className={thRight}>
@@ -267,7 +270,7 @@ export function LineEditorSection({
                   {addedLines.map((line) => {
                     const selected = line.selectedForReturn !== false;
                     const lineEntry = stockEntries.find((entry) => entry.id === line.stockEntryId);
-                    const totals = getLineAmounts(line);
+                    const totals = getLineAmounts(line, interState);
                     const overCap = selected && isReturnQuantityOverCap(line);
                     const capHint = getReturnQuantityCap(line);
                     const displayName = line.itemName.trim() || line.item?.name?.trim() || "-";
@@ -299,23 +302,25 @@ export function LineEditorSection({
                           />
                         </td>
                         <td className="px-2 py-2.5 font-medium text-foreground">{displayName}</td>
-                        <td className="px-3 py-2.5 text-xs text-muted-foreground">{hsnSac}</td>
-                        <td className="px-3 py-2.5 text-xs">
+                        <td className="hidden px-3 py-2.5 text-xs text-muted-foreground sm:table-cell">
+                          {hsnSac}
+                        </td>
+                        <td className="hidden px-3 py-2.5 text-xs sm:table-cell">
                           {lineEntry
                             ? formatISODateDisplay(getEntryDateIso(lineEntry)) || "No date"
                             : "-"}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums">
+                        <td className="px-2 py-2.5 text-right tabular-nums sm:px-3">
                           {line.remainingReturnableQty?.trim()
                             ? line.remainingReturnableQty
                             : line.soldQuantity?.trim()
                               ? line.soldQuantity
                               : "-"}
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums">
+                        <td className="hidden px-2 py-2.5 text-right tabular-nums sm:table-cell sm:px-3">
                           {formatCurrency(line.unitPrice)}
                         </td>
-                        <td className="px-3 py-2.5 text-right align-top">
+                        <td className="px-2 py-2.5 text-right align-top sm:px-3">
                           <div className="inline-flex flex-col items-end">
                             <Input
                               value={line.quantity}
@@ -423,7 +428,7 @@ export function LineEditorSection({
                   <Label className={draftLabelClass}>Taxable</Label>
                   <Input
                     aria-label="Taxable"
-                    value={formatCurrency(getLineAmounts(draftLine).taxable)}
+                    value={formatCurrency(getLineAmounts(draftLine, interState).taxable)}
                     disabled
                     className="h-8 min-w-0 cursor-default bg-muted/40 text-right text-sm tabular-nums"
                     title="Amount before GST on this line"
@@ -442,7 +447,7 @@ export function LineEditorSection({
                   <Label className={draftLabelClass}>Tax</Label>
                   <Input
                     aria-label="Tax"
-                    value={formatCurrency(getLineAmounts(draftLine).tax)}
+                    value={formatCurrency(getLineAmounts(draftLine, interState).tax)}
                     disabled
                     className="h-8 min-w-0 text-right text-sm tabular-nums"
                   />
@@ -450,7 +455,7 @@ export function LineEditorSection({
                 <div className="min-w-0">
                   <Label className={draftLabelClass}>Net amount</Label>
                   <Input
-                    value={formatCurrency(getLineAmounts(draftLine).total)}
+                    value={formatCurrency(getLineAmounts(draftLine, interState).total)}
                     disabled
                     className="h-8 min-w-0 text-right text-sm font-medium tabular-nums"
                   />
@@ -639,7 +644,7 @@ export function LineEditorSection({
                   <Label className={draftLabelClass}>Taxable</Label>
                   <Input
                     aria-label="Taxable"
-                    value={formatCurrency(getLineAmounts(draftLine).taxable)}
+                    value={formatCurrency(getLineAmounts(draftLine, interState).taxable)}
                     disabled
                     className="h-8 text-right text-sm tabular-nums"
                   />
@@ -648,7 +653,7 @@ export function LineEditorSection({
                   <Label className={draftLabelClass}>Tax</Label>
                   <Input
                     aria-label="Tax"
-                    value={formatCurrency(getLineAmounts(draftLine).tax)}
+                    value={formatCurrency(getLineAmounts(draftLine, interState).tax)}
                     disabled
                     className="h-8 text-right text-sm tabular-nums"
                   />
@@ -657,7 +662,7 @@ export function LineEditorSection({
                   <Label className={draftLabelClass}>Net</Label>
                   <Input
                     aria-label="Net"
-                    value={formatCurrency(getLineAmounts(draftLine).total)}
+                    value={formatCurrency(getLineAmounts(draftLine, interState).total)}
                     disabled
                     className="h-8 text-right text-sm font-medium tabular-nums"
                   />
@@ -760,7 +765,7 @@ export function LineEditorSection({
               <Label className={draftLabelClass}>Taxable</Label>
               <Input
                 aria-label="Taxable"
-                value={formatCurrency(getLineAmounts(draftLine).taxable)}
+                value={formatCurrency(getLineAmounts(draftLine, interState).taxable)}
                 disabled
                 className="text-right"
               />
@@ -770,7 +775,7 @@ export function LineEditorSection({
               <Label className={draftLabelClass}>Tax</Label>
               <Input
                 aria-label="Tax"
-                value={formatCurrency(getLineAmounts(draftLine).tax)}
+                value={formatCurrency(getLineAmounts(draftLine, interState).tax)}
                 disabled
                 className="text-right"
               />
@@ -780,7 +785,7 @@ export function LineEditorSection({
               <Label className={draftLabelClass}>Net</Label>
               <Input
                 aria-label="Net"
-                value={formatCurrency(getLineAmounts(draftLine).total)}
+                value={formatCurrency(getLineAmounts(draftLine, interState).total)}
                 disabled
                 className="text-right"
               />
@@ -884,7 +889,7 @@ export function LineEditorSection({
               </thead>
               <tbody>
                 {addedLines.map((line) => {
-                  const totals = getLineAmounts(line);
+                  const totals = getLineAmounts(line, interState);
                   const lineEntry = stockEntries.find((entry) => entry.id === line.stockEntryId);
                   const lineIssue = stockLineIssues[line.id];
                   return (

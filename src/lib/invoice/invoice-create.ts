@@ -109,7 +109,7 @@ export function getEntryDateIso(entry: StockEntry): string {
  * Draft fields win over item master: if the user clears CGST/SGST and only sets IGST (inter-state),
  * we must not pull CGST/SGST from the catalog or taxable/tax will be wrong.
  */
-function lineGstTotalPercent(line: InvoiceLineDraft): number {
+function lineGstParts(line: InvoiceLineDraft): number[] {
   const cTrim = line.cgstRate.trim();
   const sTrim = line.sgstRate.trim();
   const iTrim = line.igstRate.trim();
@@ -121,19 +121,40 @@ function lineGstTotalPercent(line: InvoiceLineDraft): number {
   if (hasExplicitCgst || hasExplicitSgst) {
     const c = hasExplicitCgst ? toNum(line.cgstRate) : 0;
     const s = hasExplicitSgst ? toNum(line.sgstRate) : 0;
-    const intra = c + s;
-    if (intra > 0) return Math.max(0, intra);
+    if (c + s > 0) return [Math.max(0, c), Math.max(0, s)];
   }
 
   if (hasExplicitIgst) {
-    return Math.max(0, toNum(line.igstRate));
+    return [Math.max(0, toNum(line.igstRate))];
   }
 
   const cItem = toNum(line.item?.cgstRate?.trim() ?? "0");
   const sItem = toNum(line.item?.sgstRate?.trim() ?? "0");
-  const intraItem = cItem + sItem;
-  if (intraItem > 0) return Math.max(0, intraItem);
-  return Math.max(0, toNum(line.item?.igstRate?.trim() ?? "0"));
+  if (cItem + sItem > 0) return [Math.max(0, cItem), Math.max(0, sItem)];
+  return [Math.max(0, toNum(line.item?.igstRate?.trim() ?? "0"))];
+}
+
+function lineGstTotalPercent(line: InvoiceLineDraft): number {
+  return lineGstParts(line).reduce((sum, rate) => sum + rate, 0);
+}
+
+/**
+ * GST on a taxable value, both in paise. CGST and SGST are rounded separately and another state's
+ * buyer pays one IGST, exactly as the server saves it.
+ */
+export function lineTaxPaise(
+  line: InvoiceLineDraft,
+  taxablePaise: number,
+  interState = false,
+): number {
+  const parts = lineGstParts(line);
+  const rates = interState
+    ? [
+        toNum(line.igstRate.trim() || line.item?.igstRate) ||
+          parts.reduce((sum, rate) => sum + rate, 0),
+      ]
+    : parts;
+  return rates.reduce((sum, rate) => sum + Math.round((taxablePaise * rate) / 100), 0);
 }
 
 function fmtGstRate(n: number): string {
@@ -190,30 +211,28 @@ export function effectivePurchaseLineGstPayload(
   };
 }
 
-export function getLineAmounts(line: InvoiceLineDraft) {
+/** Rounded to paise at the same steps as the server, so the bill on screen equals the bill saved. */
+export function getLineAmounts(line: InvoiceLineDraft, interState = false) {
   const qty = Math.max(0, toNum(line.quantity));
   const unitPrice = Math.max(0, toNum(line.unitPrice));
-  const gross = qty * unitPrice;
+  const gross = Math.round(Math.round(unitPrice * 100) * qty);
 
-  const discountAmountInput = Math.max(0, toNum(line.discountAmount));
-  const discPercent = Math.min(100, Math.max(0, toNum(line.discountPercent)));
-  const taxRate = lineGstTotalPercent(line);
-
-  const percentDiscount = (gross * discPercent) / 100;
   /** Prefer % when set so line discount scales with qty × rate; else fixed ₹ amount. */
-  const lineDiscount = Math.min(
-    gross,
+  const keepPercent =
+    100 - Math.round(Math.min(100, Math.max(0, toNum(line.discountPercent))) * 100) / 100;
+  const taxable =
     line.discountPercent.trim() !== ""
-      ? percentDiscount
-      : line.discountAmount.trim() !== ""
-        ? discountAmountInput
-        : 0,
-  );
-  const taxable = Math.max(0, gross - lineDiscount);
-  const tax = (taxable * taxRate) / 100;
-  const total = taxable + tax;
+      ? Math.round((gross * Number(keepPercent.toFixed(2))) / 100)
+      : Math.max(0, gross - Math.round(Math.max(0, toNum(line.discountAmount)) * 100));
+  const tax = lineTaxPaise(line, taxable, interState);
 
-  return { gross, lineDiscount, taxable, tax, total };
+  return {
+    gross: gross / 100,
+    lineDiscount: (gross - taxable) / 100,
+    taxable: taxable / 100,
+    tax: tax / 100,
+    total: (taxable + tax) / 100,
+  };
 }
 
 function getLineEntry(line: InvoiceLineDraft, entries: StockEntry[]): StockEntry | undefined {

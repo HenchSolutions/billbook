@@ -43,6 +43,7 @@ export function DateField({ label, value, onChange, minDate, maxDate, required }
           <Button
             type="button"
             variant="outline"
+            aria-label={`${label}: ${value ? formatISODateDisplay(value, "en-GB", {}) : "not set"}`}
             className={cn(
               "h-8 w-full justify-start gap-2 bg-background px-3 text-left font-normal",
               !value && "text-muted-foreground",
@@ -62,7 +63,7 @@ export function DateField({ label, value, onChange, minDate, maxDate, required }
               setOpen(false);
             }}
             disabled={disabled}
-            initialFocus
+            autoFocus
           />
         </PopoverContent>
       </Popover>

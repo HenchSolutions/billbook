@@ -22,7 +22,7 @@ export function ItemsTable({ items, onEdit, onViewLedger }: ItemsTableProps) {
             <th className="data-table-th min-w-[140px] px-4">Name</th>
             <th className="data-table-th min-w-[70px]">Type</th>
             <th className="data-table-th hidden min-w-[90px] md:table-cell">Category</th>
-            <th className="data-table-th min-w-[52px]">Unit</th>
+            <th className="data-table-th hidden min-w-[52px] sm:table-cell">Unit</th>
             <th className="data-table-th hidden min-w-[100px] md:table-cell">Tax</th>
             <th className="data-table-th hidden min-w-[80px] lg:table-cell">HSN / SAC</th>
             <th className="data-table-th min-w-[88px] text-right">Actions</th>
@@ -68,7 +68,7 @@ export function ItemsTable({ items, onEdit, onViewLedger }: ItemsTableProps) {
                   {getItemCategoryDisplay(item)}
                 </span>
               </td>
-              <td className="data-table-td align-middle text-muted-foreground">
+              <td className="data-table-td hidden align-middle text-muted-foreground sm:table-cell">
                 {item.unit || "-"}
               </td>
               <td className="data-table-td hidden align-middle text-muted-foreground md:table-cell">

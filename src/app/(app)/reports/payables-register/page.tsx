@@ -216,7 +216,7 @@ export default function PayablesRegisterPage() {
                 ) : (
                   rows.map((p) => (
                     <tr key={p.partyId} className={rr.tr}>
-                      <td className={rr.td}>
+                      <td className={rr.tdName} title={p.partyName}>
                         <Link href={`/parties/${p.partyId}/ledger`} className={rr.link}>
                           {p.partyName}
                         </Link>

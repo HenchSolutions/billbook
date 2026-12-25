@@ -22,7 +22,7 @@ export default function PartyLedgerPage() {
 
   const routeHintsVendor = pathname?.startsWith("/vendors/");
   const fallbackBackTo = routeHintsVendor ? "/vendors" : "/parties";
-  const fallbackBackLabel = routeHintsVendor ? "Back to Vendors" : "Back to Customers";
+  const fallbackBackLabel = routeHintsVendor ? "Back to vendors" : "Back to customers";
 
   const [tab, setTab] = useState("ledger");
   const [startDate, setStartDate] = useState("");
@@ -103,10 +103,12 @@ export default function PartyLedgerPage() {
 
   const partyLabelTitle = party.type === "SUPPLIER" ? "Vendor" : "Customer";
   const backTo = party.type === "SUPPLIER" ? "/vendors" : "/parties";
-  const backLabel = party.type === "SUPPLIER" ? "Back to Vendors" : "Back to Customers";
+  const backLabel = party.type === "SUPPLIER" ? "Back to vendors" : "Back to customers";
 
   const paymentHref =
-    party.type === "CUSTOMER" ? "/receipts?openNewReceipt=1" : "/payments/outbound/new";
+    party.type === "CUSTOMER"
+      ? `/receipts?openNewReceipt=1&partyId=${party.id}`
+      : "/payments/outbound/new";
   const paymentLabel = party.type === "CUSTOMER" ? "New receipt" : "New payment";
 
   return (
@@ -135,25 +137,21 @@ export default function PartyLedgerPage() {
 
       {party.type === "CUSTOMER" && (
         <p className="mt-2 text-xs text-muted-foreground">
-          If you started with customer credit (advance), the system creates an{" "}
+          An advance entered as opening balance is saved as an{" "}
           <Link
             href="/receipts"
             className="font-medium text-primary underline-offset-2 hover:underline"
           >
             opening receipt
           </Link>
-          . Leave it unallocated until you use{" "}
-          <span className="font-medium text-foreground">Allocate to invoices</span>, like any other
-          receipt. You will not see a separate cash line for that opening amount. Only the opening
-          entry in the list below.
+          . Open it to use the advance on a bill.
         </p>
       )}
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted-foreground">
-          <span className="font-medium text-destructive">Debit</span> and{" "}
-          <span className="font-medium text-status-paid">Credit</span> show whether the party owes
-          you or you owe them; the amount shown is always a positive rupee value.
+          <span className="font-medium text-destructive">Debit</span>: they owe you.{" "}
+          <span className="font-medium text-status-paid">Credit</span>: you owe them.
         </p>
         <Button variant="outline" size="sm" className="shrink-0 self-start sm:self-auto" asChild>
           <Link href={paymentHref}>{paymentLabel}</Link>

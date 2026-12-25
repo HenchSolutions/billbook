@@ -12,7 +12,6 @@ import TablePagination from "@/components/TablePagination";
 import TableSkeleton from "@/components/skeletons/TableSkeleton";
 import { InvoiceFilters } from "@/components/invoices/InvoiceFilters";
 import { useInvoices, useInvoicesListFilters } from "@/hooks/invoices";
-import { useParties } from "@/hooks/use-parties";
 import { useCanCreateInvoice } from "@/hooks/use-can-create-invoice";
 import { BusinessProfileGateAlert } from "@/components/business/BusinessProfileGateAlert";
 import { INVOICE_TYPE_OPTIONS } from "@/lib/invoice/invoice";
@@ -58,9 +57,7 @@ export function ReturnSourceInvoicePicker({ returnType }: ReturnSourceInvoicePic
     hasActiveSearchFilters,
   } = useInvoicesListFilters({ defaultStatus: "FINAL", defaultPageSize: 20 });
 
-  const { data: partiesData } = useParties({ type: partyQueryType, includeInactive: false });
   const { canCreateInvoice, businessProfile } = useCanCreateInvoice();
-  const parties = (partiesData?.parties ?? []).filter((p) => p.isActive);
   const allowCreate = canCreateInvoice === true;
 
   const { data, isPending, error } = useInvoices({
@@ -88,12 +85,12 @@ export function ReturnSourceInvoicePicker({ returnType }: ReturnSourceInvoicePic
         <Button variant="ghost" size="sm" className="-ml-2 h-8 px-2 text-muted-foreground" asChild>
           <Link href={meta.path}>
             <ArrowLeft className="mr-1.5 h-4 w-4" />
-            Back to {meta.label}
+            Back to {meta.label.toLowerCase()}s
           </Link>
         </Button>
       </div>
 
-      <PageHeader title={`New ${meta.shortLabel}`} />
+      <PageHeader title={`New ${meta.shortLabel.toLowerCase()}`} />
 
       {canCreateInvoice === false ? (
         <div className="mb-4">
@@ -105,7 +102,7 @@ export function ReturnSourceInvoicePicker({ returnType }: ReturnSourceInvoicePic
         search={search}
         onSearchChange={setSearch}
         searchPlaceholder={searchPlaceholder}
-        parties={parties}
+        partiesQueryType={partyQueryType}
         partyId={draftPartyId}
         onPartyChange={handlePartyChange}
         startDate={startDate}

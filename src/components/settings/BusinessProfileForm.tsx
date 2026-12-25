@@ -20,7 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FileText, PenLine, Pencil, Upload, X } from "lucide-react";
-import type { ProfileForm } from "@/components/settings/profileSchema";
+import type { ProfileForm, ProfileFormInput } from "@/components/settings/profileSchema";
 import { MONTHS, REGISTRATION_TYPES, COUNTRIES } from "@/constants";
 import { usePincodeAutofill } from "@/hooks/use-pincode-autofill";
 import { showErrorToast } from "@/lib/ui/toast-helpers";
@@ -40,7 +40,7 @@ const LOGO_MAX_SIZE_MB = 5;
 const SIGNATURE_MAX_SIZE_MB = 2;
 
 interface BusinessProfileFormProps {
-  form: UseFormReturn<ProfileForm>;
+  form: UseFormReturn<ProfileFormInput, unknown, ProfileForm>;
   onSubmit: (data: ProfileForm) => void | Promise<void>;
   isDirty: boolean;
   businessTypeOptions: BusinessClassificationOption[];
@@ -523,7 +523,7 @@ export function BusinessProfileForm({
                     />
                   </div>
                   <div className="space-y-2 sm:min-w-0">
-                    <Label htmlFor="email">Company Email</Label>
+                    <Label htmlFor="email">Company email</Label>
                     <Input
                       id="email"
                       type="email"

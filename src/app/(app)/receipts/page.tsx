@@ -16,6 +16,7 @@ export default function ReceiptsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [newReceiptOpen, setNewReceiptOpen] = useState(false);
+  const [initialPartyId, setInitialPartyId] = useState<number>();
   const [page, setPage] = useState(1);
   const pageSize = 20;
   const { data, isPending, error, refetch, isRefetching } = useReceipts({
@@ -25,6 +26,7 @@ export default function ReceiptsPage() {
 
   useEffect(() => {
     if (searchParams.get("openNewReceipt") === "1") {
+      setInitialPartyId(Number(searchParams.get("partyId")) || undefined);
       setNewReceiptOpen(true);
       router.replace("/receipts", { scroll: false });
     }
@@ -46,7 +48,14 @@ export default function ReceiptsPage() {
         }
       />
 
-      <NewReceiptDialog open={newReceiptOpen} onOpenChange={setNewReceiptOpen} />
+      <NewReceiptDialog
+        open={newReceiptOpen}
+        onOpenChange={(next) => {
+          setNewReceiptOpen(next);
+          if (!next) setInitialPartyId(undefined);
+        }}
+        initialPartyId={initialPartyId}
+      />
 
       <ErrorBanner
         error={error}

@@ -19,7 +19,9 @@ export default tseslint.config(
       "@next/next": nextPlugin,
     },
     rules: {
-      ...reactHooks.configs.recommended.rules,
+      // The rest of the plugin's preset is for the React Compiler, which this app does not use.
+      "react-hooks/rules-of-hooks": "error",
+      "react-hooks/exhaustive-deps": "warn",
       ...nextPlugin.configs["core-web-vitals"].rules,
       "@typescript-eslint/no-unused-vars": [
         "warn",

@@ -48,7 +48,7 @@ export default function ItemsPage() {
   } = useAppliedFilters({
     search: "",
     categoryId: undefined as number | undefined,
-    includeInactive: true,
+    includeInactive: false,
   });
   const [formOpen, setFormOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<Item | undefined>();
@@ -76,7 +76,7 @@ export default function ItemsPage() {
   const totalItemsCount = itemsData?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalItemsCount / pageSize));
   const itemFiltersActive =
-    !!searchApplied.search || searchApplied.categoryId != null || !searchApplied.includeInactive;
+    !!searchApplied.search || searchApplied.categoryId != null || searchApplied.includeInactive;
   const isEditing = !!selectedItem;
 
   useEffect(() => {
@@ -177,7 +177,7 @@ export default function ItemsPage() {
               value={searchDraft.categoryId != null ? String(searchDraft.categoryId) : "all"}
               onValueChange={(v) => patchDraft({ categoryId: v === "all" ? undefined : Number(v) })}
             >
-              <SelectTrigger className="h-9 w-full">
+              <SelectTrigger aria-label="Category" className="h-9 w-full">
                 <SelectValue placeholder="All categories" />
               </SelectTrigger>
               <SelectContent>

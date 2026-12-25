@@ -1,23 +1,18 @@
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { PartyAutocomplete } from "@/components/invoices/PartyAutocomplete";
 import SearchInput from "@/components/SearchInput";
 import DateRangePicker from "@/components/DateRangePicker";
 import { PageSearchActions, PageSearchCard } from "@/components/PageSearchSection";
 import { cn } from "@/lib/core/utils";
-import type { Party } from "@/types/party";
+import { useParty } from "@/hooks/use-parties";
+import type { PartyType } from "@/types/party";
 
 interface InvoiceFiltersProps {
   search: string;
   onSearchChange: (value: string) => void;
   /** Defaults to "Search invoices..." */
   searchPlaceholder?: string;
-  parties?: Party[];
+  partiesQueryType?: PartyType;
   partyId?: number;
   onPartyChange?: (partyId?: number) => void;
   startDate: string;
@@ -52,7 +47,7 @@ export function InvoiceFilters({
   search,
   onSearchChange,
   searchPlaceholder = "Search invoices...",
-  parties = [],
+  partiesQueryType,
   partyId,
   onPartyChange,
   startDate,
@@ -63,8 +58,9 @@ export function InvoiceFilters({
   onClear,
   clearDisabled,
 }: InvoiceFiltersProps) {
+  const { data: party } = useParty(partyId);
   return (
-    <PageSearchCard>
+    <PageSearchCard collapseOnPhone>
       <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,11rem)_minmax(0,1.85fr)]">
         <FilterField label="Invoice search" className="sm:col-span-2 lg:col-span-1">
           <SearchInput
@@ -76,23 +72,15 @@ export function InvoiceFilters({
         </FilterField>
 
         <FilterField label="Party">
-          <Select
-            value={partyId != null ? String(partyId) : "ALL"}
-            onValueChange={(v) => onPartyChange?.(v === "ALL" ? undefined : Number(v))}
+          <PartyAutocomplete
+            value={party ?? null}
+            onValueChange={(p) => onPartyChange?.(p?.id)}
+            serverSearch
+            partiesQueryType={partiesQueryType}
+            placeholder="All parties"
             disabled={!onPartyChange}
-          >
-            <SelectTrigger className="h-9 w-full">
-              <SelectValue placeholder="All parties" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">All parties</SelectItem>
-              {parties.map((party) => (
-                <SelectItem key={party.id} value={String(party.id)}>
-                  {party.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            className="h-9"
+          />
         </FilterField>
 
         <FilterField label="Date range" className="sm:col-span-2 lg:col-span-1">

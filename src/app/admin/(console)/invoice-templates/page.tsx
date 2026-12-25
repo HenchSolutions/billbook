@@ -793,6 +793,7 @@ export default function AdminInvoiceTemplatesPage() {
                               <div className="pointer-events-none h-full w-[205px] overflow-hidden rounded border border-border/60 bg-background shadow-sm">
                                 <iframe
                                   title="Selected template thumbnail"
+                                  sandbox=""
                                   srcDoc={uploadedFileHtml}
                                   className="h-[1120px] w-[794px] origin-top-left scale-[0.258]"
                                 />
@@ -1174,6 +1175,7 @@ export default function AdminInvoiceTemplatesPage() {
                                           <div className="overflow-x-auto">
                                             <iframe
                                               title="Original template"
+                                              sandbox=""
                                               srcDoc={originalPreviewHtml}
                                               className="h-[68vh] min-h-[480px] w-[980px] max-w-none"
                                             />
@@ -1195,6 +1197,7 @@ export default function AdminInvoiceTemplatesPage() {
                                           <div className="overflow-x-auto">
                                             <iframe
                                               title="Converted template"
+                                              sandbox=""
                                               srcDoc={renderedPreviewHtml}
                                               className="h-[68vh] min-h-[480px] w-[980px] max-w-none"
                                             />
@@ -1216,6 +1219,7 @@ export default function AdminInvoiceTemplatesPage() {
                                     ) : originalPreviewHtml ? (
                                       <iframe
                                         title="Original uploaded template"
+                                        sandbox=""
                                         srcDoc={originalPreviewHtml}
                                         className="h-[68vh] min-h-[480px] w-full"
                                       />
@@ -1229,6 +1233,7 @@ export default function AdminInvoiceTemplatesPage() {
                                   <div className="overflow-hidden rounded-md border border-border/60 bg-background">
                                     <iframe
                                       title="AI-converted invoice preview"
+                                      sandbox=""
                                       srcDoc={renderedPreviewHtml}
                                       className="h-[68vh] min-h-[480px] w-full"
                                     />
@@ -1354,6 +1359,7 @@ export default function AdminInvoiceTemplatesPage() {
               <div className="overflow-hidden rounded-md bg-muted/15">
                 <iframe
                   title="Selected template large preview"
+                  sandbox=""
                   srcDoc={uploadedFileHtml}
                   className="h-[78vh] min-h-[540px] w-full"
                 />

@@ -16,7 +16,11 @@ import {
   useCreateIndustryTypeOption,
 } from "@/hooks/use-business";
 import { fileToDataUrl } from "@/lib/ui/file-to-url";
-import { profileSchema, type ProfileForm } from "@/components/settings/profileSchema";
+import {
+  profileSchema,
+  type ProfileForm,
+  type ProfileFormInput,
+} from "@/components/settings/profileSchema";
 import { Button } from "@/components/ui/button";
 import { showErrorToast, showSuccessToast } from "@/lib/ui/toast-helpers";
 import { getProfileFormValues } from "@/lib/business/profile-form-values";
@@ -39,7 +43,7 @@ function trimTaxId(value: string | null | undefined): string | null {
   return t === "" ? null : t;
 }
 
-function getComparableProfileSnapshot(values: ProfileForm): string {
+function getComparableProfileSnapshot(values: ProfileFormInput): string {
   return JSON.stringify({
     ...values,
     name: (values.name ?? "").trim(),
@@ -114,7 +118,7 @@ function ProfileEditor({
     };
   }, [business, businessTypeOptions, industryTypeOptions]);
 
-  const form = useForm<ProfileForm>({
+  const form = useForm<ProfileFormInput, unknown, ProfileForm>({
     resolver: zodResolver(profileSchema),
     defaultValues: profileValues,
     values: profileValues,

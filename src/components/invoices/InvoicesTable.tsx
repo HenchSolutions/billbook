@@ -35,8 +35,7 @@ export function InvoicesTable({ invoices, invoiceType }: InvoicesTableProps) {
   return (
     <DataTableRoot density="default" className="-mx-1 px-1 sm:mx-0 sm:px-0">
       <table
-        className="data-table w-full"
-        style={{ width: "100%", minWidth: "880px" }}
+        className="data-table w-full table-fixed sm:min-w-[880px] sm:table-auto"
         role="table"
         aria-label="Invoices list"
       >
@@ -78,8 +77,10 @@ export function InvoicesTable({ invoices, invoiceType }: InvoicesTableProps) {
         <tbody>
           {invoices.map((inv) => {
             const isCancelled = inv.status === "CANCELLED";
-            const balanceDue = isCancelled ? 0 : getInvoiceBalanceDue(inv);
-            const isFullyPaid = !isCancelled && balanceDue <= 0 && inv.status === "FINAL";
+            // Nothing is owed on a draft until it is finalised.
+            const isFinal = inv.status === "FINAL";
+            const balanceDue = isFinal ? getInvoiceBalanceDue(inv) : 0;
+            const isFullyPaid = isFinal && balanceDue <= 0;
             const showOverdueChrome = Boolean(inv.isOverdue && !isCancelled);
 
             return (
@@ -135,7 +136,7 @@ export function InvoicesTable({ invoices, invoiceType }: InvoicesTableProps) {
                       <div className="font-semibold tabular-nums">
                         {formatCurrency(inv.totalAmount ?? "0")}
                       </div>
-                      {!isCancelled && !isFullyPaid && balanceDue > 0 && (
+                      {balanceDue > 0 && (
                         <div className="mt-0.5 text-xs text-muted-foreground">
                           Due {formatCurrency(balanceDue)}
                         </div>
@@ -157,7 +158,9 @@ export function InvoicesTable({ invoices, invoiceType }: InvoicesTableProps) {
                     {inv.invoiceNumber}
                   </Link>
                 </td>
-                <td className={cn("data-table-td hidden truncate sm:table-cell", pad)}>
+                <td
+                  className={cn("data-table-td hidden max-w-[15rem] truncate sm:table-cell", pad)}
+                >
                   <span title={inv.partyName ?? undefined}>{inv.partyName ?? "-"}</span>
                 </td>
                 {showVendorBillColumn ? (
@@ -218,7 +221,7 @@ export function InvoicesTable({ invoices, invoiceType }: InvoicesTableProps) {
                     isCancelled && "text-muted-foreground",
                   )}
                 >
-                  {isCancelled ? "-" : isFullyPaid ? "Paid" : formatCurrency(balanceDue)}
+                  {!isFinal ? "-" : isFullyPaid ? "Paid" : formatCurrency(balanceDue)}
                 </td>
                 <td className={cn("data-table-td hidden sm:table-cell", pad)}>
                   <StatusBadge status={inv.status} />

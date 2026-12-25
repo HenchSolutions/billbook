@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
-import { cn, formatCurrency, formatDate } from "@/lib/core/utils";
+import { cn, formatCompactRupees, formatCurrency, formatDate } from "@/lib/core/utils";
 import type { DashboardData, DashboardPeriodMode } from "@/types/dashboard";
 import { buildSalesPurchaseChartData } from "@/lib/business/dashboard-home";
 import { Bar, BarChart, CartesianGrid, Legend, XAxis, YAxis } from "recharts";
@@ -20,7 +20,7 @@ interface DashboardHomeSalesPurchaseChartProps {
 
 function chartPeriodBadgeLabel(periodMode: DashboardPeriodMode, dashboard: DashboardData): string {
   if (periodMode === "overall") return "All time";
-  if (periodMode === "monthly") return "This month";
+  if (periodMode === "monthly") return `Last ${dashboard.chartTrailingMonths ?? 12} months`;
   if (dashboard.periodStart && dashboard.periodEnd) {
     return `${formatDate(dashboard.periodStart)} – ${formatDate(dashboard.periodEnd)}`;
   }
@@ -186,7 +186,7 @@ export function DashboardHomeSalesPurchaseChart({
               tick={{ fontSize: 11 }}
               tickLine={false}
               axisLine={false}
-              tickFormatter={(v) => `₹${(v / 1000).toFixed(0)}k`}
+              tickFormatter={formatCompactRupees}
               width={52}
               domain={[0, "auto"]}
             />
@@ -203,7 +203,7 @@ export function DashboardHomeSalesPurchaseChart({
                 />
               )}
             />
-            <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
+            <Legend itemSorter={null} wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
             <Bar
               dataKey="sales"
               name="Sales"

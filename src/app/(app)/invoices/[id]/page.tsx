@@ -10,6 +10,7 @@ import PaymentDialog from "@/components/dialogs/PaymentDialog";
 import SupplierPaymentDialog from "@/components/dialogs/SupplierPaymentDialog";
 import SaleReturnRefundDialog from "@/components/dialogs/SaleReturnRefundDialog";
 import CancelInvoiceDialog from "@/components/dialogs/CancelInvoiceDialog";
+import ConfirmDialog from "@/components/dialogs/ConfirmDialog";
 import CreditNoteDialog from "@/components/dialogs/CreditNoteDialog";
 import {
   InvoiceHeaderActions,
@@ -37,16 +38,12 @@ import {
   getInvoiceBalanceDue,
   INVOICE_TYPE_OPTIONS,
   invoiceTypeSupportsBalanceReminderEmail,
-  invoiceTypeSupportsDocumentShareLog,
   invoiceTypeSupportsReceiptPayment,
   invoiceTypeSupportsSaleReturnRefund,
   invoiceTypeSupportsSupplierPayment,
 } from "@/lib/invoice/invoice";
 import { withInvoiceQuantityErrorDetails } from "@/lib/invoice/invoice-quantity-error-details";
-import {
-  markReminderFeedbackMessage,
-  markSentFeedbackMessage,
-} from "@/lib/invoice/invoice-api-helpers";
+import { markReminderFeedbackMessage } from "@/lib/invoice/invoice-api-helpers";
 import { showSuccessToast, showErrorToast } from "@/lib/ui/toast-helpers";
 import { downloadFileFromUrlAndOpenPdfPreview } from "@/lib/ui/signed-pdf";
 import { maybeShowTrialExpiredToast } from "@/lib/business/trial";
@@ -89,6 +86,7 @@ export default function InvoiceDetail() {
   const sentToday = communicationsQuery.data?.sent.today ?? false;
   const reminderToday = communicationsQuery.data?.reminder.today ?? false;
 
+  const [confirmFinalize, setConfirmFinalize] = useState(false);
   const finalizeGuard = useRef(false);
   const handleFinalize = async () => {
     if (!invoiceId || finalizeMutation.isPending || finalizeGuard.current) return;
@@ -98,30 +96,31 @@ export default function InvoiceDetail() {
       const type = invoice?.invoiceType;
       if (type === "SALE_INVOICE") {
         showSuccessToast(
-          "Sale invoice finalized",
-          "Customer payments are recorded separately under Receipts.",
+          "Sales invoice finalised",
+          "When the customer pays, use Record payment on this page.",
         );
       } else if (type === "PURCHASE_INVOICE") {
-        showSuccessToast("Purchase bill finalized", "Supplier payments are recorded on this bill.");
+        showSuccessToast("Purchase bill finalised", "Supplier payments are recorded on this bill.");
       } else if (type === "SALE_RETURN" || type === "PURCHASE_RETURN") {
         showSuccessToast(
-          "Return finalized",
+          "Return finalised",
           "Record payment or refund on this document to move money.",
         );
       } else {
-        showSuccessToast("Finalized");
+        showSuccessToast("Finalised");
       }
     } catch (err) {
       if (maybeShowTrialExpiredToast(err)) return;
       if (err instanceof ApiClientError && err.status === 409) {
         showErrorToast(withInvoiceQuantityErrorDetails(err), "Not enough stock");
       } else if (err instanceof ApiClientError && err.status === 400) {
-        showErrorToast(withInvoiceQuantityErrorDetails(err), "Can't finalize");
+        showErrorToast(withInvoiceQuantityErrorDetails(err), "Can't finalise");
       } else {
-        showErrorToast(withInvoiceQuantityErrorDetails(err), "Couldn't finalize");
+        showErrorToast(withInvoiceQuantityErrorDetails(err), "Couldn't finalise");
       }
     } finally {
       finalizeGuard.current = false;
+      setConfirmFinalize(false);
     }
   };
 
@@ -129,24 +128,9 @@ export default function InvoiceDetail() {
     setCancelConfirm(true);
   };
 
-  const handleMarkSent = async () => {
-    if (!invoiceId || !invoice || !invoiceTypeSupportsDocumentShareLog(invoice.invoiceType)) return;
-    if (invoice.status === "CANCELLED" || getInvoiceBalanceDue(invoice) <= 0) return;
-    if (markSentMutation.isPending || sentToday) return;
-    try {
-      const res = await markSentMutation.mutateAsync({});
-      showSuccessToast(markSentFeedbackMessage(res));
-    } catch (err) {
-      if (err instanceof ApiClientError && (err.status === 409 || err.status === 400)) {
-        showErrorToast(err, "Can't send on WhatsApp");
-        return;
-      }
-      if (err instanceof ApiClientError && err.status === 503) {
-        showErrorToast(err, "WhatsApp unavailable. check server configuration");
-        return;
-      }
-      showErrorToast(err, "Couldn't send on WhatsApp");
-    }
+  /** WhatsApp opens from the link itself; this only notes it in the bill's history, once a day. */
+  const handleWhatsAppOpened = () => {
+    if (!sentToday && !markSentMutation.isPending) markSentMutation.mutate({});
   };
 
   const handleMarkReminder = async () => {
@@ -229,7 +213,7 @@ export default function InvoiceDetail() {
   return (
     <div className="page-container animate-fade-in pb-16">
       <PageBackLink href={typeMeta?.path ?? "/invoices"}>
-        Back to {typeMeta?.label ?? "invoices"}
+        Back to {typeMeta ? `${typeMeta.label.toLowerCase()}s` : "invoices"}
       </PageBackLink>
 
       <ErrorBanner error={error} fallbackMessage="Failed to load invoice" />
@@ -260,11 +244,11 @@ export default function InvoiceDetail() {
                 isInvoicePdfPending={isInvoicePdfPending}
                 isFinalizePending={finalizeMutation.isPending}
                 isCancelPending={cancelMutation.isPending}
-                isMarkSentPending={markSentMutation.isPending}
+                businessName={businessProfile?.name}
                 isMarkReminderPending={markReminderMutation.isPending}
                 onEdit={() => router.push(`/invoices/${invoiceId}/edit`)}
                 onCancel={handleCancel}
-                onFinalize={handleFinalize}
+                onFinalize={() => setConfirmFinalize(true)}
                 onOpenPayment={() =>
                   invoice.invoiceType === "PURCHASE_INVOICE"
                     ? setSupplierPaymentOpen(true)
@@ -281,7 +265,7 @@ export default function InvoiceDetail() {
                     : undefined
                 }
                 onOpenPdf={() => void openInvoiceDocument()}
-                onMarkSent={handleMarkSent}
+                onWhatsAppOpened={handleWhatsAppOpened}
                 onMarkReminder={handleMarkReminder}
               />
             }
@@ -336,6 +320,16 @@ export default function InvoiceDetail() {
               />
             )}
 
+          <ConfirmDialog
+            open={confirmFinalize}
+            onOpenChange={setConfirmFinalize}
+            onConfirm={handleFinalize}
+            title={`Finalise ${invoice.invoiceNumber}?`}
+            description="It can't be edited after this. Stock and the account balance are updated."
+            confirmText="Finalise"
+            confirming={finalizeMutation.isPending}
+            confirmingText="Finalising..."
+          />
           <CancelInvoiceDialog
             open={cancelConfirm}
             onOpenChange={setCancelConfirm}

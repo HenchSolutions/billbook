@@ -231,7 +231,70 @@ function sanitizeCloneForCapture(clonedDoc: Document, clonedRoot: HTMLElement): 
   });
 }
 
-async function canvasToA4Pdf(canvas: HTMLCanvasElement): Promise<Blob> {
+const CAPTURE_SCALE = 2;
+const PAGE_HEIGHT_PX = (A4_HEIGHT_MM / A4_WIDTH_MM) * A4_WIDTH_PX;
+/** A bill that overflows one sheet by less than this is shrunk to fit it. */
+const FIT_ONE_PAGE_RATIO = 1.12;
+
+/** Blank space, with the page number, above every page after the first. */
+const NEXT_PAGE_MARGIN_PX = 34;
+
+type Block = { top: number; bottom: number };
+
+/** Rows, cards and text lines that should stay on one page. */
+function getUnbreakableBlocks(root: HTMLElement): Block[] {
+  const offset = root.getBoundingClientRect().top;
+  return [...root.querySelectorAll("*")]
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.height > 0 && r.height < PAGE_HEIGHT_PX / 3)
+    .map((r) => ({ top: r.top - offset, bottom: r.bottom - offset }));
+}
+
+/** Where text, pictures and tables start and end, so trailing padding never makes a blank page. */
+function getContentBounds(root: HTMLElement): { left: number; bottom: number } {
+  const origin = root.getBoundingClientRect();
+  const range = root.ownerDocument.createRange();
+  let left = A4_WIDTH_PX;
+  let bottom = 0;
+  const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_ALL);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) range.selectNode(node);
+    else if (node.nodeName === "IMG" || node.nodeName === "TABLE") range.selectNode(node);
+    else continue;
+    const rect = range.getBoundingClientRect();
+    if (rect.height === 0) continue;
+    left = Math.min(left, rect.left - origin.left);
+    bottom = Math.max(bottom, rect.bottom - origin.top);
+  }
+  return { left, bottom };
+}
+
+/** Page start positions (CSS px) that avoid cutting through a block. */
+export function getPageStarts(blocks: Block[], contentBottom: number, pageHeight: number) {
+  const starts = [0];
+  let start = 0;
+  let room = pageHeight;
+  while (contentBottom - start > room) {
+    let cut = start + room;
+    for (;;) {
+      const crossed = blocks.filter((b) => b.top < cut - 1 && b.bottom > cut + 1);
+      if (crossed.length === 0) break;
+      cut = Math.min(...crossed.map((b) => b.top));
+    }
+    // Overlapping blocks can push the cut too far back; a plain cut is better than a near-empty page.
+    if (cut < start + room / 2) cut = start + room;
+    starts.push(cut);
+    start = cut;
+    room = pageHeight - NEXT_PAGE_MARGIN_PX;
+  }
+  return starts;
+}
+
+async function canvasToA4Pdf(
+  canvas: HTMLCanvasElement,
+  blocks: Block[],
+  content: { left: number; bottom: number },
+): Promise<Blob> {
   const { jsPDF } = await import("jspdf");
   const pdf = new jsPDF({
     orientation: "portrait",
@@ -240,23 +303,44 @@ async function canvasToA4Pdf(canvas: HTMLCanvasElement): Promise<Blob> {
     compress: true,
   });
 
-  // PNG keeps solid brand colors; JPEG was washing blues toward white.
-  const imgData = canvas.toDataURL("image/png");
-  const imgWidth = A4_WIDTH_MM;
-  const imgHeight = (canvas.height * imgWidth) / canvas.width;
+  // The capture drops the design's own page margin; give it back when the content touches the edge.
+  const marginMm = content.left < 16 ? 8 : 0;
+  const printWidthMm = A4_WIDTH_MM - 2 * marginMm;
+  const printHeightMm = A4_HEIGHT_MM - 2 * marginMm;
+  const fullPageHeight = (printHeightMm / printWidthMm) * A4_WIDTH_PX;
+  const fitsOnePage = content.bottom <= fullPageHeight * FIT_ONE_PAGE_RATIO;
+  const pageHeight = fitsOnePage ? Math.max(content.bottom, fullPageHeight) : fullPageHeight;
+  const starts = getPageStarts(blocks, content.bottom, pageHeight);
+  const mmPerPx = Math.min(printWidthMm / A4_WIDTH_PX, printHeightMm / pageHeight);
 
-  let heightLeft = imgHeight;
-  let position = 0;
+  starts.forEach((start, i) => {
+    const height = Math.min((starts[i + 1] ?? start + pageHeight) - start, pageHeight);
+    const slice = document.createElement("canvas");
+    slice.width = canvas.width;
+    slice.height = Math.round(height * CAPTURE_SCALE);
+    const ctx = slice.getContext("2d")!;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, slice.width, slice.height);
+    ctx.drawImage(canvas, 0, -Math.round(start * CAPTURE_SCALE));
 
-  pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
-  heightLeft -= A4_HEIGHT_MM;
-
-  while (heightLeft > 1) {
-    position = heightLeft - imgHeight;
-    pdf.addPage();
-    pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
-    heightLeft -= A4_HEIGHT_MM;
-  }
+    if (i > 0) {
+      pdf.addPage();
+      pdf.setFontSize(8).setTextColor(100);
+      pdf.text(`Page ${i + 1} of ${starts.length}`, A4_WIDTH_MM - 8.5, marginMm + 6, {
+        align: "right",
+      });
+    }
+    const width = A4_WIDTH_PX * mmPerPx;
+    // PNG keeps solid brand colors; JPEG was washing blues toward white.
+    pdf.addImage(
+      slice.toDataURL("image/png"),
+      "PNG",
+      (A4_WIDTH_MM - width) / 2,
+      marginMm + (i > 0 ? NEXT_PAGE_MARGIN_PX * mmPerPx : 0),
+      width,
+      height * mmPerPx,
+    );
+  });
 
   return pdf.output("blob");
 }
@@ -266,6 +350,8 @@ async function renderHtmlToPdfBlob(html: string): Promise<Blob> {
   const iframe = document.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
   iframe.setAttribute("title", "Invoice PDF render");
+  // No allow-scripts: a bill is only ever drawn, so nothing inside it may run in the signed-in app.
+  iframe.setAttribute("sandbox", "allow-same-origin");
   // Keep in the viewport (not opacity:0 / off-screen) — off-screen capture often
   // composites as a faded white overlay in Chromium.
   Object.assign(iframe.style, {
@@ -284,6 +370,12 @@ async function renderHtmlToPdfBlob(html: string): Promise<Blob> {
   });
   document.body.appendChild(iframe);
 
+  // html2canvas measures text with an <img> in this page; Tailwind's `img { display: block }`
+  // skews that and prints every line too low.
+  const measureFix = document.createElement("style");
+  measureFix.textContent = "body > div > img { display: inline !important; }";
+  document.head.appendChild(measureFix);
+
   try {
     const doc = iframe.contentDocument!;
     doc.open();
@@ -298,8 +390,10 @@ async function renderHtmlToPdfBlob(html: string): Promise<Blob> {
 
     const root = (doc.querySelector(".bb-pdf-root") as HTMLElement | null) ?? doc.body;
 
+    const blocks = getUnbreakableBlocks(root);
+    const content = getContentBounds(root);
     const canvas = await html2canvas(root, {
-      scale: 2,
+      scale: CAPTURE_SCALE,
       useCORS: true,
       allowTaint: true,
       backgroundColor: "#ffffff",
@@ -314,8 +408,9 @@ async function renderHtmlToPdfBlob(html: string): Promise<Blob> {
       },
     });
 
-    return await canvasToA4Pdf(canvas);
+    return await canvasToA4Pdf(canvas, blocks, content);
   } finally {
+    measureFix.remove();
     try {
       document.body.removeChild(iframe);
     } catch {

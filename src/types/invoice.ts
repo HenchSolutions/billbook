@@ -131,7 +131,7 @@ export interface InvoiceMarkCommunicationResponse {
   };
   delivery: {
     channel: InvoiceCommunicationChannel | string;
-    outcome: "sent" | "already_recorded_today" | "failed";
+    outcome: "sent" | "already_recorded_today" | "failed" | "skipped_integration_pending";
     to?: string;
     message?: string;
   };
@@ -353,6 +353,8 @@ export interface InvoiceListResponse {
   pageSize: number;
   /** Total number of invoices (for pagination) */
   count: number;
+  /** Sums over every match, not just this page. Finalised bills, or the filtered status. */
+  totals: { billed: string; collected: string; outstanding: string; overdueCount: number };
 }
 
 /** Response data for GET /invoices/next-number (and /invoices/next). */

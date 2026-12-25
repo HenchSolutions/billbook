@@ -22,7 +22,7 @@ export const profileSchema = z
     pincode: z.string().trim().max(10).optional().or(z.literal("")),
     gstin: gstinString,
     pan: panString,
-    financialYearStart: z.coerce.number().min(1).max(12).default(4),
+    financialYearStart: z.coerce.number<number>().min(1).max(12).default(4),
     extraDetails: z.array(extraDetailSchema).optional().default([]),
     taxType: z.enum(["GST", "NON_GST"]).default("GST"),
     logoUrl: z.string().optional().nullable(),
@@ -37,11 +37,12 @@ export const profileSchema = z
       (data.pincode ?? "").trim() !== "";
     if (hasLocationDetail && street === "") {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["street"],
         message: "Address line 1 is required when pincode, area, city, or state is filled",
       });
     }
   });
 
+export type ProfileFormInput = z.input<typeof profileSchema>;
 export type ProfileForm = z.infer<typeof profileSchema>;

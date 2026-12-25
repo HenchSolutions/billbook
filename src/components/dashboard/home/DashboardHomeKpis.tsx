@@ -22,10 +22,10 @@ import { dashboardToNumber, resolveDashboardMarginDisplay } from "@/lib/business
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const MARGIN_HINT =
-  "Gross margin from finalized sale and purchase invoices (and expenses as returned by the API) for the selected scope: this month, all time, or a custom date range.";
+  "Sales minus what the sold goods cost you, as a share of sales. GST is left out.";
 
 const PROFIT_HINT =
-  "Profit for the selected scope per server rules; uses finalized invoices. Open Reports for registers and exports.";
+  "Sales minus what the sold goods cost you, minus expenses. GST is left out. Unsold stock is not counted, and items with no purchase price count as zero cost.";
 
 type KpiTone =
   | "today-sales"

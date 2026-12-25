@@ -1,32 +1,3 @@
-/** Business type options for profile. */
-export const BUSINESS_TYPES = [
-  { value: "retail", label: "Retail" },
-  { value: "services", label: "Services" },
-  { value: "manufacturing", label: "Manufacturing" },
-  { value: "wholesale", label: "Wholesale" },
-];
-
-/** Industry type options for profile. */
-export const INDUSTRY_TYPES = [
-  { value: "agriculture", label: "Agriculture" },
-  { value: "apparel", label: "Apparel" },
-  { value: "automotive", label: "Automotive" },
-  { value: "construction", label: "Construction" },
-  { value: "education", label: "Education" },
-  { value: "electronics", label: "Electronics" },
-  { value: "finance", label: "Finance" },
-  { value: "food", label: "Food & Beverage" },
-  { value: "healthcare", label: "Healthcare" },
-  { value: "hospitality", label: "Hospitality" },
-  { value: "it", label: "IT & Software" },
-  { value: "logistics", label: "Logistics" },
-  { value: "manufacturing", label: "Manufacturing" },
-  { value: "professional", label: "Professional Services" },
-  { value: "real-estate", label: "Real Estate" },
-  { value: "retail", label: "Retail" },
-  { value: "wholesale", label: "Wholesale" },
-];
-
 /** Registration type options for profile. */
 export const REGISTRATION_TYPES = [
   { value: "private", label: "Private Limited Company" },

@@ -33,7 +33,7 @@ import { showErrorToast, showSuccessToast } from "@/lib/ui/toast-helpers";
 import { maybeShowTrialExpiredToast } from "@/lib/business/trial";
 
 const schema = z.object({
-  invoiceId: z.coerce.number().min(1, "Select a document"),
+  invoiceId: z.coerce.number<number>().min(1, "Select a document"),
   amount: requiredPriceString,
   reason: optionalString,
 });

@@ -327,7 +327,7 @@ export function OutboundPaymentCreateForm() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-auto w-full justify-start gap-2 border-primary/20 bg-background/80 py-3 text-left font-medium text-primary shadow-sm hover:bg-primary/5 sm:w-auto"
+                  className="h-auto w-full justify-start gap-2 whitespace-normal border-primary/20 bg-background/80 py-3 text-left font-medium text-primary shadow-sm hover:bg-primary/5 sm:w-auto"
                   onClick={openPicker}
                 >
                   <FileText className="h-4 w-4 shrink-0" />

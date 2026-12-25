@@ -22,7 +22,7 @@ export const reportDashboard = {
   kpiPayouts: "Payment register",
   balanceReceivablesTitle: "Debt register",
   balanceReceivablesTooltip:
-    "Total amount customers and other parties owe you right now, from their running balances.",
+    "What customers owe you right now, including opening balances and less returns and advances. The Debt register lists unpaid bills only, so its total can differ.",
   balancePayablesTitle: "Payables register",
   balancePayablesTooltip:
     "Total amount you owe vendors and other parties right now, from their running balances.",
@@ -114,13 +114,13 @@ export const reportCreditNoteRegister = {
 } as const;
 
 export const reportInvoiceAging = {
-  title: "Invoice aging",
+  title: "Invoice ageing",
   description: "Unpaid sales invoices grouped by how long they have been open.",
-  loadError: "Failed to load invoice aging",
+  loadError: "Failed to load invoice ageing",
   csvFilename: "invoice-aging.csv",
   pdfFilename: "invoice-aging.pdf",
   xlsxFilename: "invoice-aging.xlsx",
-  navLabel: "Invoice aging",
+  navLabel: "Invoice ageing",
   /** Shown after the as-of date on the aging report body. */
   asOfLineOutstandingPrefix: "Total outstanding",
   chartTitle: "Outstanding by age",

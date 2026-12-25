@@ -128,7 +128,7 @@ export default function EditStockEntryDialog({
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label required>Selling Price</Label>
+            <Label required>Selling price</Label>
             <Input
               type="number"
               min="0"
@@ -172,7 +172,7 @@ export default function EditStockEntryDialog({
           {isStockItem && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label required>Purchase Date</Label>
+                <Label required>Purchase date</Label>
                 <Input
                   type="date"
                   value={purchaseDate}
@@ -180,7 +180,7 @@ export default function EditStockEntryDialog({
                 />
               </div>
               <div className="space-y-2">
-                <Label required>Purchase Price</Label>
+                <Label required>Purchase price</Label>
                 <Input
                   type="number"
                   min="0"

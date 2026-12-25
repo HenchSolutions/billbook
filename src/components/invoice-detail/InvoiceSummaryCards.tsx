@@ -29,7 +29,9 @@ export function InvoiceSummaryCards({
   const isFullyPaid = !isCancelled && balanceDueValue <= 0 && invoice.status === "FINAL";
   const showOverdueOnDates = Boolean(invoice.dueDate && invoice.isOverdue && !isCancelled);
   const purchaseBillMeta = isPurchaseVendorBillMetaType(invoice.invoiceType);
-  const invoiceDateLabel = "Invoice date";
+  const isReturn =
+    invoice.invoiceType === "SALE_RETURN" || invoice.invoiceType === "PURCHASE_RETURN";
+  const invoiceDateLabel = isReturn ? "Return date" : "Invoice date";
   const obn = invoice.originalBillNumber?.trim();
   const obd = invoice.originalBillDate;
   const ptd = invoice.paymentTermsDays;
@@ -58,8 +60,8 @@ export function InvoiceSummaryCards({
             </div>
           ) : null}
 
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
               <BusinessIdentity
                 name={businessName}
                 logoUrl={businessLogoUrl}
@@ -71,7 +73,9 @@ export function InvoiceSummaryCards({
                 <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   {typeLabel}
                 </p>
-                <h2 className="text-2xl font-bold tracking-tight">{invoice.invoiceNumber}</h2>
+                <h2 className="whitespace-nowrap text-2xl font-bold tracking-tight">
+                  {invoice.invoiceNumber}
+                </h2>
               </div>
             </div>
             <StatusBadge status={invoice.status} />
@@ -119,23 +123,25 @@ export function InvoiceSummaryCards({
                   <span className="font-medium tabular-nums">{ptd} days</span>
                 </div>
               ) : null}
-              <div>
-                <span className="text-muted-foreground">Due date </span>
-                <span
-                  className={cn(
-                    "font-medium",
-                    invoice.dueDate ? "" : "text-muted-foreground",
-                    showOverdueOnDates && "text-destructive",
-                  )}
-                >
-                  {invoice.dueDate ? formatDate(invoice.dueDate) : "-"}
-                </span>
-                {showOverdueOnDates && invoice.overdueDays && invoice.overdueDays > 0 && (
-                  <span className="ml-1 text-xs text-destructive">
-                    ({invoice.overdueDays}d overdue)
+              {isReturn ? null : (
+                <div>
+                  <span className="text-muted-foreground">Due date </span>
+                  <span
+                    className={cn(
+                      "font-medium",
+                      invoice.dueDate ? "" : "text-muted-foreground",
+                      showOverdueOnDates && "text-destructive",
+                    )}
+                  >
+                    {invoice.dueDate ? formatDate(invoice.dueDate) : "-"}
                   </span>
-                )}
-              </div>
+                  {showOverdueOnDates && invoice.overdueDays && invoice.overdueDays > 0 && (
+                    <span className="ml-1 text-xs text-destructive">
+                      ({invoice.overdueDays}d overdue)
+                    </span>
+                  )}
+                </div>
+              )}
               {invoice.financialYear && (
                 <div>
                   <span className="text-muted-foreground">FY </span>
@@ -149,19 +155,23 @@ export function InvoiceSummaryCards({
 
           <div className="flex flex-wrap justify-end gap-8">
             <div>
-              <p className="text-xs text-muted-foreground">Invoice total</p>
+              <p className="text-xs text-muted-foreground">
+                {isReturn ? "Return total" : "Invoice total"}
+              </p>
               <p className="text-2xl font-bold tabular-nums">
                 {formatCurrency(invoice.totalAmount)}
               </p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Paid</p>
+              <p className="text-xs text-muted-foreground">{isReturn ? "Refunded" : "Paid"}</p>
               <p className="text-base font-semibold tabular-nums text-status-paid">
                 {formatCurrency(invoice.paidAmount ?? "0")}
               </p>
             </div>
             <div>
-              <p className="text-xs text-muted-foreground">Balance due</p>
+              <p className="text-xs text-muted-foreground">
+                {isReturn ? "Left to refund" : "Balance due"}
+              </p>
               <p
                 className={cn(
                   "text-base font-semibold tabular-nums",
@@ -173,7 +183,9 @@ export function InvoiceSummaryCards({
                 {isCancelled
                   ? "Not owed (cancelled)"
                   : isFullyPaid
-                    ? "Paid in full"
+                    ? isReturn
+                      ? "Settled"
+                      : "Paid in full"
                     : formatCurrency(balanceDue)}
               </p>
             </div>

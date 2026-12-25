@@ -21,9 +21,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { usePartyBalance } from "@/hooks/use-parties";
 import { useCreateOutboundPayment } from "@/hooks/use-outbound-payments";
 import { PAYMENT_METHOD_OPTIONS } from "@/constants";
 import type { PaymentMethod } from "@/types/invoice";
+import { formatCurrency } from "@/lib/core/utils";
 import { requiredPriceString, optionalString } from "@/lib/core/validation-schemas";
 import { showErrorToast, showSuccessToast } from "@/lib/ui/toast-helpers";
 import { maybeShowTrialExpiredToast } from "@/lib/business/trial";
@@ -55,6 +57,10 @@ export default function SaleReturnRefundDialog({
 }: Props) {
   const mutation = useCreateOutboundPayment();
   const wasOpenRef = useRef(false);
+  // A customer who had not paid the whole bill is only owed what they paid beyond their dues.
+  const advance = usePartyBalance(open ? partyId : undefined).data?.advance;
+  const owedToCustomer = Math.min(Number(refundDue ?? 0), Number(advance ?? refundDue ?? 0));
+  const owedLessThanReturn = owedToCustomer < Number(refundDue ?? 0);
 
   const {
     register,
@@ -62,7 +68,7 @@ export default function SaleReturnRefundDialog({
     reset,
     setValue,
     watch,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, dirtyFields },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -85,6 +91,12 @@ export default function SaleReturnRefundDialog({
       });
     }
   }, [open, refundDue, reset]);
+
+  useEffect(() => {
+    if (open && owedLessThanReturn && !dirtyFields.amount) {
+      setValue("amount", owedToCustomer > 0 ? owedToCustomer.toFixed(2) : "");
+    }
+  }, [open, owedLessThanReturn, owedToCustomer, dirtyFields.amount, setValue]);
 
   const onSubmit = async (data: FormData) => {
     try {
@@ -116,10 +128,19 @@ export default function SaleReturnRefundDialog({
             <Label required>Amount</Label>
             <Input placeholder="0.00" {...register("amount")} aria-invalid={!!errors.amount} />
             {errors.amount && <FieldError>{errors.amount.message}</FieldError>}
+            {owedLessThanReturn ? (
+              <p className="text-xs leading-snug text-muted-foreground">
+                {owedToCustomer > 0
+                  ? `You owe this customer ${formatCurrency(owedToCustomer)}, because they had not paid for everything. `
+                  : "You owe this customer nothing, because they had not paid for these goods. "}
+                For the rest of the {formatCurrency(refundDue ?? "0")}, create a credit note and use
+                it on the unpaid bill.
+              </p>
+            ) : null}
           </div>
 
           <div className="space-y-2">
-            <Label>Payment Method</Label>
+            <Label>Payment method</Label>
             <Select
               value={watch("paymentMethod")}
               onValueChange={(v) => setValue("paymentMethod", v as PaymentMethod)}
@@ -138,7 +159,7 @@ export default function SaleReturnRefundDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>Reference Number</Label>
+            <Label>Reference number</Label>
             <Input placeholder="e.g. UPI / bank ref" {...register("referenceNumber")} />
           </div>
 

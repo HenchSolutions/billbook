@@ -8,7 +8,6 @@ export {
 export { useItems, useItem, useCreateItem, useUpdateItem } from "./use-items-core";
 export {
   useStockEntries,
-  useStockEntry,
   useStockEntriesByIds,
   useCreateStockEntry,
   useUpdateStockEntry,

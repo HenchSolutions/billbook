@@ -135,9 +135,14 @@ export function InvoiceTotalsSummary({
 
               {isReturnTotal && (
                 <p className="text-xs text-muted-foreground">
-                  Amount is based on return quantities and the same rates/discounts as on the sale
-                  line.
+                  Uses the same prices and discounts as the original bill.
                 </p>
+              )}
+              {isReturnTotal && showInvoiceDiscount && (
+                <div className="flex items-center justify-between gap-2 text-muted-foreground">
+                  <span>Bill discount</span>
+                  <span className="tabular-nums">−{formatCurrency(invoiceDiscount)}</span>
+                </div>
               )}
             </div>
 
@@ -153,7 +158,7 @@ export function InvoiceTotalsSummary({
                 </Label>
               </div>
               <div className="grid grid-cols-[1fr_120px] items-center gap-2">
-                <span className="text-muted-foreground">Round Off / Discount</span>
+                <span className="text-muted-foreground">Round off / discount</span>
                 <div className="flex items-center justify-end gap-1.5">
                   <span
                     className="min-w-[0.65rem] text-right tabular-nums text-muted-foreground"
@@ -200,7 +205,7 @@ export function InvoiceTotalsSummary({
 
               <div className="my-2 border-t" />
               <div className="flex items-center justify-between text-base font-semibold">
-                <span>{isReturnTotal ? "Total return amount" : "Payable Amount"}</span>
+                <span>{isReturnTotal ? "Total return amount" : "Payable amount"}</span>
                 <span className="tabular-nums">{formatCurrency(grandTotal)}</span>
               </div>
             </div>

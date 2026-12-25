@@ -170,6 +170,8 @@ export const rr = {
   th: "data-table-th whitespace-nowrap text-xs uppercase tracking-wide",
   thRight: "data-table-th data-table-col-numeric whitespace-nowrap text-xs uppercase tracking-wide",
   td: "data-table-td align-middle text-foreground",
+  /** Customer or vendor name: a long one must not push the amounts off the screen. */
+  tdName: "data-table-td max-w-[16rem] truncate align-middle text-foreground",
   tdMuted: "data-table-td whitespace-nowrap align-middle text-sm text-muted-foreground",
   tdRight: "data-table-td data-table-col-numeric align-middle text-foreground",
   tdRightMuted: "data-table-td data-table-col-numeric align-middle text-muted-foreground",

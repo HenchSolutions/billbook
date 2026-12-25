@@ -156,7 +156,9 @@ export default function CreditNoteRegisterPage() {
                       <td className={rr.td}>
                         <StatusBadge status={cnRow.status} />
                       </td>
-                      <td className={rr.td}>{cnRow.partyName ?? "-"}</td>
+                      <td className={rr.tdName} title={cnRow.partyName ?? undefined}>
+                        {cnRow.partyName ?? "-"}
+                      </td>
                       <td className={rr.td}>
                         {cnRow.invoiceId ? (
                           <LinkedInvoiceLink

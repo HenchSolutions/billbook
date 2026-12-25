@@ -168,7 +168,9 @@ export default function PayoutRegisterPage() {
                         <span className="financial-id font-medium">{payoutDisplayNumber(p)}</span>
                       </td>
                       <td className={rr.td}>{payoutCategoryLabel(p)}</td>
-                      <td className={rr.td}>{p.partyName ?? p.payeeName ?? "-"}</td>
+                      <td className={rr.tdName} title={p.partyName ?? p.payeeName ?? undefined}>
+                        {p.partyName ?? p.payeeName ?? "-"}
+                      </td>
                       <td className={rr.td}>
                         {p.invoiceId ? (
                           <Link

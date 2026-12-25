@@ -6,6 +6,7 @@ export interface BalanceSummary {
 
 export interface LedgerEntry {
   entryDate?: string;
+  documentNumber?: string | null;
   createdAt?: string;
   entryType: string;
   debitAmount?: string;

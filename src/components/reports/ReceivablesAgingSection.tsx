@@ -173,9 +173,10 @@ function AgingRow({ line }: { line: ReceivablesAgingLine }) {
         <Link href={`/invoices/${line.invoiceId}`} className={rr.link}>
           {line.invoiceNumber}
         </Link>
-        <span className="ml-2 text-xs text-muted-foreground">{line.invoiceType}</span>
       </td>
-      <td className={rr.td}>{line.partyName}</td>
+      <td className={rr.tdName} title={line.partyName}>
+        {line.partyName}
+      </td>
       <td className={rr.td}>
         <Badge variant="outline" className="font-normal">
           {receivablesAgingBucketDisplay[line.agingBucket]}

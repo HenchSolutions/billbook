@@ -25,11 +25,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import PartyDialog from "@/components/dialogs/PartyDialog";
+import { DateField } from "@/components/invoices/invoice-create/DateField";
 import { PartyAutocomplete } from "@/components/invoices/PartyAutocomplete";
+import { useParty } from "@/hooks/use-parties";
 import { useCreateReceipt } from "@/hooks/use-receipts";
 import { PAYMENT_METHOD_OPTIONS } from "@/constants";
 import type { PaymentMethod } from "@/types/invoice";
 import type { Party } from "@/types/party";
+import { toISODateString } from "@/lib/core/date";
 import { requiredPriceString, optionalString } from "@/lib/core/validation-schemas";
 import { showErrorToast, showSuccessToast } from "@/lib/ui/toast-helpers";
 import { maybeShowTrialExpiredToast } from "@/lib/business/trial";
@@ -51,15 +54,19 @@ type FormData = z.infer<typeof schema>;
 interface NewReceiptDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Customer to start with, e.g. when opened from their account. */
+  initialPartyId?: number;
 }
 
-export function NewReceiptDialog({ open, onOpenChange }: NewReceiptDialogProps) {
+export function NewReceiptDialog({ open, onOpenChange, initialPartyId }: NewReceiptDialogProps) {
   const [party, setParty] = useState<Party | null>(null);
+  const [receivedOn, setReceivedOn] = useState(() => toISODateString(new Date()));
   const [partyError, setPartyError] = useState(false);
   const [partyDialogOpen, setPartyDialogOpen] = useState(false);
   const [pendingPartyName, setPendingPartyName] = useState("");
 
   const createReceipt = useCreateReceipt();
+  const initialParty = useParty(initialPartyId, { enabled: open }).data;
 
   const {
     register,
@@ -85,6 +92,7 @@ export function NewReceiptDialog({ open, onOpenChange }: NewReceiptDialogProps) 
       return;
     }
     setParty(null);
+    setReceivedOn(toISODateString(new Date()));
     setPartyError(false);
     setPartyDialogOpen(false);
     setPendingPartyName("");
@@ -95,6 +103,10 @@ export function NewReceiptDialog({ open, onOpenChange }: NewReceiptDialogProps) 
       notes: "",
     });
   }, [open, reset]);
+
+  useEffect(() => {
+    if (open && initialParty) setParty(initialParty);
+  }, [open, initialParty]);
 
   const handleClose = (next: boolean) => {
     if (!next) {
@@ -117,6 +129,10 @@ export function NewReceiptDialog({ open, onOpenChange }: NewReceiptDialogProps) 
         paymentMethod: data.paymentMethod as PaymentMethod,
         referenceNumber: data.referenceNumber || undefined,
         notes: data.notes || undefined,
+        receivedAt:
+          receivedOn === toISODateString(new Date())
+            ? undefined
+            : new Date(`${receivedOn}T12:00`).toISOString(),
       });
       showSuccessToast("Receipt created");
       handleClose(false);
@@ -201,6 +217,14 @@ export function NewReceiptDialog({ open, onOpenChange }: NewReceiptDialogProps) 
                 </Select>
               </div>
             </div>
+
+            <DateField
+              label="Received on"
+              value={receivedOn}
+              onChange={setReceivedOn}
+              maxDate={toISODateString(new Date())}
+              required
+            />
 
             <div className="space-y-2">
               <Label>Reference number</Label>

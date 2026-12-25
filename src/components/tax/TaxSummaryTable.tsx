@@ -1,34 +1,19 @@
 import { DataTableRoot } from "@/components/ui/data-table";
-import { formatMonthYear } from "@/lib/core/utils";
+import { formatCurrency, formatMonthYear } from "@/lib/core/utils";
+import type { GSTMonthRow, GSTTotals } from "@/types/tax";
 
-interface MonthlyTaxRow {
-  month: string;
-  cgst: string;
-  sgst: string;
-  igst: string;
-  totalTax: string;
-  totalAmount: string;
-  invoiceCount?: number;
+interface TaxSummaryTableProps extends GSTTotals {
+  monthlyBreakdown: GSTMonthRow[];
 }
 
-interface TaxSummaryTableProps {
-  rows: MonthlyTaxRow[];
-  totalCgst?: string;
-  totalSgst?: string;
-  totalIgst?: string;
-  totalTax: string;
-  totalAmount: string;
-  invoiceCount: number;
-}
+const sumOf = (rows: GSTMonthRow[], key: "totalTax" | "totalAmount" | "invoiceCount") =>
+  rows.reduce((sum, r) => sum + Number(r[key] ?? 0), 0);
 
 export function TaxSummaryTable({
-  rows,
+  monthlyBreakdown: rows,
   totalCgst,
   totalSgst,
   totalIgst,
-  totalTax,
-  totalAmount,
-  invoiceCount,
 }: TaxSummaryTableProps) {
   return (
     <DataTableRoot density="default">
@@ -51,16 +36,20 @@ export function TaxSummaryTable({
                 {formatMonthYear(row.month)}
               </td>
               <td className="data-table-td data-table-col-numeric hidden md:table-cell">
-                ₹{row.cgst}
+                {formatCurrency(row.cgst)}
               </td>
               <td className="data-table-td data-table-col-numeric hidden md:table-cell">
-                ₹{row.sgst}
+                {formatCurrency(row.sgst)}
               </td>
               <td className="data-table-td data-table-col-numeric hidden md:table-cell">
-                ₹{row.igst}
+                {formatCurrency(row.igst)}
               </td>
-              <td className="data-table-td data-table-col-numeric font-medium">₹{row.totalTax}</td>
-              <td className="data-table-td data-table-col-numeric">₹{row.totalAmount}</td>
+              <td className="data-table-td data-table-col-numeric font-medium">
+                {formatCurrency(row.totalTax)}
+              </td>
+              <td className="data-table-td data-table-col-numeric">
+                {formatCurrency(row.totalAmount)}
+              </td>
               <td className="data-table-td data-table-col-numeric sm:px-6">{row.invoiceCount}</td>
             </tr>
           ))}
@@ -69,17 +58,23 @@ export function TaxSummaryTable({
           <tr className="bg-muted/30 font-medium">
             <td className="data-table-td px-4 sm:px-6">Total</td>
             <td className="data-table-td data-table-col-numeric hidden md:table-cell">
-              ₹{totalCgst ?? "0"}
+              {formatCurrency(totalCgst)}
             </td>
             <td className="data-table-td data-table-col-numeric hidden md:table-cell">
-              ₹{totalSgst ?? "0"}
+              {formatCurrency(totalSgst)}
             </td>
             <td className="data-table-td data-table-col-numeric hidden md:table-cell">
-              ₹{totalIgst ?? "0"}
+              {formatCurrency(totalIgst)}
             </td>
-            <td className="data-table-td data-table-col-numeric">₹{totalTax}</td>
-            <td className="data-table-td data-table-col-numeric">₹{totalAmount}</td>
-            <td className="data-table-td data-table-col-numeric sm:px-6">{invoiceCount}</td>
+            <td className="data-table-td data-table-col-numeric">
+              {formatCurrency(sumOf(rows, "totalTax"))}
+            </td>
+            <td className="data-table-td data-table-col-numeric">
+              {formatCurrency(sumOf(rows, "totalAmount"))}
+            </td>
+            <td className="data-table-td data-table-col-numeric sm:px-6">
+              {sumOf(rows, "invoiceCount")}
+            </td>
           </tr>
         </tfoot>
       </table>

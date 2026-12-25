@@ -23,11 +23,12 @@ describe("validation schemas", () => {
     expect(ok(unsignedPriceString, "100")).toBeTruthy();
     expect(ok(unsignedPriceString, "-1")).toBeFalsy();
   });
-  test("gstinString is empty or 15 uppercase alphanumerics", () => {
+  test("gstinString is empty or a well-formed uppercase GSTIN", () => {
     expect(ok(gstinString, "")).toBeTruthy();
     expect(ok(gstinString, "27AAPFU0939F1ZV")).toBeTruthy();
     expect(ok(gstinString, "27aapfu0939f1zv")).toBeFalsy();
     expect(ok(gstinString, "27AAPFU0939F1Z")).toBeFalsy();
+    expect(ok(gstinString, "NOTAGSTIN12345Z")).toBeFalsy();
   });
   test("phone is empty or exactly 10 digits", () => {
     expect(ok(optionalPhone10, "")).toBeTruthy();

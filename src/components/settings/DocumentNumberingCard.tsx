@@ -21,6 +21,7 @@ import { Separator } from "@/components/ui/separator";
 import { useBusinessSettings, useUpdateBusinessSettings } from "@/hooks/use-business-settings";
 import { usePermissions } from "@/hooks/use-permissions";
 import { P } from "@/constants/permissions";
+import { cn } from "@/lib/core/utils";
 import { showErrorToast, showSuccessToast } from "@/lib/ui/toast-helpers";
 import type {
   BusinessSettingsData,
@@ -427,6 +428,7 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
                           >
                             <iframe
                               title={`${optionLabel} preview`}
+                              sandbox=""
                               srcDoc={previewHtml}
                               className="origin-top-left"
                               style={{
@@ -818,7 +820,12 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
           Only the business <strong>owner</strong> can change document numbering.
         </p>
       ) : (
-        <div className="sticky bottom-20 z-10 flex flex-wrap items-center gap-2 rounded-lg border border-border/60 bg-background/95 p-3 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/80 md:bottom-3">
+        <div
+          className={cn(
+            "flex flex-wrap items-center gap-2 rounded-lg border border-border/60 bg-background/95 p-3",
+            changedCount > 0 && "sticky bottom-20 z-10 shadow-sm md:bottom-3",
+          )}
+        >
           <Button
             type="button"
             variant="outline"
@@ -858,6 +865,7 @@ export function DocumentNumberingCard({ embedded = false }: DocumentNumberingCar
           <div className="overflow-hidden rounded-md bg-muted/15">
             <iframe
               title={`${templatePreviewModal.title} large preview`}
+              sandbox=""
               srcDoc={templatePreviewModal.html}
               className="h-[min(70dvh,78vh)] min-h-64 w-full sm:min-h-[540px]"
             />

@@ -61,7 +61,7 @@ const optionalName = z.string().max(100, "Max 100 characters").optional().or(z.l
 const addStaffSchema = z
   .object({
     email: z.string().trim().email("Enter a valid email").max(255),
-    roleGroupId: z.coerce.number().int().positive("Choose a role group"),
+    roleGroupId: z.coerce.number<number>().int().positive("Choose a role group"),
     firstName: optionalName,
     lastName: optionalName,
     password: z.string().optional().or(z.literal("")),

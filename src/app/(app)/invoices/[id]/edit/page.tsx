@@ -62,7 +62,7 @@ export default function EditDraftInvoicePage() {
           <p className="font-medium text-foreground">This invoice can&apos;t be edited here.</p>
           <p className="mt-1 text-muted-foreground">
             Only <strong>draft</strong> invoices can be changed. This one is{" "}
-            <strong>{inv.status}</strong>. Finalized or cancelled invoices must be adjusted with
+            <strong>{inv.status}</strong>. Finalised or cancelled invoices must be adjusted with
             credit notes or other workflows.
           </p>
         </div>
