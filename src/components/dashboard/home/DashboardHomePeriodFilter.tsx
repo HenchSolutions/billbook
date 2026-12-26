@@ -30,9 +30,14 @@ export function DashboardHomePeriodFilter({
   }, [periodMode]);
 
   return (
-    <div className="flex w-fit max-w-full flex-wrap items-center gap-1 rounded-lg border border-border/60 bg-muted/40 p-0.5">
+    <div
+      role="group"
+      aria-label="Period"
+      className="flex w-fit max-w-full flex-wrap items-center gap-1 rounded-lg border border-border/60 bg-muted/40 p-0.5"
+    >
       <button
         type="button"
+        aria-pressed={periodMode === "monthly"}
         onClick={() => {
           setRangePopoverOpen(false);
           onPeriodModeChange("monthly");
@@ -48,6 +53,7 @@ export function DashboardHomePeriodFilter({
       </button>
       <button
         type="button"
+        aria-pressed={periodMode === "overall"}
         onClick={() => {
           setRangePopoverOpen(false);
           onPeriodModeChange("overall");

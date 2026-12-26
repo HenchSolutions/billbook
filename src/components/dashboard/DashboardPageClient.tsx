@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import ErrorBanner from "@/components/ErrorBanner";
 import DashboardSkeleton from "@/components/skeletons/DashboardSkeleton";
+import { cn } from "@/lib/core/utils";
 import { EMPTY_DASHBOARD } from "@/lib/business/dashboard";
 import { getDashboardCustomRangeSeedIso } from "@/lib/business/dashboard-home";
 import { useDashboard } from "@/hooks/use-business";
@@ -80,6 +81,7 @@ export default function DashboardPageClient() {
   const {
     data: dashboard,
     isPending,
+    isPlaceholderData,
     error,
   } = useDashboard(dashboardParams, {
     enabled: fetchEnabled,
@@ -99,6 +101,9 @@ export default function DashboardPageClient() {
   }, [periodMode, customRange.isValid, dashboard]);
 
   const showSkeleton = isPending && fetchEnabled;
+  /** Figures on screen still belong to the previous period. */
+  const isSwitchingPeriod = isPlaceholderData && fetchEnabled;
+  const figuresClass = cn("transition-opacity", isSwitchingPeriod && "opacity-50");
 
   if (showSkeleton) {
     return <DashboardSkeleton />;
@@ -141,12 +146,16 @@ export default function DashboardPageClient() {
               error: customRange.error,
             }}
           />
-          <DashboardHomeKpis dashboard={displayDashboard} periodMode={periodMode} />
+          <div className={figuresClass} aria-busy={isSwitchingPeriod}>
+            <DashboardHomeKpis dashboard={displayDashboard} periodMode={periodMode} />
+          </div>
         </div>
-        <DashboardHomeSalesPurchaseChart dashboard={displayDashboard} periodMode={periodMode} />
-        <DashboardHomeReceivablesPayables dashboard={displayDashboard} />
-        <DashboardHomeStockPulse dashboard={displayDashboard} />
-        <DashboardHomeLedgerTable dashboard={displayDashboard} />
+        <div className={cn("space-y-5 lg:space-y-6", figuresClass)} aria-busy={isSwitchingPeriod}>
+          <DashboardHomeSalesPurchaseChart dashboard={displayDashboard} periodMode={periodMode} />
+          <DashboardHomeReceivablesPayables dashboard={displayDashboard} />
+          <DashboardHomeStockPulse dashboard={displayDashboard} />
+          <DashboardHomeLedgerTable dashboard={displayDashboard} />
+        </div>
       </div>
     </div>
   );

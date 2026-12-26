@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api";
 import { ApiClientError } from "@/api/error";
 import { invalidateQueryKeys } from "@/lib/query/invalidate";
@@ -52,6 +52,8 @@ export function useDashboard(
   return useQuery({
     queryKey: queryKeys.business.dashboard(params),
     enabled,
+    // Without this the page falls back to its skeleton on every period change, closing the date picker.
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const sp = new URLSearchParams();
       if (params.filter === "custom") {

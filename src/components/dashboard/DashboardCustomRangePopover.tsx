@@ -3,6 +3,7 @@
 import { Calendar } from "lucide-react";
 import DateRangePicker from "@/components/DateRangePicker";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { formatAppDateOnlyFromYmd } from "@/lib/core/date";
 import { cn } from "@/lib/core/utils";
 import { MAX_REPORT_DATE_RANGE_MONTHS } from "@/constants";
 
@@ -39,6 +40,12 @@ export function DashboardCustomRangePopover({
   align = "end",
   triggerClassName,
 }: DashboardCustomRangePopoverProps) {
+  const { startDate, endDate, error } = customRange;
+  const label =
+    isCustomPeriod && startDate && endDate && !error
+      ? `${formatAppDateOnlyFromYmd(startDate)} – ${formatAppDateOnlyFromYmd(endDate)}`
+      : "Custom range";
+
   return (
     <Popover
       open={open}
@@ -53,19 +60,21 @@ export function DashboardCustomRangePopover({
       <PopoverTrigger asChild>
         <button
           type="button"
-          title="Choose date range"
-          aria-label="Open calendar to choose start and end dates"
+          title="Choose start and end dates"
+          aria-pressed={isCustomPeriod}
           aria-expanded={open}
           aria-haspopup="dialog"
           className={cn(
-            "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors",
-            "hover:bg-muted/80 hover:text-foreground",
+            "inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-            isCustomPeriod ? "bg-card text-foreground shadow-sm ring-1 ring-border/70" : "",
+            isCustomPeriod
+              ? "bg-card text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground",
             triggerClassName,
           )}
         >
-          <Calendar className="h-4 w-4" aria-hidden />
+          <Calendar className="h-3.5 w-3.5" aria-hidden />
+          {label}
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-[min(calc(100vw-2rem),380px)] p-3 sm:w-auto" align={align}>
