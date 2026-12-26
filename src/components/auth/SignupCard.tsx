@@ -335,6 +335,26 @@ export default function SignupCard({ redirectTo, onRequestLogin }: SignupCardPro
             {otpRequested ? "Verify OTP & Create account" : "Send OTP"}
           </Button>
 
+          <p className="text-center text-xs text-muted-foreground">
+            By creating an account, you agree to our{" "}
+            <Link
+              href="/terms"
+              target="_blank"
+              className="font-medium text-primary underline underline-offset-4"
+            >
+              terms of use
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/privacy"
+              target="_blank"
+              className="font-medium text-primary underline underline-offset-4"
+            >
+              privacy policy
+            </Link>
+            .
+          </p>
+
           <div className="text-center text-sm text-muted-foreground">
             Already have an account?{" "}
             {onRequestLogin ? (

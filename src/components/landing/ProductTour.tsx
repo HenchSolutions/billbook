@@ -77,7 +77,7 @@ const STOPS: {
     active: "Reports",
     screen: <ScreenGst />,
     callouts: [
-      { label: "INV-000047 · CGST + SGST", value: "₹360.00" },
+      { label: "INV-000047 · CGST + SGST", value: "₹160.00" },
       { label: "Total tax · October", value: "₹57,880.00" },
     ],
   },

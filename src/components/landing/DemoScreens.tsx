@@ -124,7 +124,7 @@ const td = "data-table-td";
 const INVOICES = [
   ["INV-000047", "Mehta Hardware", "30 Oct", "₹3,360.00"],
   ["INV-000046", "Kulkarni Stores", "29 Oct", "₹12,480.00"],
-  ["INV-000045", "Joshi & Sons", "28 Oct", "₹6,210.00"],
+  ["INV-000045", "Mehta Hardware", "28 Oct", "₹6,210.00"],
   ["INV-000044", "Rane Traders", "27 Oct", "₹880.00"],
   ["INV-000043", "Patil Agencies", "26 Oct", "₹21,300.00"],
 ];
@@ -167,7 +167,7 @@ export function ScreenSettledInvoices() {
   const settled = [
     ["INV-000047", "Mehta Hardware", "₹3,360.00", "₹0.00", "PAID"],
     ["INV-000046", "Kulkarni Stores", "₹12,480.00", "₹4,480.00", "PARTIAL"],
-    ["INV-000045", "Joshi & Sons", "₹6,210.00", "₹0.00", "PAID"],
+    ["INV-000045", "Mehta Hardware", "₹6,210.00", "₹0.00", "PAID"],
     ["INV-000044", "Rane Traders", "₹880.00", "₹880.00", "OVERDUE"],
     ["INV-000043", "Patil Agencies", "₹21,300.00", "₹0.00", "PAID"],
   ];
@@ -180,7 +180,7 @@ export function ScreenSettledInvoices() {
         <span className="min-w-0 truncate">
           <span className="financial-id">REC-000031</span> recorded, allocated to 2 invoices
         </span>
-        <span className="shrink-0 font-semibold tabular-nums">₹16,350.00</span>
+        <span className="shrink-0 font-semibold tabular-nums">₹9,570.00</span>
       </div>
       <Table>
         <thead>
@@ -263,7 +263,7 @@ export function ScreenRegister() {
   const lines = [
     ["30 Oct", "INV-000047", "Mehta Hardware", "₹3,360.00"],
     ["29 Oct", "INV-000046", "Kulkarni Stores", "₹12,480.00"],
-    ["28 Oct", "INV-000045", "Joshi & Sons", "₹6,210.00"],
+    ["28 Oct", "INV-000045", "Mehta Hardware", "₹6,210.00"],
   ];
   return (
     <div className="space-y-4">

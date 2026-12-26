@@ -53,15 +53,21 @@ export function marketingContactEmail(): string {
 
 /**
  * Operator details shown on /terms and /privacy.
- * shortcut: bracketed values are placeholders; fill them in (and have the pages reviewed) before launch.
+ * shortcut: empty values are left out of the pages; fill them in (and have the pages reviewed) before launch.
  */
 export const legalConfig = {
   operator: "Hench Solutions",
-  legalName: "[Registered legal name of Hench Solutions]",
-  registeredAddress: "[Registered office address]",
-  grievanceOfficer: "[Name of grievance officer]",
-  courtsCity: "[City]",
+  legalName: "",
+  registeredAddress: "",
+  grievanceOfficer: "",
+  courtsCity: "",
   /** How long data is kept after an account is closed; confirm this matches real practice. */
   deletionAfterClosure: "90 days",
-  lastUpdated: "13 November 2026",
+  lastUpdated: "26 December 2026",
 };
+
+/** "Hench Solutions (registered name, address)", without the brackets until those are known. */
+export function legalOperator(): string {
+  const details = [legalConfig.legalName, legalConfig.registeredAddress].filter(Boolean).join(", ");
+  return details ? `${legalConfig.operator} (${details})` : legalConfig.operator;
+}

@@ -29,8 +29,8 @@ export default function ContactPage() {
             Let&apos;s talk
           </h1>
           <p className="mt-4 max-w-xl text-pretty text-muted-foreground">
-            Product questions, rollout support, or a walkthrough of Reports and GST / Tax. Send a
-            note and we&apos;ll respond from the address below.
+            Ask about the product, get help setting up, or book a walkthrough. Email us and
+            we&apos;ll write back.
           </p>
         </div>
       </div>
@@ -40,8 +40,8 @@ export default function ContactPage() {
           <h2 className="text-lg font-semibold text-foreground">Before you write</h2>
           <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
             <li>
-              Already have an account? Billing and access for your workspace are usually fastest
-              through your organisation&apos;s admin.
+              Already have an account? For access to a page or a role change, ask the owner of your
+              business first; they can change it straight away.
             </li>
             <li>
               Exploring the product? Start free. The app matches what you see on the{" "}
@@ -72,8 +72,8 @@ export default function ContactPage() {
             </CardHeader>
             <CardContent className="space-y-6 p-6 sm:p-8">
               <p className="text-sm text-muted-foreground">
-                Use your work email and a short context (company size, current tools, what you want
-                to validate). We read every message.
+                Tell us what your business does and what you need help with. If you already use
+                BillBook, include your organisation code. Never send us your password.
               </p>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <Button asChild size="lg" className="w-full sm:w-auto">

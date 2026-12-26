@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { PublicMarketingShell } from "@/components/landing/PublicMarketingShell";
-import { legalConfig, marketingContactEmail, siteConfig } from "@/lib/site/site-config";
+import {
+  legalConfig,
+  legalOperator,
+  marketingContactEmail,
+  siteConfig,
+} from "@/lib/site/site-config";
 import { publicPageMetadata } from "@/lib/site/seo-metadata";
 
 export const metadata: Metadata = publicPageMetadata({
@@ -23,7 +28,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default function TermsPage() {
   const email = marketingContactEmail();
   const name = siteConfig.name;
-  const { operator, legalName, registeredAddress, courtsCity, lastUpdated } = legalConfig;
+  const { courtsCity, lastUpdated } = legalConfig;
 
   return (
     <PublicMarketingShell>
@@ -34,10 +39,10 @@ export default function TermsPage() {
         <div className="mt-10 space-y-10 text-sm leading-relaxed text-muted-foreground">
           <section className="space-y-3">
             <p>
-              {name} is GST billing software run by {operator} ({legalName}, {registeredAddress}),
-              referred to here as “we” or “us”. These terms apply when you or anyone in your team
-              uses the {name} website or app. By creating an account or signing in, you agree to
-              them on behalf of your business.
+              {name} is GST billing software run by {legalOperator()}, referred to here as “we” or
+              “us”. These terms apply when you or anyone in your team uses the {name} website or
+              app. By creating an account or signing in, you agree to them on behalf of your
+              business.
             </p>
           </section>
 
@@ -127,7 +132,8 @@ export default function TermsPage() {
           <Section title="Law and disputes">
             <p>
               These terms are governed by the laws of India. If a dispute cannot be settled by
-              talking to us first, the courts at {courtsCity} have jurisdiction.
+              talking to us first, the courts {courtsCity ? `at ${courtsCity}` : "in India"} have
+              jurisdiction.
             </p>
           </Section>
 

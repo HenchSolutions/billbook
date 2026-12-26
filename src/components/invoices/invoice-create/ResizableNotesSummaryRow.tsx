@@ -79,7 +79,7 @@ export function ResizableNotesSummaryRow({ notes, summary }: ResizableNotesSumma
     <div className={cn("flex gap-4", isLg ? "flex-row items-start" : "flex-col")}>
       <div
         className={cn(
-          "min-w-0 shrink-0",
+          "min-w-0",
           isLg && "min-w-[200px] max-w-[min(55vw,720px)]",
           !isLg && "w-full",
         )}
@@ -107,7 +107,9 @@ export function ResizableNotesSummaryRow({ notes, summary }: ResizableNotesSumma
         </button>
       )}
 
-      <div className={cn("min-w-0", isLg ? "flex flex-1 justify-end" : "w-full")}>{summary}</div>
+      <div className={cn("min-w-0", isLg ? "flex min-w-fit flex-1 justify-end" : "w-full")}>
+        {summary}
+      </div>
     </div>
   );
 }

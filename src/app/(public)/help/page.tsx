@@ -23,7 +23,7 @@ export const metadata: Metadata = publicPageMetadata({
 const LINKS = [
   {
     title: "Interactive feature tour",
-    desc: "Scroll the home page tabs for invoices, stock, reports, and GST / Tax. They mirror the product.",
+    desc: "Step through invoices, receipts, stock, ledgers, registers and GST on the home page.",
     href: "/#features",
     icon: LayoutGrid,
     cta: "Open features",
@@ -36,15 +36,15 @@ const LINKS = [
     cta: "Read FAQ",
   },
   {
-    title: "What’s included",
-    desc: "Invoices, stock, reports, GST / Tax, and exports, same modules as in the app sidebar.",
-    href: "/#features",
+    title: "Try a bill",
+    desc: "Fill in a sample GST bill on the home page and see what it adds to your books.",
+    href: "/#try",
     icon: BookOpen,
-    cta: "See features",
+    cta: "Try it",
   },
   {
     title: "Contact the team",
-    desc: "Email us for demos, partnerships, or deployment questions.",
+    desc: "Email us for a walkthrough, help setting up, or a problem you can’t solve.",
     href: "/contact",
     icon: MessageCircle,
     cta: "Contact",
@@ -105,9 +105,8 @@ export default function HelpPage() {
         <Card className="mt-12 border-dashed bg-muted/15">
           <CardContent className="p-6 text-sm text-muted-foreground sm:p-8">
             <p>
-              Signed-in users: use <strong className="text-foreground">Settings</strong> and your
-              workspace admin for account-specific issues. This help centre is for public
-              orientation and sales questions.
+              Already using BillBook? If a page says you don’t have access, ask the owner of your
+              business to change your role. For anything else, contact the team.
             </p>
           </CardContent>
         </Card>

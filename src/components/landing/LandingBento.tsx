@@ -83,7 +83,7 @@ const BOOKS = [
 
 /** One bill on the left, beams carrying it into each book on the right. */
 function Beams() {
-  const ys = [30, 75, 120, 165, 210];
+  const ys = [24, 72, 120, 168, 216];
   return (
     <div className="relative h-full min-h-[15rem]">
       <svg
@@ -117,14 +117,14 @@ function Beams() {
           );
         })}
       </svg>
-      <div className="absolute left-0 top-1/2 w-[30%] -translate-y-1/2 rounded-xl border border-primary-foreground/15 bg-primary-foreground/[0.06] p-3 backdrop-blur">
+      <div className="absolute left-0 top-1/2 w-[30%] -translate-y-1/2 rounded-xl border border-primary-foreground/15 bg-primary-foreground/[0.06] p-2 backdrop-blur sm:p-3">
         <ReceiptIndianRupee className="h-5 w-5 text-accent" />
         <p className="mt-2 font-mono text-[10px] text-primary-foreground/70 sm:text-xs">
           INV-000047
         </p>
-        <p className="font-mono text-sm font-semibold sm:text-base">₹3,360.00</p>
+        <p className="font-mono text-[11px] font-semibold sm:text-base">₹3,360.00</p>
       </div>
-      <ul className="absolute inset-y-0 right-0 flex w-[32%] flex-col justify-between py-1">
+      <ul className="absolute inset-y-0 right-0 grid w-[32%] grid-rows-5 items-center">
         {BOOKS.map((b, i) => (
           <li
             key={b.label}
@@ -146,9 +146,9 @@ function GstSplit() {
   return (
     <div className="flex h-full flex-col justify-center gap-3">
       {[
-        ["Taxable value", "₹3,000.00", "100%", "bg-primary"],
-        ["CGST 6%", "₹180.00", "36%", "bg-accent"],
-        ["SGST 6%", "₹180.00", "36%", "bg-accent/60"],
+        ["Taxable value", "₹3,200.00", "100%", "bg-primary"],
+        ["CGST 2.5%", "₹80.00", "36%", "bg-accent"],
+        ["SGST 2.5%", "₹80.00", "36%", "bg-accent/60"],
       ].map(([label, amount, width, colour], i) => (
         <div key={label}>
           <div className="flex justify-between text-xs">

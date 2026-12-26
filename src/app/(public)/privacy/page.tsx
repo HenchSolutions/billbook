@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { PublicMarketingShell } from "@/components/landing/PublicMarketingShell";
-import { legalConfig, marketingContactEmail, siteConfig } from "@/lib/site/site-config";
+import {
+  legalConfig,
+  legalOperator,
+  marketingContactEmail,
+  siteConfig,
+} from "@/lib/site/site-config";
 import { publicPageMetadata } from "@/lib/site/seo-metadata";
 
 export const metadata: Metadata = publicPageMetadata({
@@ -23,14 +28,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export default function PrivacyPage() {
   const email = marketingContactEmail();
   const name = siteConfig.name;
-  const {
-    operator,
-    legalName,
-    registeredAddress,
-    grievanceOfficer,
-    deletionAfterClosure,
-    lastUpdated,
-  } = legalConfig;
+  const { grievanceOfficer, deletionAfterClosure, lastUpdated } = legalConfig;
   const mail = (
     <a className="font-medium text-primary hover:underline" href={`mailto:${email}`}>
       {email}
@@ -46,9 +44,9 @@ export default function PrivacyPage() {
         <div className="mt-10 space-y-10 text-sm leading-relaxed text-muted-foreground">
           <section className="space-y-3">
             <p>
-              This policy explains how {operator} ({legalName}, {registeredAddress}) handles
-              personal data in {name}. It is written to meet India’s Digital Personal Data
-              Protection Act, 2023 and the Information Technology Act, 2000.
+              This policy explains how {legalOperator()} handles personal data in {name}. It is
+              written to meet India’s Digital Personal Data Protection Act, 2023 and the Information
+              Technology Act, 2000.
             </p>
           </section>
 
@@ -104,6 +102,22 @@ export default function PrivacyPage() {
               <li>Vercel, to host the website and app;</li>
               <li>an email delivery provider, to send sign-in codes and emails you trigger.</li>
             </ul>
+            <p>Some features contact another service only when you use them:</p>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>
+                typing a PIN code or IFSC sends only that code to a public lookup service (India
+                Post’s PIN code service, Zippopotam or Razorpay) to fill in the address or bank;
+              </li>
+              <li>
+                sharing on WhatsApp opens WhatsApp with your customer’s number and the message you
+                are about to send;
+              </li>
+              <li>
+                if you ask us to set up your own invoice design, we may use OpenAI to convert the
+                design file, so leave real customer details out of it.
+              </li>
+            </ul>
+            <p>These providers may process data outside India, as Indian law allows.</p>
             <p>
               We may also share data when the law requires it, for example in response to a valid
               order from a court or government authority.
@@ -149,10 +163,10 @@ export default function PrivacyPage() {
 
           <Section title="Grievance officer">
             <p>
-              If you have a complaint about how we handle your data, contact our grievance officer,{" "}
-              {grievanceOfficer}, at {mail}. We will acknowledge it within 24 hours and resolve it
-              within 15 days. If you are not satisfied, you can complain to the Data Protection
-              Board of India.
+              If you have a complaint about how we handle your data, contact our grievance officer
+              {grievanceOfficer && `, ${grievanceOfficer},`} at {mail}. We will acknowledge it
+              within 24 hours and resolve it within 15 days. If you are not satisfied, you can
+              complain to the Data Protection Board of India.
             </p>
           </Section>
 

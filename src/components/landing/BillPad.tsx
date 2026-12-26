@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn, formatCurrency } from "@/lib/core/utils";
 
-const RATES = [5, 12, 18, 28] as const;
+const RATES = [5, 18, 40] as const;
 
 /** Tweens a rupee figure by writing to the DOM directly, so typing never re-renders the page. */
 function Money({ value, className }: { value: number; className?: string }) {
@@ -57,8 +57,8 @@ export function BillPad() {
   const id = useId();
   const [item, setItem] = useState("Steel utensil set");
   const [qty, setQty] = useState("2");
-  const [rate, setRate] = useState("1500");
-  const [gst, setGst] = useState<(typeof RATES)[number]>(12);
+  const [rate, setRate] = useState("1600");
+  const [gst, setGst] = useState<(typeof RATES)[number]>(5);
   const [torn, setTorn] = useState(false);
   const newBill = useRef<HTMLButtonElement>(null);
   const save = useRef<HTMLButtonElement>(null);
