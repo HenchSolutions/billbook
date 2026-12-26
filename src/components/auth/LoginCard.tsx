@@ -239,7 +239,7 @@ export default function LoginCard({
               disabled={showOtpField}
               aria-invalid={!!errors.email}
               {...register("email")}
-              autoComplete="email"
+              autoComplete="username"
             />
             {errors.email && <FieldError>{errors.email.message}</FieldError>}
           </div>
