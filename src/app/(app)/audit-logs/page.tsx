@@ -1,53 +1,68 @@
 "use client";
 
+import { useState } from "react";
 import { ClipboardList } from "lucide-react";
 import ErrorBanner from "@/components/ErrorBanner";
 import EmptyState from "@/components/EmptyState";
 import TablePagination from "@/components/TablePagination";
 import PageHeader from "@/components/PageHeader";
 import TableSkeleton from "@/components/skeletons/TableSkeleton";
-import { AuditLogFilters, AuditLogsTable } from "@/components/audit-logs/AuditLogSections";
-import { useAuditLogs } from "@/hooks/use-audit-logs";
+import {
+  AuditLogFilters,
+  AuditLogsTable,
+  type AuditFilterValues,
+} from "@/components/audit-logs/AuditLogSections";
+import { Button } from "@/components/ui/button";
+import { useAuditLogs, useAuditUsers } from "@/hooks/use-audit-logs";
 import { usePagination } from "@/hooks/use-pagination";
-import { useAppliedFilters } from "@/hooks/use-applied-filters";
+import { usePeriodFilter } from "@/hooks/use-period-filter";
+import { cn } from "@/lib/core/utils";
+
+const PAGE_SIZE = 25;
+const NO_FILTERS: AuditFilterValues = { userId: "ALL", record: "ALL", action: "ALL" };
+const picked = (value: string) => (value === "ALL" ? undefined : value);
 
 export default function AuditLogs() {
   const { page, setPage, resetPage } = usePagination();
-  const {
-    draft: searchDraft,
-    applied: searchApplied,
-    apply: applySearch,
-    reset: resetSearch,
-    patchDraft,
-  } = useAppliedFilters({ action: "ALL" });
-  const pageSize = 20;
+  const [filters, setFilters] = useState(NO_FILTERS);
+  const period = usePeriodFilter("all", { maxMonths: Infinity });
 
-  const { data, isPending, error, refetch, isRefetching } = useAuditLogs({
+  const { data, isPending, isPlaceholderData, error, refetch, isRefetching } = useAuditLogs({
     page,
-    pageSize,
-    action: searchApplied.action === "ALL" ? undefined : searchApplied.action,
+    pageSize: PAGE_SIZE,
+    action: picked(filters.action),
+    resourceType: picked(filters.record),
+    userId: picked(filters.userId),
+    startDate: period.validStartDate || undefined,
+    endDate: period.validEndDate || undefined,
   });
+  const { data: users = [] } = useAuditUsers();
 
   const logs = data?.logs ?? [];
-  const totalPages = Math.ceil((data?.count ?? 0) / pageSize) || 1;
   const total = data?.count ?? 0;
+  const isFiltered = period.period !== "all" || Object.values(filters).some((v) => v !== "ALL");
+
+  const clear = () => {
+    setFilters(NO_FILTERS);
+    period.selectPeriod("all");
+    resetPage();
+  };
 
   return (
     <div className="page-container animate-fade-in">
       <PageHeader title="Audit logs" />
 
       <AuditLogFilters
-        actionFilter={searchDraft.action}
-        onActionFilterChange={(v) => patchDraft({ action: v })}
-        onApply={() => {
-          applySearch();
+        values={filters}
+        onChange={(patch) => {
+          setFilters((f) => ({ ...f, ...patch }));
           resetPage();
         }}
-        onClear={() => {
-          resetSearch();
-          resetPage();
-        }}
-        clearDisabled={searchApplied.action === "ALL"}
+        period={period}
+        onPeriodChange={resetPage}
+        users={users}
+        onClear={clear}
+        isFiltered={isFiltered}
       />
 
       <ErrorBanner
@@ -59,44 +74,37 @@ export default function AuditLogs() {
 
       {isPending ? (
         <TableSkeleton rows={5} />
-      ) : logs.length === 0 ? (
+      ) : error && !data ? null : logs.length === 0 ? (
         <EmptyState
           icon={<ClipboardList className="h-6 w-6" />}
-          title={
-            searchApplied.action === "ALL" ? "No audit logs yet" : "No matches for this filter"
-          }
+          title={isFiltered ? "Nothing matches these filters" : "No activity yet"}
           description={
-            searchApplied.action === "ALL"
-              ? "Actions taken across your business will show up here."
-              : "Try a different action, or clear the filter to see everything."
+            isFiltered
+              ? "Change or clear a filter to see more."
+              : "Actions taken across your business will show up here."
           }
           action={
-            searchApplied.action === "ALL" ? undefined : (
-              <button
-                type="button"
-                onClick={() => {
-                  resetSearch();
-                  resetPage();
-                }}
-                className="text-sm font-medium text-primary hover:underline"
-              >
-                Clear filter
-              </button>
-            )
+            isFiltered ? (
+              <Button variant="outline" size="sm" onClick={clear}>
+                Clear filters
+              </Button>
+            ) : undefined
           }
         />
       ) : (
-        <>
+        <div className={cn("transition-opacity", isPlaceholderData && "opacity-50")}>
+          <p className="mb-3 text-sm text-muted-foreground" aria-live="polite">
+            {total.toLocaleString("en-IN")} {total === 1 ? "entry" : "entries"}, latest first
+          </p>
           <AuditLogsTable logs={logs} />
-
           <TablePagination
             page={page}
-            pageSize={pageSize}
+            pageSize={PAGE_SIZE}
             total={total}
-            totalPages={totalPages}
+            totalPages={Math.ceil(total / PAGE_SIZE) || 1}
             onPageChange={setPage}
           />
-        </>
+        </div>
       )}
     </div>
   );

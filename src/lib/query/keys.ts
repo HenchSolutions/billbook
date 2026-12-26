@@ -1,3 +1,4 @@
+import type { AuditLogQuery } from "@/types/audit-log";
 import type { InvoiceType } from "@/types/invoice";
 import type { ItemType } from "@/types/item";
 import type { PartyType } from "@/types/party";
@@ -184,8 +185,8 @@ export const queryKeys = {
   },
 
   auditLogs: {
-    list: (page: number, pageSize: number, action: string | undefined) =>
-      ["audit-logs", page, pageSize, action] as const,
+    list: (query: AuditLogQuery) => ["audit-logs", "list", query] as const,
+    users: () => ["audit-logs", "users"] as const,
     resource: (resourceType: string, resourceId: number | undefined) =>
       ["audit-logs", "resource", resourceType, resourceId] as const,
   },

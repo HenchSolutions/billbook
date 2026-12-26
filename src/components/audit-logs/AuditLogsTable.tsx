@@ -1,83 +1,108 @@
-import { Badge } from "@/components/ui/badge";
-import { formatDate, formatTime } from "@/lib/core/utils";
+import Link from "next/link";
+import type { LucideIcon } from "lucide-react";
+import { Box, FileText, FolderTree, Layers, Receipt, Send, Users, Wallet } from "lucide-react";
+import { cn, formatDate, formatTime } from "@/lib/core/utils";
 import {
   buildAuditHighlightParams,
-  getActionBadgeVariant,
+  getAuditActionLabel,
   getAuditActivityTitle,
   getAuditChangeHighlights,
-  getAuditMeta,
-  getAuditResourceTypeLabel,
+  getAuditRecordHref,
   resolveInvoiceAuditDisplayContext,
 } from "@/lib/data/audit-log";
-import { ACTION_DOT_COLORS } from "@/constants/audit";
+import { ACTION_TONES } from "@/constants/audit";
 import type { AuditLog } from "@/types/audit-log";
 
+const RECORD_ICONS: Record<string, LucideIcon> = {
+  INVOICE: FileText,
+  CREDIT_NOTE: FileText,
+  INVOICE_COMMUNICATION: Send,
+  RECEIPT: Receipt,
+  OUTBOUND_PAYMENT: Wallet,
+  PAYMENT: Wallet,
+  PARTY: Users,
+  ITEM: Box,
+  CATEGORY: FolderTree,
+};
+
+function dayLabel(date: string): string {
+  const now = new Date();
+  if (date === formatDate(now.toISOString())) return `Today, ${date}`;
+  now.setDate(now.getDate() - 1);
+  return date === formatDate(now.toISOString()) ? `Yesterday, ${date}` : date;
+}
+
+function groupByDay(logs: AuditLog[]): [string, AuditLog[]][] {
+  const days = new Map<string, AuditLog[]>();
+  for (const log of logs) {
+    const day = formatDate(log.createdAt);
+    days.set(day, [...(days.get(day) ?? []), log]);
+  }
+  return [...days];
+}
+
 export function AuditLogsTable({ logs }: { logs: AuditLog[] }) {
-  const getDotColor = (action: string) => ACTION_DOT_COLORS[action] ?? "bg-status-draft";
-
   return (
-    <div className="rounded-lg border bg-card p-3 sm:p-4">
-      <div className="mb-3 flex items-center justify-between border-b pb-3 sm:mb-4 sm:pb-4">
-        <p className="text-sm font-semibold text-foreground">Activity Timeline</p>
-        <p className="text-xs text-muted-foreground">Latest first</p>
-      </div>
+    <div className="space-y-5">
+      {groupByDay(logs).map(([day, dayLogs]) => (
+        <section key={day}>
+          <h2 className="mb-2 text-sm font-semibold text-foreground">{dayLabel(day)}</h2>
+          <ol className="divide-y divide-border/60 overflow-hidden rounded-lg border bg-card shadow-sm">
+            {dayLogs.map((log) => {
+              const invoiceCtx = resolveInvoiceAuditDisplayContext(logs, log);
+              const title = getAuditActivityTitle(log, invoiceCtx);
+              const highlights = getAuditChangeHighlights(
+                log.changes,
+                buildAuditHighlightParams(log, invoiceCtx),
+              );
+              const href = getAuditRecordHref(log);
+              const Icon = RECORD_ICONS[log.resourceType] ?? Layers;
+              const tone = ACTION_TONES[log.action] ?? "bg-muted text-muted-foreground";
 
-      <div className="space-y-3 sm:space-y-4">
-        {logs.map((log, index) => {
-          const hasConnector = index < logs.length - 1;
-          const invoiceCtx = resolveInvoiceAuditDisplayContext(logs, log);
-          const activityTitle = getAuditActivityTitle(log, invoiceCtx);
-          const activityMeta = getAuditMeta(log);
-          const highlights = getAuditChangeHighlights(
-            log.changes,
-            buildAuditHighlightParams(log, invoiceCtx),
-          );
-
-          return (
-            <article key={log.id} className="relative">
-              <div className="flex items-start gap-3 sm:gap-4">
-                <div className="relative mt-1 flex w-4 shrink-0 justify-center">
+              return (
+                <li key={log.id} className="flex items-start gap-3 px-3 py-3 sm:px-4">
                   <span
-                    className={`relative z-10 h-3 w-3 rounded-full ring-2 ring-background ${getDotColor(log.action)}`}
-                  />
-                  {hasConnector && (
-                    <span className="absolute top-3 h-[calc(100%+1rem)] w-px bg-border/80 sm:h-[calc(100%+1.25rem)]" />
-                  )}
-                </div>
-
-                <div className="min-w-0 flex-1 rounded-md border border-border/60 bg-background/70 p-3 transition-colors hover:bg-muted/30 sm:p-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-semibold leading-5 text-foreground">
-                      {activityTitle}
+                    className={cn(
+                      "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+                      tone,
+                    )}
+                    aria-hidden
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words text-sm font-medium leading-5 text-foreground">
+                      {href ? (
+                        <Link href={href} className="underline-offset-4 hover:underline">
+                          {title}
+                        </Link>
+                      ) : (
+                        title
+                      )}
                     </p>
-                    <Badge variant={getActionBadgeVariant(log.action)} className="text-xs">
-                      {log.action}
-                    </Badge>
+                    {highlights ? (
+                      <p className="mt-0.5 whitespace-pre-line break-words text-xs leading-5 text-muted-foreground">
+                        {highlights}
+                      </p>
+                    ) : null}
                   </div>
-
-                  <p className="mt-1 text-[12px] text-muted-foreground">
-                    {formatDate(log.createdAt)} at {formatTime(log.createdAt)}
-                  </p>
-
-                  {highlights ? (
-                    <p className="mt-2 whitespace-pre-line text-xs text-muted-foreground">
-                      {highlights}
-                    </p>
-                  ) : (
-                    <p className="mt-2 text-xs text-muted-foreground">{activityMeta}</p>
-                  )}
-
-                  <div className="mt-2">
-                    <Badge variant="outline" className="text-xs uppercase tracking-wide">
-                      {getAuditResourceTypeLabel(log.resourceType)}
-                    </Badge>
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    <time
+                      dateTime={log.createdAt}
+                      className="whitespace-nowrap text-xs tabular-nums text-muted-foreground"
+                    >
+                      {formatTime(log.createdAt)}
+                    </time>
+                    <span className={cn("rounded-md px-2 py-0.5 text-xs font-medium", tone)}>
+                      {getAuditActionLabel(log.action)}
+                    </span>
                   </div>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))}
     </div>
   );
 }

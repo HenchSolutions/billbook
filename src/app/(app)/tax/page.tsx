@@ -8,33 +8,41 @@ import { ReportTabSkeleton } from "@/components/skeletons/ReportTabSkeleton";
 import ErrorBanner from "@/components/ErrorBanner";
 import EmptyState from "@/components/EmptyState";
 import PageHeader from "@/components/PageHeader";
-import DateRangePicker from "@/components/DateRangePicker";
-import { TaxItemizedTable, TaxSummaryTable } from "@/components/tax/TaxSections";
+import { PeriodCustomDates, PeriodSelect } from "@/components/PeriodFilter";
+import { GstBillsTab, GstSummaryCards, TaxSummaryTable } from "@/components/tax/TaxSections";
 import { useGSTSummary, useGSTItemized, useGSTExport } from "@/hooks/use-tax";
-import { useDateRange } from "@/hooks/use-date-range";
+import { usePeriodFilter } from "@/hooks/use-period-filter";
+import { cn, formatDate } from "@/lib/core/utils";
+import type { PeriodId } from "@/lib/core/period-presets";
 import { generateGSTReportHTML, downloadHTML } from "@/lib/reports/report-html";
 
+/** GST returns are filed by month or quarter, so those come first. */
+const PERIODS: readonly PeriodId[] = [
+  "this_month",
+  "last_month",
+  "this_quarter",
+  "last_quarter",
+  "this_fy",
+  "last_fy",
+  "custom",
+];
+
 export default function Tax() {
-  const {
-    startDate,
-    endDate,
-    setStartDate,
-    setEndDate,
-    error: dateRangeError,
-    validStartDate,
-    validEndDate,
-  } = useDateRange();
+  const periodFilter = usePeriodFilter("this_month");
+  const { startDate, endDate, validStartDate, validEndDate } = periodFilter;
 
   const [exportRequested, setExportRequested] = useState(false);
 
   const {
     data: gstSummary,
     isPending: summaryPending,
+    isPlaceholderData: summaryStale,
     error: summaryError,
   } = useGSTSummary(validStartDate, validEndDate);
   const {
     data: gstItemized,
     isPending: itemizedPending,
+    isPlaceholderData: itemizedStale,
     error: itemizedError,
   } = useGSTItemized(validStartDate, validEndDate);
   const { data: exportData, isFetching: exportFetching } = useGSTExport(
@@ -92,27 +100,33 @@ export default function Tax() {
         }
       />
 
-      <div className="mb-4">
-        <DateRangePicker
-          startDate={startDate}
-          endDate={endDate}
-          onStartDateChange={setStartDate}
-          onEndDateChange={setEndDate}
-          error={dateRangeError}
-        />
+      <div className="mb-4 flex flex-col gap-3 rounded-lg border bg-card p-3 shadow-sm sm:flex-row sm:items-end sm:p-4">
+        <PeriodSelect periods={PERIODS} filter={periodFilter} className="sm:w-56" />
+        <PeriodCustomDates filter={periodFilter} className="sm:max-w-md" />
+        {periodFilter.period !== "custom" ? (
+          <p className="text-sm text-muted-foreground sm:pb-2">
+            {formatDate(startDate)} – {formatDate(endDate)}
+          </p>
+        ) : null}
       </div>
 
-      <Tabs defaultValue="summary" className="mt-4">
+      {gstSummary ? (
+        <div className={cn("transition-opacity", summaryStale && "opacity-50")}>
+          <GstSummaryCards data={gstSummary} />
+        </div>
+      ) : null}
+
+      <Tabs defaultValue="summary" className="mt-5">
         <TabsList className="mb-4 w-full justify-start overflow-x-auto whitespace-nowrap sm:w-auto">
-          <TabsTrigger value="summary">Monthly summary</TabsTrigger>
-          <TabsTrigger value="itemized">Itemized</TabsTrigger>
+          <TabsTrigger value="summary">Month by month</TabsTrigger>
+          <TabsTrigger value="itemized">Bill by bill</TabsTrigger>
         </TabsList>
 
         <TabsContent value="summary">
           {summaryPending ? (
             <ReportTabSkeleton layout="simple" height="h-60" />
           ) : summarySides.length > 0 ? (
-            <div className="space-y-8">
+            <div className={cn("space-y-8 transition-opacity", summaryStale && "opacity-50")}>
               {summarySides.map((side) => (
                 <section key={side.title}>
                   <h2 className="text-lg font-semibold tracking-tight">{side.title}</h2>
@@ -124,7 +138,8 @@ export default function Tax() {
           ) : (
             <EmptyState
               icon={<FileSpreadsheet className="h-5 w-5" />}
-              title="No GST summary data"
+              title="No bills in this period"
+              description="Finalised bills show up here. Try a longer period."
             />
           )}
         </TabsContent>
@@ -132,14 +147,19 @@ export default function Tax() {
         <TabsContent value="itemized">
           {itemizedPending ? (
             <ReportTabSkeleton layout="simple" height="h-60" />
-          ) : gstItemized && gstItemized.invoices.length > 0 ? (
-            <TaxItemizedTable rows={gstItemized.invoices} />
-          ) : (
-            <EmptyState
-              icon={<FileSpreadsheet className="h-5 w-5" />}
-              title="No itemized tax data"
-            />
-          )}
+          ) : gstItemized ? (
+            <div
+              className={cn(
+                "transition-opacity",
+                itemizedStale && "pointer-events-none opacity-50",
+              )}
+            >
+              <GstBillsTab
+                rows={gstItemized.invoices}
+                csvFilename={`gst-bills-${validStartDate}-${validEndDate}.csv`}
+              />
+            </div>
+          ) : null}
         </TabsContent>
       </Tabs>
     </div>

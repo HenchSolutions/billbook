@@ -1,2 +1,3 @@
 export { TaxSummaryTable } from "./TaxSummaryTable";
-export { TaxItemizedTable } from "./TaxItemizedTable";
+export { GstBillsTab } from "./GstBillsTab";
+export { GstSummaryCards } from "./GstSummaryCards";

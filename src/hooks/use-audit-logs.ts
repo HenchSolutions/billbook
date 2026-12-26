@@ -1,23 +1,27 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "@/api";
 import { queryKeys } from "@/lib/query/keys";
 import { buildQueryString } from "@/lib/core/utils";
-import type { AuditLogListResponse } from "@/types/audit-log";
+import type { AuditLogListResponse, AuditLogQuery, AuditLogUser } from "@/types/audit-log";
 
-export function useAuditLogs(params: { page?: number; pageSize?: number; action?: string } = {}) {
-  const { page = 1, pageSize = 20, action } = params;
-
-  const qs = action
-    ? buildQueryString({ page, pageSize, action })
-    : buildQueryString({ page, pageSize });
-
-  const endpoint = action ? `/audit/by-action?${qs}` : `/audit?${qs}`;
-
+export function useAuditLogs(query: AuditLogQuery) {
   return useQuery({
-    queryKey: queryKeys.auditLogs.list(page, pageSize, action),
+    queryKey: queryKeys.auditLogs.list(query),
     queryFn: async () => {
-      const res = await api.get<AuditLogListResponse>(endpoint);
+      const res = await api.get<AuditLogListResponse>(`/audit?${buildQueryString({ ...query })}`);
       return res.data;
+    },
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** People who appear in the log. */
+export function useAuditUsers() {
+  return useQuery({
+    queryKey: queryKeys.auditLogs.users(),
+    queryFn: async () => {
+      const res = await api.get<{ users: AuditLogUser[] }>("/audit/users");
+      return res.data.users;
     },
   });
 }

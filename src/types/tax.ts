@@ -35,6 +35,7 @@ export interface GSTItemizedRow {
   invoiceType: InvoiceType;
   invoiceDate: string;
   partyName: string | null;
+  partyGstin?: string | null;
   taxableAmount: string;
   cgstAmount: string;
   sgstAmount: string;

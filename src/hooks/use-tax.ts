@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "@/api";
 import { queryKeys } from "@/lib/query/keys";
 import type { GSTSummaryData, GSTItemizedData, GSTExportData } from "@/types/tax";
@@ -13,6 +13,7 @@ export function useGSTSummary(startDate: string, endDate: string) {
       return res.data;
     },
     enabled: !!startDate && !!endDate,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -26,6 +27,7 @@ export function useGSTItemized(startDate: string, endDate: string) {
       return res.data;
     },
     enabled: !!startDate && !!endDate,
+    placeholderData: keepPreviousData,
   });
 }
 

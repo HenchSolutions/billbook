@@ -1,19 +1,13 @@
 import {
-  ACTION_BADGE_VARIANTS,
   ACTION_VERBS,
   AUDIT_ACTION_UPDATE,
   AUDIT_RESOURCE_INVOICE,
   HIDDEN_HIGHLIGHT_KEYS,
   IRRELEVANT_UPDATE_KEYS,
   RESOURCE_TYPE_LABELS,
-  type AuditBadgeVariant,
 } from "@/constants/audit";
 import { formatISODateDisplay } from "@/lib/core/date";
 import { formatCurrency } from "@/lib/core/utils";
-
-export function getActionBadgeVariant(action: string): AuditBadgeVariant {
-  return ACTION_BADGE_VARIANTS[action] ?? "outline";
-}
 
 export type LogLike = {
   action: string;
@@ -39,30 +33,30 @@ function isEffectivelyZeroNumberish(value: unknown): boolean {
 
 const PAID_FROM_ADVANCE_KEYS = new Set(["paidFromAdvanceAmount", "paid_from_advance_amount"]);
 
+/** The key that holds a record's own number, already shown in its title. */
+const OWN_NUMBER_KEYS: Record<string, string> = {
+  INVOICE: "invoiceNumber",
+  RECEIPT: "receiptNumber",
+  OUTBOUND_PAYMENT: "paymentNumber",
+  CREDIT_NOTE: "creditNoteNumber",
+};
+
+const MONEY_KEY = /amount|price|allocated|settlement/i;
+
 /** Human-readable label for API keys (camelCase, snake_case). */
 function formatAuditFieldLabel(key: string): string {
-  const idSuffix = (word: string) => (word.toLowerCase() === "id" ? "ID" : word);
-
-  if (key.includes("_")) {
-    return key
-      .split("_")
-      .map((w) => idSuffix(w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()))
-      .join(" ");
-  }
-
   const words = key
+    .replace(/_/g, " ")
     .replace(/([A-Z])/g, " $1")
     .trim()
-    .split(/\s+/);
-  return words.map((w) => idSuffix(w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join(" ");
+    .toLowerCase()
+    .replace(/\bid\b/g, "ID");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 function toSentenceCase(raw: string): string {
-  return raw
-    .toLowerCase()
-    .split("_")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
+  const words = raw.toLowerCase().replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 function extractChanges(changes: Record<string, unknown> | null): Record<string, unknown> | null {
@@ -150,10 +144,6 @@ function getActorName(log: LogLike): string {
 
 function getResourceLabel(resourceType: string): string {
   return (RESOURCE_TYPE_LABELS[resourceType] ?? toSentenceCase(resourceType)).toLowerCase();
-}
-
-export function getAuditResourceTypeLabel(resourceType: string): string {
-  return RESOURCE_TYPE_LABELS[resourceType] ?? toSentenceCase(resourceType);
 }
 
 type LineRow = Record<string, unknown>;
@@ -381,6 +371,13 @@ function formatEntryValue(key: string, value: unknown): string {
   if (key === "allocations") {
     return formatReceiptAllocationsValue(value);
   }
+  if (key === "category" && typeof value === "string") return toSentenceCase(value);
+  if (MONEY_KEY.test(key) && value !== "" && Number.isFinite(Number(value))) {
+    return formatCurrency(String(value));
+  }
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return formatISODateDisplay(value);
+  }
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (typeof value === "string") return value.length > 40 ? `${value.slice(0, 40)}...` : value;
   if (value !== null && typeof value === "object" && !Array.isArray(value)) {
@@ -401,8 +398,10 @@ function formatEntryValue(key: string, value: unknown): string {
 export function getAuditActivityTitle(log: LogLike, ctx?: AuditDisplayContext): string {
   const actor = getActorName(log);
   const resourceLabel = getResourceLabel(log.resourceType);
-  const resource = log.resourceName?.trim();
   const actualChanges = extractChanges(log.changes);
+  const resource =
+    log.resourceName?.trim() ||
+    getStringValue(actualChanges, OWN_NUMBER_KEYS[log.resourceType] ?? "name");
 
   if (log.action === "ACTIVATE" || log.action === "DEACTIVATE") {
     const verb = actionToVerb(log.action);
@@ -467,6 +466,18 @@ export function getAuditActivityTitle(log: LogLike, ctx?: AuditDisplayContext): 
       : `${actor} updated receipt allocations (${n} invoice${n === 1 ? "" : "s"})`;
   }
 
+  if (log.resourceType === "OUTBOUND_PAYMENT" && log.action === "CREATE") {
+    const party = getStringValue(actualChanges, "partyName");
+    const amount = getStringValue(actualChanges, "amount");
+    return [
+      `${actor} recorded ${resource ? `payment ${resource}` : "a payment"}`,
+      party ? `to ${party}` : "",
+      amount ? `(${formatCurrency(amount)})` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+
   if (log.action === "UPDATE") {
     const updateSummary = buildUpdateSummary(log.resourceType, log.changes, ctx);
     return resource ? `${actor} ${updateSummary} for ${resource}` : `${actor} ${updateSummary}`;
@@ -477,8 +488,30 @@ export function getAuditActivityTitle(log: LogLike, ctx?: AuditDisplayContext): 
     : `${actor} ${actionToVerb(log.action)} ${resourceLabel}`;
 }
 
-export function getAuditMeta(log: LogLike): string {
-  return `${getAuditResourceTypeLabel(log.resourceType)} • ${toSentenceCase(log.action)}`;
+export function getAuditActionLabel(action: string): string {
+  const verb = ACTION_VERBS[action];
+  return verb ? verb.charAt(0).toUpperCase() + verb.slice(1) : toSentenceCase(action);
+}
+
+/** Page of the record an entry is about, when it has one. */
+export function getAuditRecordHref(
+  log: Pick<AuditLogRow, "action" | "resourceType" | "resourceId">,
+): string | null {
+  if (!log.resourceId || log.action === "DELETE") return null;
+  switch (log.resourceType) {
+    case "INVOICE":
+      return `/invoices/${log.resourceId}`;
+    case "RECEIPT":
+      return `/receipts/${log.resourceId}`;
+    case "CREDIT_NOTE":
+      return `/credit-notes/${log.resourceId}`;
+    case "ITEM":
+      return `/items/${log.resourceId}`;
+    case "PARTY":
+      return `/parties/${log.resourceId}/ledger`;
+    default:
+      return null;
+  }
 }
 
 export function getAuditChangeHighlights(
@@ -492,22 +525,18 @@ export function getAuditChangeHighlights(
     ctx?.resourceType === "RECEIPT" &&
     actualChanges.allocations &&
     typeof actualChanges.allocations === "object" &&
-    !Array.isArray(actualChanges.allocations)
+    !Array.isArray(actualChanges.allocations) &&
+    Object.keys(actualChanges.allocations).length > 0
   ) {
     return formatReceiptAllocationsValue(actualChanges.allocations);
   }
 
   if (ctx?.resourceType === "RECEIPT" && ctx?.action === "CREATE" && actualChanges) {
-    const parts: string[] = [];
-    const num = getStringValue(actualChanges, "receiptNumber");
-    const party = getStringValue(actualChanges, "partyName");
-    const amt = getStringValue(actualChanges, "totalAmount");
-    const alloc = getStringValue(actualChanges, "allocated");
-    if (num) parts.push(`Receipt: ${num}`);
-    if (party) parts.push(`Party: ${party}`);
-    if (amt) parts.push(`Amount: ${formatCurrency(amt)}`);
-    if (alloc != null && alloc !== "") parts.push(`Allocated: ${formatCurrency(alloc)}`);
-    if (parts.length) return parts.join(" • ");
+    // The title already names the receipt, party and amount.
+    const allocated = getStringValue(actualChanges, "allocated");
+    return allocated && !isEffectivelyZeroNumberish(allocated)
+      ? `Set against bills: ${formatCurrency(allocated)}`
+      : "";
   }
 
   if (typeof actualChanges.quantity === "string" || typeof actualChanges.quantity === "number") {
@@ -515,6 +544,7 @@ export function getAuditChangeHighlights(
   }
 
   if (typeof actualChanges.type === "string") {
+    if (ctx?.resourceType === "PARTY") return "";
     return `Type: ${toSentenceCase(actualChanges.type)}`;
   }
 
@@ -562,7 +592,15 @@ export function getAuditChangeHighlights(
 
   const entries = Object.entries(actualChanges).filter(([key, value]) => {
     if (HIDDEN_HIGHLIGHT_KEYS.has(key)) return false;
-    if (PAID_FROM_ADVANCE_KEYS.has(key) && isEffectivelyZeroNumberish(value)) return false;
+    if (value === null || value === undefined || value === "") return false;
+    if (typeof value === "object" && Object.keys(value).length === 0) return false;
+    if (MONEY_KEY.test(key) && isEffectivelyZeroNumberish(value)) return false;
+    if (ctx?.action !== AUDIT_ACTION_UPDATE) {
+      if (key === "name" || key === OWN_NUMBER_KEYS[ctx?.resourceType ?? ""]) return false;
+      // Named in the title.
+      if (ctx?.resourceType === "OUTBOUND_PAYMENT" && ctx.action === "CREATE")
+        return key !== "partyName" && key !== "amount";
+    }
     return true;
   });
 

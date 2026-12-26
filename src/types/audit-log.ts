@@ -1,8 +1,5 @@
 import type { Role } from "./auth";
 
-export type AuditAction =
-  "CREATE" | "UPDATE" | "DELETE" | "FINALIZE" | "CANCEL" | "ACTIVATE" | "DEACTIVATE";
-
 export interface AuditLog {
   id: number;
   businessId: number;
@@ -17,6 +14,22 @@ export interface AuditLog {
   createdAt: string;
   ipAddress?: string | null;
   organizationCode?: string | null;
+}
+
+export interface AuditLogQuery {
+  page: number;
+  pageSize: number;
+  action?: string;
+  /** One or more record types, comma-separated. */
+  resourceType?: string;
+  userId?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface AuditLogUser {
+  id: number;
+  name: string;
 }
 
 export interface AuditLogListResponse {
