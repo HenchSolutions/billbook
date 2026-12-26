@@ -241,6 +241,7 @@ export interface LegacyInvoicePayment {
   referenceNumber: string | null;
   notes: string | null;
   createdAt: string;
+  paidAt?: string;
   source?: "LEGACY_PAYMENT";
   receiptId?: null;
   receiptNumber?: null;
@@ -253,6 +254,7 @@ export interface InvoicePaymentLineBase {
   referenceNumber?: string | null;
   notes?: string | null;
   createdAt: string;
+  paidAt?: string;
 }
 
 export type InvoicePaymentLine =
@@ -291,6 +293,7 @@ export function normalizeInvoicePaymentLine(
     referenceNumber: r.referenceNumber,
     notes: r.notes,
     createdAt: r.createdAt,
+    paidAt: r.paidAt,
   };
 }
 
@@ -299,6 +302,7 @@ export interface RecordPaymentRequest {
   paymentMethod: PaymentMethod;
   referenceNumber?: string;
   notes?: string;
+  paidAt?: string;
 }
 
 /** Outbound payment row returned after POST /invoices/:id/supplier-payments */

@@ -108,6 +108,7 @@ export function ledgerTypeLabel(entryType: string): string {
     CREDIT_NOTE: "Credit note",
     DEBIT_NOTE: "Debit note",
     OPENING_BALANCE: "Opening balance",
+    PAYMENT_CANCELLED: "Payment cancelled",
   };
   return map[t] ?? humanizeApiEnum(t);
 }

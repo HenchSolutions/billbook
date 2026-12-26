@@ -18,11 +18,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { DateField } from "@/components/invoices/invoice-create/DateField";
 import { PartyAutocomplete } from "@/components/invoices/PartyAutocomplete";
 import { OutboundDocumentPickerDialog } from "@/components/outbound-payments/OutboundDocumentPickerDialog";
 import { useCreateOutboundPayment } from "@/hooks/use-outbound-payments";
 import { PAYMENT_METHOD_OPTIONS } from "@/constants";
 import { OUTBOUND_CATEGORY_OPTIONS } from "@/constants/outbound-payment";
+import { pickedDayToApi, toISODateString } from "@/lib/core/date";
 import { requiredPriceString, optionalString } from "@/lib/core/validation-schemas";
 import { showErrorToast, showSuccessToast } from "@/lib/ui/toast-helpers";
 import { maybeShowTrialExpiredToast } from "@/lib/business/trial";
@@ -54,6 +56,7 @@ export function OutboundPaymentCreateForm() {
   const [expensePayee, setExpensePayee] = useState("");
   const [expenseCategory, setExpenseCategory] = useState("");
 
+  const [paidOn, setPaidOn] = useState(() => toISODateString(new Date()));
   const [linkedInvoices, setLinkedInvoices] = useState<Invoice[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -134,6 +137,7 @@ export function OutboundPaymentCreateForm() {
             paymentMethod: data.paymentMethod,
             referenceNumber: data.referenceNumber || undefined,
             notes: data.notes || undefined,
+            paidAt: pickedDayToApi(paidOn),
           });
           count++;
         }
@@ -155,6 +159,7 @@ export function OutboundPaymentCreateForm() {
             paymentMethod: data.paymentMethod,
             referenceNumber: data.referenceNumber || undefined,
             notes: data.notes || undefined,
+            paidAt: pickedDayToApi(paidOn),
           });
           showSuccessToast("Payment recorded");
           router.push("/payments/outbound");
@@ -172,6 +177,7 @@ export function OutboundPaymentCreateForm() {
             paymentMethod: data.paymentMethod,
             referenceNumber: data.referenceNumber || undefined,
             notes: data.notes || undefined,
+            paidAt: pickedDayToApi(paidOn),
           });
           count++;
         }
@@ -192,6 +198,7 @@ export function OutboundPaymentCreateForm() {
         paymentMethod: data.paymentMethod,
         referenceNumber: data.referenceNumber || undefined,
         notes: data.notes || undefined,
+        paidAt: pickedDayToApi(paidOn),
         expenseCategory: expenseCategory.trim() || undefined,
       });
       showSuccessToast("Payment recorded");
@@ -390,6 +397,14 @@ export function OutboundPaymentCreateForm() {
               </p>
             ) : null}
           </div>
+
+          <DateField
+            label="Paid on"
+            value={paidOn}
+            onChange={setPaidOn}
+            maxDate={toISODateString(new Date())}
+            required
+          />
 
           <div className="space-y-2">
             <Label htmlFor="payout-method" required>

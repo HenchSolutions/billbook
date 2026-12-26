@@ -88,7 +88,9 @@ export function InvoicePaymentsTable({ payments }: InvoicePaymentsTableProps) {
               <Badge variant="outline" shape="tag" className={sourceBadgeClass(p)}>
                 {sourceLabel(p)}
               </Badge>
-              <span className="text-sm text-muted-foreground">{formatDate(p.createdAt)}</span>
+              <span className="text-sm text-muted-foreground">
+                {formatDate(p.paidAt ?? p.createdAt)}
+              </span>
               <Badge variant="outline" shape="tag" className={METHOD_STYLES[p.paymentMethod] ?? ""}>
                 {p.paymentMethod.replace("_", " ")}
               </Badge>

@@ -23,6 +23,6 @@ export function isValidIfsc(code: string): boolean {
 /** Mask for lists — last 4 digits */
 export function maskBankAccountNumber(accountNumber: string): string {
   const d = normalizeBankAccountDigits(accountNumber);
-  if (d.length <= 4) return "••••";
+  if (d.length < 4) return "••••";
   return `••••${d.slice(-4)}`;
 }

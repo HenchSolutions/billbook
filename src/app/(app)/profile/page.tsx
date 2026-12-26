@@ -267,7 +267,7 @@ function ProfileEditor({
 }
 
 export default function Profile() {
-  const { can } = usePermissions();
+  const { can, isOwner } = usePermissions();
   const {
     data: business,
     isPending: isBusinessPending,
@@ -306,8 +306,8 @@ export default function Profile() {
             can(P.business.business_types.manage) && can(P.business.industry_types.manage)
           }
           canEditProfile={can(P.business.profile.update)}
-          canViewBankAccounts={can(P.business.profile.view)}
-          canEditBankAccounts={can(P.business.profile.update)}
+          canViewBankAccounts={isOwner}
+          canEditBankAccounts={isOwner}
         />
       ) : (
         <PageHeader title="Profile" />

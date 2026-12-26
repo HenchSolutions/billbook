@@ -57,3 +57,21 @@ export function useCreateOutboundPayment() {
     },
   });
 }
+
+export function useCancelOutboundPayment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (paymentId: number) => api.post(`/payments/outbound/${paymentId}/cancel`),
+    onSuccess: () => {
+      invalidateQueryKeys(qc, [
+        queryKeys.outboundPayments.root(),
+        queryKeys.invoices.root(),
+        queryKeys.invoices.detailPrefix(),
+        queryKeys.parties.ledgerPrefix(),
+        queryKeys.parties.balancePrefix(),
+      ]);
+      void qc.invalidateQueries({ queryKey: ["dashboard"], refetchType: "all" });
+      void qc.invalidateQueries({ queryKey: ["reports"], refetchType: "all" });
+    },
+  });
+}

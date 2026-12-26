@@ -8,7 +8,7 @@ import {
   receiptOpeningSettlementNum,
   receiptUnallocatedAmountNum,
 } from "@/lib/receipts/receipt-amounts";
-import { formatCurrency, formatDate } from "@/lib/core/utils";
+import { cn, formatCurrency, formatDate } from "@/lib/core/utils";
 import { PAYMENT_METHOD_LABEL, receiptPaymentMethodBadgeProps } from "@/constants/receipt-ui";
 import type { ReceiptListItem } from "@/types/receipt";
 
@@ -49,10 +49,15 @@ export function ReceiptsTable({
             <tbody>
               {receipts.map((r) => {
                 const unalloc = receiptUnallocatedAmountNum(r);
+                const cancelledClass = r.cancelledAt && "text-muted-foreground line-through";
                 const openingTag = receiptOpeningSettlementNum(r);
                 const canAllocate = unalloc > 0.001;
                 const methodBadge = receiptPaymentMethodBadgeProps(r.paymentMethod);
-                const allocateButton = canAllocate ? (
+                const allocateButton = r.cancelledAt ? (
+                  <Badge variant="destructive" shape="tag" className="font-normal">
+                    Cancelled
+                  </Badge>
+                ) : canAllocate ? (
                   <Button variant="default" size="sm" className="h-8" asChild>
                     <Link href={`/receipts/${r.id}#allocate`}>Allocate</Link>
                   </Button>
@@ -113,7 +118,7 @@ export function ReceiptsTable({
                           )}
                         </div>
                         <div className="shrink-0 text-right">
-                          <div className="font-semibold tabular-nums">
+                          <div className={cn("font-semibold tabular-nums", cancelledClass)}>
                             {formatCurrency(r.totalAmount)}
                           </div>
                           <div className="mt-1.5">{allocateButton}</div>
@@ -144,7 +149,12 @@ export function ReceiptsTable({
                           r.paymentMethod.replace(/_/g, " ")}
                       </Badge>
                     </td>
-                    <td className="data-table-td data-table-col-numeric hidden px-4 font-medium sm:table-cell">
+                    <td
+                      className={cn(
+                        "data-table-td data-table-col-numeric hidden px-4 font-medium sm:table-cell",
+                        cancelledClass,
+                      )}
+                    >
                       {formatCurrency(r.totalAmount)}
                     </td>
                     <td className="data-table-td data-table-col-numeric hidden px-4 text-muted-foreground sm:table-cell">

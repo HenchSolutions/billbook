@@ -278,7 +278,6 @@ export function buildPageAccessCatalog(): PermissionCatalogNode[] {
       label: "Settings",
       children: [
         { type: "permission", key: PAGE.profile, label: "Profile" },
-        { type: "permission", key: PAGE.settings, label: "Business settings" },
         {
           type: "folder",
           id: "pages-team-roles",

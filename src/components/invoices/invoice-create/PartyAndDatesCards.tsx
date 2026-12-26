@@ -439,7 +439,7 @@ export function PartyAndDatesCards({
               <p className="text-xs text-muted-foreground">
                 The default bank account is selected automatically for sale invoices. Choose{" "}
                 <strong className="font-medium text-foreground">No bank account on invoice</strong>{" "}
-                to keep the PDF payment block empty. Manage accounts under My profile.
+                to keep the PDF payment block empty. The owner manages accounts under My profile.
               </p>
             </div>
           ) : null}

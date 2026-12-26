@@ -9,6 +9,7 @@ export interface LedgerEntry {
   documentNumber?: string | null;
   createdAt?: string;
   entryType: string;
+  referenceType?: string | null;
   debitAmount?: string;
   creditAmount?: string;
   runningBalance: string;

@@ -22,9 +22,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ExternalLink } from "lucide-react";
+import { DateField } from "@/components/invoices/invoice-create/DateField";
 import { useRecordSupplierPayment } from "@/hooks/use-invoices";
 import { PAYMENT_METHOD_OPTIONS } from "@/constants";
 import type { PaymentMethod, RecordSupplierPaymentData } from "@/types/invoice";
+import { pickedDayToApi, toISODateString } from "@/lib/core/date";
 import { requiredPriceString, optionalString } from "@/lib/core/validation-schemas";
 import { showErrorToast } from "@/lib/ui/toast-helpers";
 import { maybeShowTrialExpiredToast } from "@/lib/business/trial";
@@ -57,6 +59,7 @@ export default function SupplierPaymentDialog({
 }: Props) {
   const mutation = useRecordSupplierPayment(invoiceId);
   const [successPayload, setSuccessPayload] = useState<RecordSupplierPaymentData | null>(null);
+  const [paidOn, setPaidOn] = useState(() => toISODateString(new Date()));
   const wasOpenRef = useRef(false);
 
   const {
@@ -80,6 +83,7 @@ export default function SupplierPaymentDialog({
     const justOpened = open && !wasOpenRef.current;
     wasOpenRef.current = open;
     if (justOpened) {
+      setPaidOn(toISODateString(new Date()));
       setSuccessPayload(null);
       reset({
         amount: balanceDue ?? "",
@@ -102,6 +106,7 @@ export default function SupplierPaymentDialog({
         paymentMethod: data.paymentMethod,
         referenceNumber: data.referenceNumber || undefined,
         notes: data.notes || undefined,
+        paidAt: pickedDayToApi(paidOn),
       });
       setSuccessPayload(result);
     } catch (err) {
@@ -187,6 +192,14 @@ export default function SupplierPaymentDialog({
                 />
                 {errors.amount && <FieldError>{errors.amount.message}</FieldError>}
               </div>
+
+              <DateField
+                label="Paid on"
+                value={paidOn}
+                onChange={setPaidOn}
+                maxDate={toISODateString(new Date())}
+                required
+              />
 
               <div className="space-y-2">
                 <Label htmlFor="supplier-payment-method">Payment method</Label>

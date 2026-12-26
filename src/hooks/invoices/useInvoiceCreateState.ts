@@ -1968,7 +1968,7 @@ export function useInvoiceCreateState(
         };
         await updateDraftInvoice.mutateAsync({ invoiceId: editInvoiceId, body });
         showSuccessToast("Invoice updated");
-        router.push(`/invoices/${editInvoiceId}`);
+        router.replace(`/invoices/${editInvoiceId}`);
         return;
       }
 
@@ -2012,7 +2012,7 @@ export function useInvoiceCreateState(
       });
 
       showSuccessToast(`${pageMeta.label} saved as draft`);
-      router.push(created?.id != null ? `/invoices/${created.id}` : pageMeta.path);
+      router.replace(created?.id != null ? `/invoices/${created.id}` : pageMeta.path);
     } catch (err) {
       if (maybeShowTrialExpiredToast(err)) return;
       if (err instanceof ApiClientError && err.status === 400) {

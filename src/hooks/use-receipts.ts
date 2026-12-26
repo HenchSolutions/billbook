@@ -54,6 +54,25 @@ export function useCreateReceipt() {
   });
 }
 
+export function useCancelReceipt(receiptId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post(`/receipts/${receiptId}/cancel`),
+    onSuccess: () => {
+      invalidateQueryKeys(qc, [
+        queryKeys.receipts.root(),
+        queryKeys.receipts.detailPrefix(),
+        queryKeys.invoices.root(),
+        queryKeys.invoices.detailPrefix(),
+        queryKeys.parties.ledgerPrefix(),
+        queryKeys.parties.balancePrefix(),
+      ]);
+      void qc.invalidateQueries({ queryKey: ["dashboard"], refetchType: "all" });
+      void qc.invalidateQueries({ queryKey: ["reports"], refetchType: "all" });
+    },
+  });
+}
+
 export function useUpdateReceiptAllocations(receiptId: number) {
   const qc = useQueryClient();
   return useMutation({

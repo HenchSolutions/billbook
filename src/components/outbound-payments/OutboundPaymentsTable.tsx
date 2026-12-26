@@ -1,12 +1,17 @@
+import { useState } from "react";
 import Link from "next/link";
 import { ExternalLink, ListOrdered } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DataTableRoot } from "@/components/ui/data-table";
+import ConfirmDialog from "@/components/dialogs/ConfirmDialog";
 import TablePagination from "@/components/TablePagination";
-import { formatCurrency, formatDate } from "@/lib/core/utils";
+import { useCancelOutboundPayment } from "@/hooks/use-outbound-payments";
+import { usePermissions } from "@/hooks/use-permissions";
+import { cn, formatCurrency, formatDate } from "@/lib/core/utils";
 import { openSignedPdfFromApiPath } from "@/lib/ui/signed-pdf";
+import { showErrorToast, showSuccessToast } from "@/lib/ui/toast-helpers";
 import { OUTBOUND_CATEGORY_LABELS } from "@/constants/outbound-payment";
 import { PAYMENT_METHOD_LABEL } from "@/constants/receipt-ui";
 import type { OutboundPayment } from "@/types/outbound-payment";
@@ -54,6 +59,21 @@ export function OutboundPaymentsTable({
   onPageChange,
   partyNamesById,
 }: OutboundPaymentsTableProps) {
+  const { isOwner } = usePermissions();
+  const cancelPayment = useCancelOutboundPayment();
+  const [toCancel, setToCancel] = useState<OutboundPayment | null>(null);
+
+  const handleCancel = async () => {
+    if (!toCancel) return;
+    try {
+      await cancelPayment.mutateAsync(toCancel.id);
+      showSuccessToast("Payment cancelled");
+    } catch (err) {
+      showErrorToast(err, "Couldn't cancel payment");
+    }
+    setToCancel(null);
+  };
+
   return (
     <Card className="overflow-hidden rounded-lg border-border/60 shadow-md ring-1 ring-border/40">
       <CardContent className="p-0">
@@ -81,27 +101,46 @@ export function OutboundPaymentsTable({
                 <th className="data-table-th px-4">Party / payee</th>
                 <th className="data-table-th px-4">Method</th>
                 <th className="data-table-th data-table-col-numeric px-4">Amount</th>
-                <th className="data-table-th data-table-col-numeric px-4">PDF</th>
+                <th className="data-table-th data-table-col-numeric px-4">Actions</th>
               </tr>
             </thead>
             <tbody className="sm:[&_tr:nth-child(even)]:bg-muted/15">
               {payments.map((p) => {
-                const pdfButton = (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-8 gap-1 rounded-md shadow-sm"
-                    onClick={() =>
-                      void openSignedPdfFromApiPath(`/payments/outbound/${p.id}/pdf`, {
-                        unavailable: "Voucher PDF not available (configure storage).",
-                        failed: "Failed to open voucher PDF",
-                      })
-                    }
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    PDF
-                  </Button>
+                const cancelledClass = p.cancelledAt && "text-muted-foreground line-through";
+                const actions = p.cancelledAt ? (
+                  <Badge variant="destructive" shape="tag" className="font-normal">
+                    Cancelled
+                  </Badge>
+                ) : (
+                  <div className="flex justify-end gap-1.5">
+                    {isOwner && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 text-destructive hover:text-destructive"
+                        aria-label={`Cancel payment ${p.paymentNumber}`}
+                        onClick={() => setToCancel(p)}
+                      >
+                        Cancel
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-8 gap-1 rounded-md shadow-sm"
+                      onClick={() =>
+                        void openSignedPdfFromApiPath(`/payments/outbound/${p.id}/pdf`, {
+                          unavailable: "Voucher PDF not available (configure storage).",
+                          failed: "Failed to open voucher PDF",
+                        })
+                      }
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      PDF
+                    </Button>
+                  </div>
                 );
                 const linkedDocLabel =
                   p.invoiceId != null && p.category === "SALE_RETURN_REFUND"
@@ -129,7 +168,7 @@ export function OutboundPaymentsTable({
                             {outboundPartyDisplayName(p, partyNamesById)}
                           </div>
                           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-                            <span>{formatDate(p.createdAt)}</span>
+                            <span>{formatDate(p.paidAt ?? p.createdAt)}</span>
                             <span>{PAYMENT_METHOD_LABEL[p.paymentMethod] ?? p.paymentMethod}</span>
                             {linkedDocLabel && (
                               <Link
@@ -142,10 +181,10 @@ export function OutboundPaymentsTable({
                           </div>
                         </div>
                         <div className="shrink-0 text-right">
-                          <div className="font-semibold tabular-nums">
+                          <div className={cn("font-semibold tabular-nums", cancelledClass)}>
                             {formatCurrency(p.amount)}
                           </div>
-                          <div className="mt-1.5">{pdfButton}</div>
+                          <div className="mt-1.5">{actions}</div>
                         </div>
                       </div>
                     </td>
@@ -158,7 +197,7 @@ export function OutboundPaymentsTable({
                       </Badge>
                     </td>
                     <td className="data-table-td hidden whitespace-nowrap px-4 text-muted-foreground sm:table-cell">
-                      {formatDate(p.createdAt)}
+                      {formatDate(p.paidAt ?? p.createdAt)}
                     </td>
                     <td className="data-table-td hidden max-w-[200px] px-4 sm:table-cell">
                       <span className="truncate">
@@ -180,11 +219,16 @@ export function OutboundPaymentsTable({
                         {PAYMENT_METHOD_LABEL[p.paymentMethod] ?? p.paymentMethod}
                       </Badge>
                     </td>
-                    <td className="data-table-td data-table-col-numeric hidden px-4 font-semibold sm:table-cell">
+                    <td
+                      className={cn(
+                        "data-table-td data-table-col-numeric hidden px-4 font-semibold sm:table-cell",
+                        cancelledClass,
+                      )}
+                    >
                       {formatCurrency(p.amount)}
                     </td>
                     <td className="data-table-td data-table-col-numeric hidden px-4 sm:table-cell">
-                      {pdfButton}
+                      {actions}
                     </td>
                   </tr>
                 );
@@ -204,6 +248,20 @@ export function OutboundPaymentsTable({
             />
           </div>
         ) : null}
+        <ConfirmDialog
+          open={toCancel != null}
+          onOpenChange={(open) => {
+            if (!open) setToCancel(null);
+          }}
+          onConfirm={() => void handleCancel()}
+          title={`Cancel payment ${toCancel?.paymentNumber ?? ""}?`}
+          description={`${formatCurrency(toCancel?.amount ?? "0")} will no longer count as paid${toCancel?.category === "EXPENSE" ? "" : ", and the balance goes back to what it was"}. This can't be undone.`}
+          confirmText="Cancel payment"
+          cancelText="Keep payment"
+          variant="destructive"
+          confirming={cancelPayment.isPending}
+          confirmingText="Cancelling..."
+        />
       </CardContent>
     </Card>
   );

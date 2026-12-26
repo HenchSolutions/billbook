@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,11 +21,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { DateField } from "@/components/invoices/invoice-create/DateField";
 import { usePartyBalance } from "@/hooks/use-parties";
 import { useCreateOutboundPayment } from "@/hooks/use-outbound-payments";
 import { PAYMENT_METHOD_OPTIONS } from "@/constants";
 import type { PaymentMethod } from "@/types/invoice";
 import { formatCurrency } from "@/lib/core/utils";
+import { pickedDayToApi, toISODateString } from "@/lib/core/date";
 import { requiredPriceString, optionalString } from "@/lib/core/validation-schemas";
 import { showErrorToast, showSuccessToast } from "@/lib/ui/toast-helpers";
 import { maybeShowTrialExpiredToast } from "@/lib/business/trial";
@@ -56,6 +58,7 @@ export default function SaleReturnRefundDialog({
   refundDue,
 }: Props) {
   const mutation = useCreateOutboundPayment();
+  const [paidOn, setPaidOn] = useState(() => toISODateString(new Date()));
   const wasOpenRef = useRef(false);
   // A customer who had not paid the whole bill is only owed what they paid beyond their dues.
   const advance = usePartyBalance(open ? partyId : undefined).data?.advance;
@@ -83,6 +86,7 @@ export default function SaleReturnRefundDialog({
     const justOpened = open && !wasOpenRef.current;
     wasOpenRef.current = open;
     if (justOpened) {
+      setPaidOn(toISODateString(new Date()));
       reset({
         amount: refundDue ?? "",
         paymentMethod: "BANK_TRANSFER",
@@ -108,6 +112,7 @@ export default function SaleReturnRefundDialog({
         paymentMethod: data.paymentMethod,
         referenceNumber: data.referenceNumber || undefined,
         notes: data.notes || undefined,
+        paidAt: pickedDayToApi(paidOn),
       });
       showSuccessToast("Refund paid");
       onOpenChange(false);
@@ -138,6 +143,14 @@ export default function SaleReturnRefundDialog({
               </p>
             ) : null}
           </div>
+
+          <DateField
+            label="Paid on"
+            value={paidOn}
+            onChange={setPaidOn}
+            maxDate={toISODateString(new Date())}
+            required
+          />
 
           <div className="space-y-2">
             <Label>Payment method</Label>

@@ -38,6 +38,7 @@ export function PartyLedgerEntriesTable({ entries, variant }: PartyLedgerEntries
               </td>
               <td className="data-table-td">
                 {formatLedgerEntryTypeLabel(entry.entryType)}
+                {entry.referenceType?.endsWith("_VOID") ? " cancelled" : null}
                 {entry.documentNumber ? (
                   <span className="financial-id block text-xs text-muted-foreground">
                     {entry.documentNumber}

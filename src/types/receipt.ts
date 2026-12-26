@@ -14,6 +14,8 @@ export interface ReceiptSummary {
   notes: string | null;
   receivedAt: string;
   createdAt: string;
+  /** Set once cancelled: the receipt keeps its number but counts in no total. */
+  cancelledAt?: string | null;
 }
 
 export interface ReceiptAllocationRow {

@@ -27,6 +27,7 @@ import { formatCurrency } from "@/lib/core/utils";
 
 function sumOutboundAmounts(rows: OutboundPayment[]): number {
   return rows.reduce((acc, p) => {
+    if (p.cancelledAt) return acc;
     const n = parseFloat(String(p.amount ?? "0").replace(/,/g, ""));
     return acc + (Number.isFinite(n) ? n : 0);
   }, 0);

@@ -13,7 +13,11 @@ export interface OutboundPayment {
   expenseCategory?: string | null;
   referenceNumber?: string | null;
   notes?: string | null;
+  /** The day the money was paid; `createdAt` is when it was typed in. */
+  paidAt?: string;
   createdAt: string;
+  /** Set once cancelled: the voucher keeps its number but counts in no total. */
+  cancelledAt?: string | null;
 }
 
 export interface OutboundPaymentListResponse {
@@ -28,6 +32,7 @@ export interface CreateOutboundPaymentBase {
   paymentMethod: string;
   referenceNumber?: string;
   notes?: string;
+  paidAt?: string;
 }
 
 export interface CreateSaleReturnRefundRequest extends CreateOutboundPaymentBase {

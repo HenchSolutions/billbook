@@ -32,7 +32,7 @@ import { useCreateReceipt } from "@/hooks/use-receipts";
 import { PAYMENT_METHOD_OPTIONS } from "@/constants";
 import type { PaymentMethod } from "@/types/invoice";
 import type { Party } from "@/types/party";
-import { toISODateString } from "@/lib/core/date";
+import { pickedDayToApi, toISODateString } from "@/lib/core/date";
 import { requiredPriceString, optionalString } from "@/lib/core/validation-schemas";
 import { showErrorToast, showSuccessToast } from "@/lib/ui/toast-helpers";
 import { maybeShowTrialExpiredToast } from "@/lib/business/trial";
@@ -129,10 +129,7 @@ export function NewReceiptDialog({ open, onOpenChange, initialPartyId }: NewRece
         paymentMethod: data.paymentMethod as PaymentMethod,
         referenceNumber: data.referenceNumber || undefined,
         notes: data.notes || undefined,
-        receivedAt:
-          receivedOn === toISODateString(new Date())
-            ? undefined
-            : new Date(`${receivedOn}T12:00`).toISOString(),
+        receivedAt: pickedDayToApi(receivedOn),
       });
       showSuccessToast("Receipt created");
       handleClose(false);

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import ErrorBanner from "@/components/ErrorBanner";
 import PageHeader from "@/components/PageHeader";
 import ConfirmDialog from "@/components/dialogs/ConfirmDialog";
@@ -36,10 +35,9 @@ export function InvoiceCreatePage({
     sourceInvoiceId: initialSourceInvoiceId,
     editInvoiceId,
   });
-  const router = useRouter();
   const [touched, setTouched] = useState(false);
   const isNewBill = editInvoiceId == null && initialSourceInvoiceId == null;
-  const { pendingHref, clearPendingHref } = useUnsavedGuard(
+  const { leaving, stay, leave } = useUnsavedGuard(
     touched || (isNewBill && (state.party != null || state.addedLines.length > 0)),
   );
   const copy = state.createCopy;
@@ -266,14 +264,11 @@ export function InvoiceCreatePage({
       />
 
       <ConfirmDialog
-        open={pendingHref != null}
+        open={leaving}
         onOpenChange={(open) => {
-          if (!open) clearPendingHref();
+          if (!open) stay();
         }}
-        onConfirm={() => {
-          if (pendingHref) router.push(pendingHref);
-          clearPendingHref();
-        }}
+        onConfirm={leave}
         title="Leave without saving?"
         description="What you entered here has not been saved and will be lost."
         confirmText="Leave"

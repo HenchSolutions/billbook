@@ -19,6 +19,11 @@ export function toISODateString(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+/** A picked day as an API timestamp. Today is `undefined`, so the server uses the current time. */
+export function pickedDayToApi(day: string): string | undefined {
+  return day === toISODateString(new Date()) ? undefined : new Date(`${day}T12:00`).toISOString();
+}
+
 /**
  * April 1 of the financial year containing `reference` (Indian FY: Apr–Mar).
  * Used for register / report “YTD” defaults.

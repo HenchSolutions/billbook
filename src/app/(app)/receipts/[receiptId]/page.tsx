@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LinkedInvoiceLink } from "@/components/invoices/LinkedInvoiceLink";
 import { useParams } from "next/navigation";
-import { Calendar, FileText, Landmark, List, User, Wallet } from "lucide-react";
+import { Ban, Calendar, FileText, Landmark, List, User, Wallet } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { PageBackLink } from "@/components/PageBackLink";
 import ErrorBanner from "@/components/ErrorBanner";
+import ConfirmDialog from "@/components/dialogs/ConfirmDialog";
 import ReceiptDetailSkeleton from "@/components/skeletons/ReceiptDetailSkeleton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { ReceiptAllocationEditor } from "@/components/receipts/ReceiptSections";
 import { PAYMENT_METHOD_LABEL, receiptPaymentMethodBadgeProps } from "@/constants/receipt-ui";
-import { useReceipt } from "@/hooks/use-receipts";
+import { usePermissions } from "@/hooks/use-permissions";
+import { useCancelReceipt, useReceipt } from "@/hooks/use-receipts";
 import {
   receiptAllocatedAmountNum,
   receiptInvoiceAllocationSum,
@@ -24,6 +26,7 @@ import {
 } from "@/lib/receipts/receipt-amounts";
 import { cn, formatCurrency, formatDate } from "@/lib/core/utils";
 import { openSignedPdfFromApiPath } from "@/lib/ui/signed-pdf";
+import { showErrorToast, showSuccessToast } from "@/lib/ui/toast-helpers";
 
 export default function ReceiptDetailPage() {
   const params = useParams<{ receiptId?: string | string[] }>();
@@ -36,6 +39,9 @@ export default function ReceiptDetailPage() {
     error,
     refetch,
   } = useReceipt(Number.isFinite(receiptId) ? receiptId : undefined);
+  const { isOwner } = usePermissions();
+  const cancelReceipt = useCancelReceipt(receiptId);
+  const [confirmCancel, setConfirmCancel] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined" || !Number.isFinite(receiptId)) return;
@@ -78,6 +84,19 @@ export default function ReceiptDetailPage() {
     PAYMENT_METHOD_LABEL[receipt.paymentMethod] ?? receipt.paymentMethod.replace(/_/g, " ");
   const methodBadge = receiptPaymentMethodBadgeProps(receipt.paymentMethod);
 
+  const isCancelled = receipt.cancelledAt != null;
+  const canCancel = isOwner && !isCancelled && receipt.paymentMethod !== "OPENING_BALANCE";
+
+  const handleCancel = async () => {
+    try {
+      await cancelReceipt.mutateAsync();
+      showSuccessToast("Receipt cancelled");
+    } catch (err) {
+      showErrorToast(err, "Couldn't cancel receipt");
+    }
+    setConfirmCancel(false);
+  };
+
   const appliedAllocations = (receipt.allocations ?? []).filter(
     (a) => (parseFloat(a.amount) || 0) > 0.001,
   );
@@ -93,6 +112,11 @@ export default function ReceiptDetailPage() {
               <Badge variant="secondary" shape="tag" className="font-normal">
                 Money in
               </Badge>
+              {isCancelled && (
+                <Badge variant="destructive" shape="tag" className="font-normal">
+                  Cancelled {formatDate(receipt.cancelledAt)}
+                </Badge>
+              )}
               {remaining > 0.001 && (
                 <Badge
                   variant="outline"
@@ -171,7 +195,12 @@ export default function ReceiptDetailPage() {
               <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Amount received
               </p>
-              <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight sm:text-4xl">
+              <p
+                className={cn(
+                  "mt-1 text-3xl font-bold tabular-nums tracking-tight sm:text-4xl",
+                  isCancelled && "text-muted-foreground line-through",
+                )}
+              >
                 {formatCurrency(receipt.totalAmount)}
               </p>
 
@@ -226,10 +255,21 @@ export default function ReceiptDetailPage() {
 
             <Separator className="bg-border/60 lg:hidden" />
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              {canCancel && (
+                <Button
+                  variant="outline"
+                  className="w-full text-destructive hover:text-destructive"
+                  onClick={() => setConfirmCancel(true)}
+                >
+                  <Ban className="mr-2 h-4 w-4" />
+                  Cancel receipt
+                </Button>
+              )}
               <Button
                 variant="outline"
                 className="flex-1"
+                disabled={isCancelled}
                 onClick={() =>
                   void openSignedPdfFromApiPath(`/receipts/${receiptId}/pdf`, {
                     unavailable: "Receipt PDF not available (configure storage).",
@@ -301,10 +341,25 @@ export default function ReceiptDetailPage() {
         </Card>
       )}
 
-      <ReceiptAllocationEditor
-        receiptId={receiptId}
-        receipt={receipt}
-        onSaved={() => void refetch()}
+      {!isCancelled && (
+        <ReceiptAllocationEditor
+          receiptId={receiptId}
+          receipt={receipt}
+          onSaved={() => void refetch()}
+        />
+      )}
+
+      <ConfirmDialog
+        open={confirmCancel}
+        onOpenChange={setConfirmCancel}
+        onConfirm={() => void handleCancel()}
+        title={`Cancel receipt ${receipt.receiptNumber}?`}
+        description={`${formatCurrency(receipt.totalAmount)} will be added back to what ${receipt.partyName || "the customer"} owes, and any bills it paid will be unpaid again. This can't be undone.`}
+        confirmText="Cancel receipt"
+        cancelText="Keep receipt"
+        variant="destructive"
+        confirming={cancelReceipt.isPending}
+        confirmingText="Cancelling..."
       />
     </div>
   );
